@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MalefinLearn (Test)</title>
+<style>
+body{margin:0;font:17px/1.5 system-ui,sans-serif;color:#0b1730;background:#fff}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1 span{color:#b0801c}
+.card{border:1px solid #cbd3e5;border-radius:16px;padding:16px;margin:12px 0}
+input,select,textarea{box-sizing:border-box;width:100%;padding:11px;margin:4px 0 10px;border:1px solid #cbd3e5;border-radius:10px;font:inherit}
+textarea{min-height:200px;font:14px ui-monospace,monospace}
+button{background:#e2b560;color:#0b1730;border:0;border-radius:10px;padding:11px 16px;margin:4px 6px 4px 0;font:inherit;cursor:pointer}
+.msg{color:#c93a3f}
+</style>
+</head>
+<body>
+<main><h1>Malefin<span>Learn</span></h1><div id="view"></div><p class="msg" id="msg" role="status"></p></main>
+<script>
+const view = document.getElementById('view'), msg = document.getElementById('msg');
+let code = sessionStorage.getItem('code') || '', state;
+
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+}
+const button = (label, onclick) => el('button', { textContent: label, onclick });
+const show = (...nodes) => { msg.textContent = ''; view.replaceChildren(...nodes); };
+
+async function api(action, data) {
+  const r = await fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, action, data }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { msg.textContent = j.error || 'Keine Verbindung'; throw new Error(msg.textContent); }
+  return j;
+}
+async function load() {
+  state = await api('load');
+  sessionStorage.setItem('code', code);
+  state.role === 'eltern' ? parents() : kids();
+}
+const logout = () => button('Abmelden', () => { sessionStorage.removeItem('code'); code = ''; login(); });
+
+function login() {
+  const i = el('input', { placeholder: 'Dein Zugangscode', autocapitalize: 'off' });
+  show(el('div', { className: 'card' }, i, button('Los gehts', () => { code = i.value.trim(); load().catch(() => {}); })));
+}
+
+const SAMPLE = JSON.stringify({ fach: 'Sachkunde', titel: 'Der Wasserkreislauf',
+  karten: ['Die Sonne wärmt das Wasser. Es steigt als Dampf auf.', 'Oben wird es kühl. Es entstehen Wolken. Dann regnet es.'],
+  fragen: [{ frage: 'Was wärmt das Wasser?', antworten: ['Der Mond', 'Die Sonne'], richtig: 1 }] }, null, 2);
+
+function parents() {
+  const name = el('input', { placeholder: 'Spitzname' });
+  const grade = el('select', {}, ...[1,2,3,4,5,6].map((g) => el('option', { value: g, textContent: 'Klasse ' + g })));
+  const nodes = [el('div', { className: 'card' }, el('h2', { textContent: 'Kind anlegen' }), name, grade,
+    button('Anlegen', async () => { await api('addChild', { nickname: name.value, grade: grade.value }); await load(); }))];
+  if (state.children.length) {
+    const who = el('select', {}, ...state.children.map((c) => el('option', { value: c.id, textContent: c.nickname })));
+    const json = el('textarea', { value: SAMPLE });
+    nodes.push(el('div', { className: 'card' }, el('h2', { textContent: 'Lernkarte zuweisen' }), who, json,
+      button('Zuweisen', async () => {
+        let card;
+        try { card = JSON.parse(json.value); } catch { msg.textContent = 'Der Text ist kein gültiges JSON'; return; }
+        await api('addCard', { childId: who.value, card }); await load(); msg.textContent = 'Zugewiesen';
+      })));
+  }
+  for (const c of state.children) {
+    const list = state.cards.filter((k) => k.child_id === c.id);
+    nodes.push(el('div', { className: 'card' }, el('h2', { textContent: c.nickname + ', Klasse ' + c.grade }),
+      ...list.map((k) => el('p', { textContent: k.subject + ': ' + k.title + (k.done_at ? ' ✓' : '') }))));
+  }
+  show(...nodes, logout());
+}
+
+function kids() {
+  show(el('h2', { textContent: 'Wer lernt heute?' }),
+    ...state.children.map((c) => button(c.nickname, () => overview(c))), el('p', {}, logout()));
+}
+function overview(child) {
+  const list = state.cards.filter((k) => k.child_id === child.id);
+  show(el('h2', { textContent: 'Hallo ' + child.nickname }),
+    ...list.map((k) => el('div', { className: 'card' }, el('p', { textContent: k.subject + ': ' + k.title + (k.done_at ? ' ✓' : '') }),
+      button('Lesen und üben', () => read(child, k, 0)))),
+    button('Zurück', async () => { await load(); }));
+}
+function read(child, k, i) {
+  const total = k.content.karten.length;
+  show(el('div', { className: 'card' }, el('p', { textContent: k.content.karten[i] })),
+    button('Weiter', () => i + 1 < total ? read(child, k, i + 1) : ask(child, k, 0)),
+    button('Zurück', () => overview(child)));
+}
+async function ask(child, k, i) {
+  const f = k.content.fragen[i];
+  if (!f) {
+    await api('done', { cardId: k.id }); k.done_at = new Date().toISOString();
+    show(el('h2', { textContent: 'Geschafft!' }), button('Weiter', () => overview(child)));
+    return;
+  }
+  show(el('h2', { textContent: f.frage }), ...f.antworten.map((a, n) => button(a, () => {
+    if (n === f.richtig) ask(child, k, i + 1); else msg.textContent = 'Fast. Probier es noch einmal.';
+  })), el('p', {}, button('Zurück', () => overview(child))));
+}
+code ? load().catch(login) : login();
+</script>
+</body>
+</html>
