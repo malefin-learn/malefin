@@ -107,7 +107,8 @@ export default async function handler(req, res) {
         // Ein Kind darf nur sein eigenes Profil aendern
         const own = state.kids.find((k) => k.id === kidId);
         if (!own) return fail(400, 'Ungültiger Stand');
-        next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? own : k)) };
+        // Stundenplan und Faecher pflegen nur die Eltern
+        next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher } : k)) };
       } else {
         const keep = Object.entries(row.state?._pw || {}).filter(([id]) => state.kids.some((k) => k.id === id));
         next = { ...state, _pw: Object.fromEntries(keep) };

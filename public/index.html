@@ -336,7 +336,6 @@ summary.lk{display:inline-block;margin:6px 0 0}
   <div class="card"><h2>Über dich</h2>
     <div class="row"><div><label>Klasse</label><select id="pk"></select></div><div><label>Alter</label><select id="pa"></select></div></div>
   </div>
-  <div class="card"><h2>Stundenplan</h2><div class="scroll tt" id="tte"></div></div>
   <div class="card"><h2>Bücher, Hefte und Material</h2>
     <p class="muted" style="margin:0">Nach Fächern sortiert. Aus deinen Büchern und Heften baut Vivi Übungen und Tests. Sie passen zu deinem Unterricht.</p>
     <div id="bk"></div>
@@ -493,7 +492,7 @@ function profInit(){var k=document.getElementById('pk'),a=document.getElementByI
  for(i=1;i<=10;i++)k.add(new Option(i+'. Klasse',i));for(i=6;i<=16;i++)a.add(new Option(i+' Jahre',i));
  k.onchange=function(){KC.klasse=+k.value;save();};a.onchange=function(){KC.alter=+a.value;save();};
  SUBJ.forEach(function(x){b.add(new Option(x,x));});profFill();}
-function ttBuild(){var h=document.getElementById('tte');h.innerHTML='';var t=el('table'),r=el('tr');r.appendChild(el('th',''));DAYS.forEach(function(d){r.appendChild(el('th',d));});t.appendChild(r);
+function ttBuild(){var h=document.getElementById('tte');if(!h)return;h.innerHTML='';var t=el('table'),r=el('tr');r.appendChild(el('th',''));DAYS.forEach(function(d){r.appendChild(el('th',d));});t.appendChild(r);
  for(var p=0;p<6;p++){var q=el('tr');q.appendChild(el('td',String(p+1),'muted'));DAYS.forEach(function(d){var c=el('td');c.appendChild(mkSel(d,p));q.appendChild(c);});t.appendChild(q);}
  h.appendChild(t);}
 function profFill(){document.getElementById('pk').value=KC.klasse;document.getElementById('pa').value=KC.alter;ttBuild();}
@@ -548,7 +547,7 @@ function vIn(x){x=String(x).trim();if(!x)return;var l=x.toLowerCase(),m;
  if(/nachlesen|lernkarte/.test(l)){var f1=CF||'Mathe';vSay('Welches Thema möchtest du in Ruhe lesen?',(LERN[f1]||[]).map(function(c){return 'Nachlesen: '+c.k;}));return;}
  if(/thema|themen/.test(l)){if(!CF){vSay('Für welches Fach?',fachList().map(function(f){return 'Zu '+f;}));return;}var tl=fachThemen(CF).map(function(x){return x.t;});vSay(tl.length?'Im Fach '+CF+' sind gerade dran: '+tl.join(', ')+'.':'Für '+CF+' sind noch keine Themen eingetragen. Im Profil kannst du Bücher mit Kapitel eintragen.',(LERN[CF]||[]).map(function(c){return 'Nachlesen: '+c.k;}).concat(CF==='Mathe'?['Hilf mir in Mathe']:['Was steht an?']));return;}
  if(/gemacht|zuletzt|stichpunkt|unterricht/.test(l)||(/\d{1,2}\.\d{1,2}\./.test(l)&&/stunde|machen/.test(l))){vStich(l);return;}
- if(/profil/.test(l)){vSay('Im Profil trägst du Klasse, Alter, Stundenplan und Bücher ein. Du findest es oben rechts bei Mein Profil.',VK);return;}
+ if(/profil/.test(l)){vSay('Im Profil trägst du Klasse, Alter und Bücher ein. Den Stundenplan pflegen deine Eltern. Du findest es oben rechts bei Mein Profil.',VK);return;}
  if(/stundenplan/.test(l)){vSay('Dein Stundenplan steht weiter unten im Dashboard. Ändern kannst du ihn im Profil.',VK);return;}
  if(/drucken|speichern|pdf/.test(l)){vSay('Im Test findest du oben Drucken oder als PDF. Das speichert eine Datei, die du öffnen und drucken kannst.',VK);return;}
  if(/stolperstein|nachbessern|lernübung/.test(l)){vSay('Nach einem Test zeigt dir die Auswertung, wo es noch hakt. Dort kannst du freiwillig üben.',VK);return;}
@@ -1310,9 +1309,12 @@ function kidForm(){var k=EDIT==='new'?null:kidById(EDIT),c=el('div','','card'),i
  c.appendChild(el('label','Name (Vorname oder Spitzname)'));var n=document.createElement('input');n.type='text';n.maxLength=30;n.id='kn';n.value=k?k.name:'';n.autocomplete='off';c.appendChild(n);
  c.appendChild(el('label','Klasse'));var kk=document.createElement('select');kk.id='kk';for(i=1;i<=10;i++)kk.add(new Option(i+'. Klasse',i));kk.value=k?k.klasse:1;c.appendChild(kk);
  c.appendChild(el('label','Fächer'));var ch=el('div','','chips');ch.style.margin='6px 0 12px';function chip(f,on){var l=el('label','','chip'),x=document.createElement('input');x.type='checkbox';x.value=f;x.checked=on;l.appendChild(x);l.appendChild(el('span',(FI[f]||'')+' '+f));ch.appendChild(l);}
- SUBJ.forEach(function(f){chip(f,k?k.faecher.indexOf(f)>=0:['Mathe','Deutsch'].indexOf(f)>=0);});c.appendChild(ch);
- c.appendChild(el('label','Weiteres Fach, das hier fehlt'));var nf=document.createElement('input');nf.type='text';nf.maxLength=20;nf.id='nf';c.appendChild(nf);
- c.appendChild(btn('Fach hinzufügen',function(){var f=addSubj(nf.value);if(!f)return;var x=[].slice.call(ch.querySelectorAll('input')).filter(function(i){return i.value===f;})[0];if(x)x.checked=true;else chip(f,true);nf.value='';},'btn mute'));
+ (k?k.faecher:SUBJ).forEach(function(f){chip(f,k?true:['Mathe','Deutsch'].indexOf(f)>=0);});c.appendChild(ch);
+ var ex=el('div');
+ ex.appendChild(el('label','Weiteres Fach, das hier fehlt'));var nf=document.createElement('input');nf.type='text';nf.maxLength=20;nf.id='nf';ex.appendChild(nf);
+ ex.appendChild(btn('Fach hinzufügen',function(){var f=addSubj(nf.value);if(!f)return;var x=[].slice.call(ch.querySelectorAll('input')).filter(function(i){return i.value===f;})[0];if(x)x.checked=true;else chip(f,true);nf.value='';},'btn mute'));
+ if(k){ex.hidden=true;var mf=btn('+ Fach ergänzen',function(){SUBJ.forEach(function(f){if(k.faecher.indexOf(f)<0)chip(f,false);});ex.hidden=false;mf.hidden=true;},'btn mute');c.appendChild(mf);}
+ c.appendChild(ex);
  c.appendChild(el('p','Bitte nur einen Vornamen oder Spitznamen eintragen. Keine Nachnamen und keine weiteren persönlichen Angaben.','priv'));
  var m=el('p','','muted');m.setAttribute('role','alert');m.style.margin='0 0 10px';
  var r=el('div','','eacts');r.appendChild(btn('Speichern',function(){var nm=n.value.trim(),fs=[].slice.call(ch.querySelectorAll('input:checked')).map(function(x){return x.value;});
