@@ -35,24 +35,50 @@ async function ai({ prompt, images = [], tier }) {
   return { text: j.content.filter((b) => b.type === 'text').map((b) => b.text).join(''), truncated: j.stop_reason === 'max_tokens' };
 }
 
+// Bremse gegen Durchprobieren (gilt je Serverinstanz)
+const fails = new Map();
+const blocked = (n) => { const f = fails.get(n); return f && f.count >= 10 && Date.now() - f.since < 600_000; };
+const failed = (n) => { const f = fails.get(n); if (f && Date.now() - f.since < 600_000) f.count += 1; else fails.set(n, { count: 1, since: Date.now() }); };
+
+// Anmeldung eines Kindes mit Name und Passwort
+async function kidLogin(name, password) {
+  const families = await db('families?select=id,state_version,pw:state->_pw,kids:state->kids');
+  for (const f of families) {
+    for (const k of f.kids || []) {
+      if (String(k.name).trim().toLowerCase() !== name || !f.pw?.[k.id]) continue;
+      if (findKid({ [k.id]: f.pw[k.id] }, password)) return { role: 'kind', session: `${f.id}:${k.id}`, version: f.state_version, state: { kids: [k] } };
+    }
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const fail = (status, error) => res.status(status).json({ error });
   try {
     if (req.method !== 'POST') return fail(405, 'Nur POST');
     const { code, pw, action, data = {} } = req.body || {};
-    const hash = createHash('sha256').update(String(code || '').trim().toLowerCase().slice(0, 40)).digest('hex');
-    const [family] = await db(`families?or=(parent_hash.eq.${hash},child_hash.eq.${hash})&select=id,parent_hash,state_version,pw:state->_pw`);
+    if (data.name !== undefined) {
+      const name = String(data.name).trim().toLowerCase().slice(0, 30);
+      if (blocked(name)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
+      const found = name && pw ? await kidLogin(name, normPw(pw)) : null;
+      if (!found) { failed(name); return fail(401, 'Name oder Passwort stimmt nicht'); }
+      return res.status(200).json(found);
+    }
+    // Eltern melden sich mit dem Familiencode an, Kinder haben danach eine Sitzung "Familie:Kind"
+    const [familyId, sessionKid] = String(code || '').split(':');
+    const role = sessionKid ? 'kind' : 'eltern';
+    const filter = sessionKid
+      ? `id=eq.${encodeURIComponent(familyId)}`
+      : `parent_hash=eq.${createHash('sha256').update(familyId.trim().toLowerCase().slice(0, 40)).digest('hex')}`;
+    const [family] = await db(`families?${filter}&select=id,state_version,pw:state->_pw`);
     if (!family) return fail(401, 'Code unbekannt');
-    const role = family.parent_hash === hash ? 'eltern' : 'kind';
-
     const passwords = family.pw || {};
     let kidId = null;
     if (role === 'kind') {
-      // Der Familiencode allein reicht nicht: jedes Kind braucht sein eigenes Passwort
-      if (!pw && action === 'getState') return res.status(200).json({ role, needPassword: true, ready: Object.keys(passwords).length > 0 });
-      kidId = pw && findKid(passwords, normPw(pw));
-      if (!kidId) return fail(401, 'Das Passwort stimmt nicht');
+      const entry = passwords[sessionKid];
+      if (!entry || !pw || !findKid({ [sessionKid]: entry }, normPw(pw))) return fail(401, 'Bitte neu anmelden');
+      kidId = sessionKid;
     }
     const load = async () => (await db(`families?id=eq.${family.id}&select=state,state_version`))[0];
     // Nur speichern, wenn inzwischen kein anderes Geraet geschrieben hat
@@ -93,7 +119,7 @@ export default async function handler(req, res) {
     if (action === 'setPassword') {
       if (role !== 'eltern') return fail(403, 'Nur für Eltern');
       const password = normPw(data.password);
-      if (password.length < 6) return fail(400, 'Mindestens 6 Zeichen');
+      if (password.length < 8) return fail(400, 'Mindestens 8 Zeichen');
       const row = await load();
       if (!row.state?.kids.some((k) => k.id === data.kidId)) return fail(409, 'Das Profil wird noch gespeichert. Bitte gleich noch einmal.');
       const all = row.state._pw || {};

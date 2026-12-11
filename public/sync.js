@@ -45,7 +45,7 @@
   };
   window.mfPw = function (k) {
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Passwort für ' + k.name));
-    c.appendChild(el('p', (pwSet().indexOf(k.id) >= 0 ? 'Es ist schon ein Passwort vergeben. Hier kannst du ein neues setzen.' : 'Noch nicht freigeschaltet.') + ' Mindestens 6 Zeichen, Groß- und Kleinschreibung ist egal.', 'muted'));
+    c.appendChild(el('p', (pwSet().indexOf(k.id) >= 0 ? 'Es ist schon ein Passwort vergeben. Hier kannst du ein neues setzen.' : 'Noch nicht freigeschaltet.') + ' Mindestens 8 Zeichen, Groß- und Kleinschreibung ist egal.', 'muted'));
     var t = document.createElement('input'); t.type = 'text'; t.maxLength = 40; t.id = 'kpw'; t.autocomplete = 'off'; t.setAttribute('autocapitalize', 'off'); c.appendChild(t);
     var m = el('p', '', 'muted');
     c.appendChild(btn('Passwort speichern', function () {
@@ -53,43 +53,39 @@
       api('setPassword', { kidId: k.id, password: t.value }).then(function (j) {
         if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
         keepPwSet({ pwSet: pwSet().filter(function (x) { return x !== k.id; }).concat(k.id) });
-        t.value = ''; m.textContent = 'Gespeichert. ' + k.name + ' kann sich jetzt damit anmelden.';
+        t.value = ''; m.textContent = 'Gespeichert. ' + k.name + ' meldet sich jetzt mit dem Namen "' + k.name + '" und diesem Passwort an.';
       }).catch(function () { m.textContent = 'Keine Verbindung.'; });
     }));
     c.appendChild(m); return c;
   };
 
   if (!code) {
-    var family = localStorage.getItem('mf-family');
-    var show = function (askPw) {
-      $('mfcode').hidden = askPw; $('mfpw').hidden = !askPw; $('mfother').hidden = !askPw; $('mfmsg').textContent = '';
+    localStorage.removeItem('mf-family');
+    var show = function (parent) {
+      $('mfcode').hidden = !parent; $('mfpw').hidden = parent; $('mfmsg').textContent = '';
+      $('mfother').textContent = parent ? 'Ich bin ein Kind' : 'Ich bin ein Elternteil';
     };
     var go = function () {
-      var askPw = !$('mfpw').hidden;
-      var c = askPw ? family : $('code').value.trim(), p = askPw ? $('pw').value.trim() : '';
-      if (!c || (askPw && !p)) return;
-      api('getState', {}, c, p).then(function (j) {
+      var parent = !$('mfcode').hidden;
+      var c = parent ? $('code').value.trim() : '', p = parent ? '' : $('pw').value.trim(), n = $('kname').value.trim();
+      if (parent ? !c : !(n && p)) return;
+      api('getState', parent ? {} : { name: n }, c, p).then(function (j) {
         if (j.status !== 200) { $('mfmsg').textContent = j.error || 'Das hat nicht geklappt.'; return; }
-        if (j.needPassword) {
-          // Geraet merkt sich den Familiencode, danach reicht das eigene Passwort
-          family = c; localStorage.setItem('mf-family', c); show(true);
-          if (!j.ready) $('mfmsg').textContent = 'Deine Eltern müssen zuerst ein Passwort für dich vergeben.';
-          return;
-        }
-        sessionStorage.setItem('mf-code', c); sessionStorage.setItem('mf-role', j.role);
+        localStorage.setItem('mf-mode', j.role);
+        sessionStorage.setItem('mf-code', j.session || c); sessionStorage.setItem('mf-role', j.role);
         sessionStorage.setItem('mf-version', j.version);
         if (p) sessionStorage.setItem('mf-pw', p);
         keepPwSet(j); incoming(j.state); location.reload();
       }).catch(function () { $('mfmsg').textContent = 'Keine Verbindung.'; });
     };
-    show(Boolean(family));
+    show(localStorage.getItem('mf-mode') === 'eltern');
     $('mfgo').onclick = go;
-    $('mfother').onclick = function () { show(false); };
+    $('mfother').onclick = function () { show($('mfcode').hidden); };
     $('code').onkeydown = $('pw').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     return;
   }
 
-  $('mfcode').hidden = true;
+  $('mfcode').hidden = true; $('mfpw').hidden = true; $('mfother').hidden = true;
   $('role').value = role === 'eltern' ? 'Elternteil' : 'Schüler/in';
   window.login();
 
