@@ -1,5 +1,6 @@
 {
   "regions": ["fra1"],
+  "functions": { "api/app.js": { "maxDuration": 180 } },
   "headers": [{ "source": "/(.*)", "headers": [
     { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
     { "key": "Referrer-Policy", "value": "no-referrer" }

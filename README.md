@@ -7,3 +7,5 @@ Geschlossener Test ohne KI. Zugang nur per Familiencode.
 3. Vercel: Repository importieren, Umgebungsvariablen `SUPABASE_URL` und `SUPABASE_SECRET_KEY` setzen, deployen.
 
 Schluessel nie in dieses Repository schreiben.
+
+KI: in Vercel zusaetzlich `ANTHROPIC_API_KEY` setzen und neu deployen. Ohne Schluessel bleiben die KI-Funktionen aus.

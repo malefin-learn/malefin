@@ -14,5 +14,39 @@
     document.body.appendChild(a); a.click(); a.remove();
     return Promise.resolve();
   } };
-  window.claude = { use: function (name) { return Promise.resolve(name === 'downloads' ? downloads : null); } };
+  function call(action, data) {
+    return fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: sessionStorage.getItem('mf-code'), action: action, data: data }) })
+      .then(function (r) { if (!r.ok) throw new Error('ai ' + r.status); return r.json(); });
+  }
+  // Fotos vor dem Senden verkleinern und als JPEG verpacken
+  function pack(blob) {
+    return createImageBitmap(blob).then(function (img) {
+      var f = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.75).split(',')[1];
+    });
+  }
+  function sample(prompt, opts) {
+    opts = opts || {};
+    return Promise.all((opts.images || []).map(pack)).then(function (images) {
+      return call('ai', { prompt: prompt, images: images, tier: opts.modelTier });
+    });
+  }
+  sample.json = function (prompt, opts) {
+    return sample(prompt, opts).then(function (r) {
+      var t = r.text, a = t.indexOf('{'), b = t.lastIndexOf('}');
+      return JSON.parse(t.slice(a, b + 1));
+    });
+  };
+  sample.limits = function () { return Promise.resolve({ images: { maxCount: 4 } }); };
+  var ready;
+  window.claude = { use: function (name) {
+    if (name === 'downloads') return Promise.resolve(downloads);
+    if (name !== 'sample' || !sessionStorage.getItem('mf-code')) return Promise.resolve(null);
+    ready = ready || call('aiReady').then(function (j) { return j.ready ? sample : null; })
+      .catch(function () { ready = null; return null; });
+    return ready;
+  } };
 })();
