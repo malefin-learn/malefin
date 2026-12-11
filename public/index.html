@@ -447,7 +447,7 @@ function ttView(){if(!WK0)WK0=monOf(TODAY);var t=el('table','','cal2'),r=el('tr'
  r.appendChild(el('th','','pn'));
  DAYS.forEach(function(d,k){var iso=addD(WK0,k),fr=freeDay(iso),h=el('th','','dh'+(iso===TODAY?' heute':'')+(fr?' frei':''));h.appendChild(document.createTextNode(d));h.appendChild(el('small',fmtS(iso)));if(fr){h.appendChild(el('em',fr.k));h.title=fr.n;notes.push(d+' '+fmtS(iso)+': '+fr.n);}r.appendChild(h);});
  t.appendChild(r);
- for(p=0;p<6;p++)if(DAYS.some(function(d){return tt[d][p];}))rows.push(p);
+ for(p=0;p<9;p++)if(DAYS.some(function(d){return tt[d][p];}))rows.push(p);
  rows.forEach(function(p){var q=el('tr');q.appendChild(el('th',String(p+1),'pn'));
   DAYS.forEach(function(d,k){var iso=addD(WK0,k),f=tt[d][p],c;
    if(freeDay(iso)){c=el('td','','fz');c.setAttribute('aria-hidden','true');}
@@ -997,9 +997,12 @@ function rlpFor(f,kl){var b=kl<=2?0:kl<=4?1:2,r=RLP[f];return r?(r[b]||[]):[];}
 function ttCard(k){var c=el('div','','card'),t=document.createElement('table'),hr=el('tr'),msg=el('p','','muted'),sc=el('div','','scroll');msg.setAttribute('role','status');c.appendChild(el('h2','Stundenplan von '+k.name));c.firstChild.style.marginTop='0';
  c.appendChild(el('p','Wählen Sie für jede Stunde das Fach. Die Änderung erscheint sofort im Dashboard von '+k.name+'.','muted'));
  t.className='tv';hr.appendChild(el('th','Stunde'));DAYS.forEach(function(d){hr.appendChild(el('th',d));});t.appendChild(hr);
- for(var i=0;i<6;i++)(function(i){var r=el('tr');r.appendChild(el('td',(i+1)+'.'));DAYS.forEach(function(d){var td=el('td'),sl=document.createElement('select'),cur=k.tt[d][i];sl.setAttribute('aria-label',d+', '+(i+1)+'. Stunde');sl.add(new Option('frei',''));k.faecher.forEach(function(f){sl.add(new Option((FI[f]||'')+' '+f,f));});if(cur&&k.faecher.indexOf(cur)<0)sl.add(new Option(cur,cur));sl.value=cur||'';
-  sl.onchange=function(){k.tt[d][i]=sl.value;msg.textContent=save()?'Gespeichert. '+d+', '+(i+1)+'. Stunde.':'Der Speicher des Browsers ist voll.';if(k===KC){ttView();fachBadges();}};td.appendChild(sl);r.appendChild(td);});t.appendChild(r);})(i);
- sc.appendChild(t);c.appendChild(sc);c.appendChild(msg);return c;}
+ function row(i){var r=el('tr');r.appendChild(el('td',(i+1)+'.'));DAYS.forEach(function(d){var td=el('td'),sl=document.createElement('select'),cur=k.tt[d][i];sl.setAttribute('aria-label',d+', '+(i+1)+'. Stunde');sl.add(new Option('frei',''));k.faecher.forEach(function(f){sl.add(new Option((FI[f]||'')+' '+f,f));});if(cur&&k.faecher.indexOf(cur)<0)sl.add(new Option(cur,cur));sl.value=cur||'';
+  sl.onchange=function(){k.tt[d][i]=sl.value;msg.textContent=save()?'Gespeichert. '+d+', '+(i+1)+'. Stunde.':'Der Speicher des Browsers ist voll.';if(k===KC){ttView();fachBadges();}};td.appendChild(sl);r.appendChild(td);});t.appendChild(r);}
+ var n=6,i;DAYS.forEach(function(d){for(var p=n;p<9;p++)if(k.tt[d][p])n=p+1;});for(i=0;i<n;i++)row(i);
+ sc.appendChild(t);c.appendChild(sc);
+ var more=btn('+ Weitere Stunde',function(){row(n++);more.hidden=n>=9;},'btn mute');more.hidden=n>=9;more.style.marginTop='10px';c.appendChild(more);
+ c.appendChild(msg);return c;}
 var EXTH={Mathe:'Geometrie',Deutsch:'Nomen und Verben',Sachkunde:'Die alten Ägypter',Englisch:'Colours',Kunst:'Farbkreis',Sport:'Ballspiele',Musik:'Notenwerte',Religion:'Feste im Jahr',GeWi:'Europa',NaWi:'Stoffe im Alltag','Französisch':'Begrüßen','L-E-R':'Freundschaft',WAT:'Werkzeuge'};
 function genTopic(f,topic,b,m,cb){topic=String(topic||'').replace(/\s+/g,' ').trim().slice(0,110);
  if(topic.length<3){m.textContent='Schreibe ein Thema auf, zum Beispiel „'+(EXTH[f]||'Die alten Ägypter')+'“.';if(cb)cb(false);return;}
@@ -1258,7 +1261,7 @@ var PREVIEW=false;
 function pvShow(){[].slice.call(document.querySelectorAll('.bkp')).forEach(function(b){b.style.display=PREVIEW?'inline-block':'none';});[].slice.call(document.querySelectorAll('.pvbar')).forEach(function(b){b.style.display=PREVIEW?'block':'none';b.textContent='Elternansicht: So sieht '+(KC?KC.name:'das Kind')+' das Dashboard.';});}
 function openAsKid(k){PREVIEW=true;setKid(k.id);if(CF)backFach();tab('k');vHome();pvShow();window.scrollTo(0,0);}
 function backParent(){if(CF)backFach();PREVIEW=false;pvShow();EM='all';EDIT=null;eRender();tab('e');}
-function syncTT(k){var f=k.faecher,used={};DAYS.forEach(function(d){for(var i=0;i<6;i++){var v=k.tt[d][i];if(v&&f.indexOf(v)<0)k.tt[d][i]='';else if(v)used[v]=1;}});
+function syncTT(k){var f=k.faecher,used={};DAYS.forEach(function(d){for(var i=0;i<9;i++){var v=k.tt[d][i];if(v&&f.indexOf(v)<0)k.tt[d][i]='';else if(v)used[v]=1;}});
  f.forEach(function(x){if(used[x])return;DAYS.some(function(d){for(var i=0;i<6;i++){if(!k.tt[d][i]){k.tt[d][i]=x;return true;}}return false;});});}
 
 /* ---------- Eltern-Bereich ---------- */
