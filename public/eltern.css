@@ -1,6 +1,6 @@
 /* Eltern-Bereich im Stil der Website. Gilt nur, solange der Eltern-Bereich offen ist. */
 #app:has(#eltern:not([hidden])){max-width:none;margin:0;padding:0;background:#fffdf8;min-height:100vh}
-#eltern{margin:0;padding:0}
+#eltern{max-width:none;width:100%;margin:0;padding:0}
 #eltern>*{max-width:960px;margin-left:auto;margin-right:auto;padding-left:20px;padding-right:20px}
 #eltern h1,#eltern h2{font-family:SpHead,system-ui,sans-serif;letter-spacing:-.01em}
 #eltern>.topbar{max-width:none;margin:0;padding:10px max(20px,calc((100% - 920px)/2));background:#fffdf8;box-shadow:0 1px 8px rgba(11,23,48,.07);position:sticky;top:0;z-index:20;flex-wrap:nowrap}
