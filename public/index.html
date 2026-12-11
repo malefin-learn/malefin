@@ -176,6 +176,9 @@ summary.lk{display:inline-block;margin:6px 0 0}
 .scard{border:2px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,var(--hi),#fff);padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .scard .se{font-size:46px;line-height:1}.scard b{font-size:16px}.scard span{font-size:14px;color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+.tbox{border:2px solid var(--hard);background:#fff3f1;border-radius:16px;padding:12px 14px;margin:0 0 14px}.tbox h3{margin:0 0 8px}.trow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #f0cfcb}.trow:first-of-type{border-top:0}.trow .tinfo{flex:1;min-width:200px}.tcd{font-weight:800;font-size:20px;color:var(--hard)}.tsir{font-size:34px;line-height:1;display:inline-block}.tsir.on{animation:sir .9s infinite}.tbox.hot{box-shadow:0 0 0 4px color-mix(in srgb,var(--hard) 30%,transparent)}
+@keyframes sir{0%,100%{transform:scale(1);text-shadow:0 0 0 transparent}50%{transform:scale(1.18);text-shadow:0 0 14px var(--hard)}}
+@media(prefers-reduced-motion:reduce){.tsir.on{animation:none}}
 .reise{display:flex;align-items:flex-start;margin:8px 0 14px;max-width:520px}
 .rs{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;text-align:center;font-size:14px}
 .rs:not(:last-child):after{content:'';position:absolute;top:60px;left:calc(50% + 32px);right:calc(-50% + 32px);border-top:4px dotted var(--line)}
@@ -321,6 +324,7 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
   <div class="topbar"><span class="brand"><img class="brandimg" alt="Malefin Learn" width="210" height="49"></span><span class="acts"><button class="btn bkp" type="button" onclick="backParent()">← Zurück zum Eltern-Bereich</button><button class="btn" onclick="tab('p')">Mein Profil</button><button class="btn" onclick="logout()">Abmelden</button></span></div>
   <div class="pvbar" role="status"></div>
   <p class="muted" style="margin:0 0 8px">Vivi und neue Lernkarten arbeiten mit KI, nicht mit einem Menschen. Die KI kann sich irren.</p>
+  <div id="dterm"></div>
   <div id="vslot-k"><div id="vwrap"><div class="card" id="vivi">
     <div class="vtop"><span id="vbot" class="vbot"></span><div id="vmsg" class="vmsg"></div></div>
     <div class="chips" id="vch"></div>
@@ -843,7 +847,43 @@ function neuFor(f){return (KC.up||[]).filter(function(u){return u.f===f&&u.text&
 function dashNew(){var d=document.getElementById('dnew');if(!d)return;d.innerHTML='';return;var nn=(KC&&KC.up||[]).filter(function(u){return u.by!=='Malefin'&&u.text&&u.seen===false;});if(!nn.length)return;var bx=el('div','','newbox');bx.setAttribute('role','status');bx.appendChild(el('h3','🔔 Neue Lernkarte für dich'));
  nn.slice(0,4).forEach(function(u){var rw=el('div','','newrow'),ab=el('button','Ansehen','btn');ab.type='button';rw.appendChild(el('span',(FI[u.f]||'')+' '+u.f+' · '+u.title+(u.by==='Lehrkraft'?' (von deiner Lehrkraft)':' (von deinen Eltern)')));ab.onclick=function(){goFach(u.f);var cd=(LERN[u.f]||[]).filter(function(c){return c.uid===u.id;})[0];if(cd)openLearn(u.f,cd.k);};rw.appendChild(ab);bx.appendChild(rw);});
  bx.appendChild(el('p','Ganz in Ruhe. Du kannst es ansehen, wenn du magst.','muted'));d.appendChild(bx);}
-function fachBadges(){dashNew();var b=document.getElementById('fbadges');if(!b)return;b.innerHTML='';
+/* Termine: Eltern tragen Klassenarbeiten ein, das Kind sieht Countdown und Sirene */
+var TTIMER=null;
+function evMs(e){return new Date(e.d+'T08:00:00').getTime();}
+function cdText(e){var ms=evMs(e)-Date.now(),dd=Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);if(dd<=0)return 'Heute ist es so weit. Du schaffst das.';if(dd===1)return 'Morgen ist es so weit.';if(ms<=0)return 'Noch '+dd+' Tage';var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return 'Noch '+d+' Tage, '+h+' Std, '+m+' Min';}
+function sirene(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var a=new C(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime,i;o.type='sine';g.gain.value=0.07;o.connect(g);g.connect(a.destination);for(i=0;i<4;i++){o.frequency.setValueAtTime(660,t+i*0.5);o.frequency.setValueAtTime(880,t+i*0.5+0.25);}o.start(t);o.stop(t+2);setTimeout(function(){try{a.close();}catch(e){}},2300);}catch(e){}}
+function dTerm(){var d=document.getElementById('dterm');if(!d)return;d.innerHTML='';if(TTIMER){clearInterval(TTIMER);TTIMER=null;}if(!KC)return;
+ var lim=function(e){var dd=Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);return dd>=0&&dd<=(e.t==='arbeit'?30:14);};
+ var up=(KC.evs||[]).filter(function(e){return e.d>=TODAY&&lim(e);}).sort(function(a,b){return a.d<b.d?-1:1;}).slice(0,3);if(!up.length)return;
+ var hot=up.some(function(e){return e.t==='arbeit'&&Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5)<=3;}),bx=el('div','','tbox'+(hot?' hot':'')),spans=[];bx.setAttribute('role','status');
+ bx.appendChild(el('h3',up.some(function(e){return e.t==='arbeit';})?'🚨 Das steht bald an':'📅 Das steht bald an'));
+ up.forEach(function(e){var r=el('div','','trow'),si=el('span','🚨','tsir'+(e.t==='arbeit'?' on':'')),inf=el('div','','tinfo'),cd=el('div',cdText(e),'tcd'),fa=evFach(e);si.setAttribute('aria-hidden','true');if(e.t!=='arbeit')si.textContent='📅';
+  inf.appendChild(el('div',(e.t==='arbeit'?'Klassenarbeit':'Test')+' am '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.: '+e.x,''));inf.lastChild.style.fontWeight='700';inf.appendChild(cd);spans.push([cd,e]);
+  if(e.by==='eltern')inf.appendChild(el('div','Eingetragen von deinen Eltern','muted'));
+  r.appendChild(si);r.appendChild(inf);var ac=el('div','','kbtns');ac.style.margin='0';
+  if(fa){var gb=el('button','Jetzt üben','btn');gb.type='button';gb.onclick=function(){goFach(fa);};ac.appendChild(gb);}
+  if(e.t==='arbeit'){var sb=el('button','🔊 Sirene','btn mute');sb.type='button';sb.setAttribute('aria-label','Sirene abspielen');sb.onclick=sirene;ac.appendChild(sb);}
+  r.appendChild(ac);bx.appendChild(r);});
+ bx.appendChild(el('p','Ein bisschen üben jeden Tag hilft. Alles ist freiwillig.','muted'));d.appendChild(bx);
+ TTIMER=setInterval(function(){if(!document.body.contains(bx)){clearInterval(TTIMER);TTIMER=null;return;}spans.forEach(function(x){x[0].textContent=cdText(x[1]);});},30000);}
+function dayDiff(d){return Math.round((new Date(d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);}
+function termCard(k){var c=el('div','','card'),msg=el('p','','muted');msg.setAttribute('role','status');c.appendChild(el('h2','Termine von '+k.name));c.firstChild.style.marginTop='0';
+ c.appendChild(el('p','Tragen Sie hier Klassenarbeiten und Tests ein. '+k.name+' sieht sie im Dashboard mit Countdown und Sirene und kann gleich dazu üben.','muted'));
+ var ev=(k.evs=k.evs||[]).filter(function(e){return e.d>=TODAY;}).sort(function(a,b){return a.d<b.d?-1:1;});
+ if(!ev.length)c.appendChild(el('p','Noch kein Termin eingetragen.'));
+ ev.forEach(function(e){var r=el('div','','upr'),l=el('div'),dd=dayDiff(e.d);l.style.flex='1';l.appendChild(el('div',(e.t==='arbeit'?'🚨 Klassenarbeit: ':'📅 Test: ')+e.x));l.appendChild(el('div',e.d.slice(8)+'.'+e.d.slice(5,7)+'.'+e.d.slice(0,4)+' · '+(dd===0?'heute':dd===1?'morgen':'in '+dd+' Tagen'),'muted'));r.appendChild(l);
+  var rm=btn('Entfernen',function(){});arm(rm,function(){k.evs.splice(k.evs.indexOf(e),1);save();if(k===KC){cal();dTerm();}EMSG='Der Termin wurde entfernt.';eRender();});rm.className='btn mute';r.appendChild(rm);c.appendChild(r);});
+ var h=el('h3','Neuen Termin eintragen');h.style.marginTop='16px';c.appendChild(h);
+ function lab(t){c.appendChild(el('label',t));}
+ lab('Art');var ar=document.createElement('select');ar.add(new Option('Klassenarbeit','arbeit'));ar.add(new Option('Test','test'));c.appendChild(ar);
+ lab('Fach');var fs=document.createElement('select');k.faecher.forEach(function(f){fs.add(new Option((FI[f]||'')+' '+f,f));});c.appendChild(fs);
+ lab('Datum');var dt=document.createElement('input');dt.type='date';dt.min=TODAY;c.appendChild(dt);
+ lab('Thema (freiwillig)');var th=document.createElement('input');th.type='text';th.maxLength=60;th.placeholder='z. B. Einmaleins oder Brüche';th.autocomplete='off';c.appendChild(th);
+ var b=btn('Termin eintragen',function(){if(!dt.value){msg.textContent='Bitte wählen Sie ein Datum.';return;}if(dt.value<TODAY){msg.textContent='Das Datum liegt in der Vergangenheit.';return;}
+  var e={id:'t'+Date.now(),d:dt.value,t:ar.value,x:(fs.value+(th.value.trim()?': '+th.value.trim().replace(/[<>&"]/g,''):'')).slice(0,90),by:'eltern'};k.evs.push(e);
+  if(!save()){k.evs.pop();msg.textContent='Der Speicher des Browsers ist voll. Nichts wurde gespeichert.';return;}if(k===KC){cal();dTerm();}EMSG='Der Termin wurde eingetragen. '+k.name+' sieht ihn jetzt im Dashboard.';eRender();});
+ b.style.marginTop='10px';c.appendChild(b);c.appendChild(msg);return c;}
+function fachBadges(){dashNew();try{dTerm();}catch(e){}var b=document.getElementById('fbadges');if(!b)return;b.innerHTML='';
  fachList().forEach(function(f){var k=el('button','','fb');k.type='button';k.appendChild(el('span',(FI[f]||'')+' '+f));k.appendChild(el('span','Zum Fach','muted'));var nn=neuFor(f);if(nn.length){k.classList.add('neu');var nu0=nn.some(function(u){return u.seen===false;});k.appendChild(el('span','🔔 '+(nu0?'Neu zugewiesen':'Noch zu machen')+(nn.length>1?' ('+nn.length+')':''),'newtag'));k.setAttribute('aria-label',f+', '+(nu0?'neu zugewiesen':'noch zu machen')+': '+nn.length);}if(memDue(f).length)k.appendChild(el('span','🔁 Nochmal ansehen','muted'));k.style.borderLeft='4px solid '+(FC[f]||'var(--line)');k.onclick=function(){goFach(f);};b.appendChild(k);});dThemen();}
 function fachThemen(f){var out=[];(LERN[f]||[]).forEach(function(c){var un=c.up&&(KC.up||[]).filter(function(u){return u.id===c.uid&&u.seen===false;}).length,uo=c.up&&!un&&(KC.up||[]).filter(function(u){return u.id===c.uid&&offen(u);}).length;out.push({t:(c.up?'📎 ':'')+c.k+(un?' · NEU':uo?' · NOCH OFFEN':''),s:c.kurz,c:c,top:c.top||null});});
  (KC.up||[]).forEach(function(u){if(u.f===f&&!u.text)out.push({t:'📎 '+(u.title||u.name||'Material'),s:'vorgemerkt',c:null,top:null,dis:true});});
@@ -1436,9 +1476,10 @@ function eRender(){var sw=document.getElementById('esw'),bd=document.getElementB
    c.appendChild(r);g.appendChild(c);});
   var ad=el('div','','kcard');ad.appendChild(el('h2','Neu'));ad.appendChild(el('div',ROLE==='l'?'Lernende Person anlegen':'Weiteres Kind anlegen','muted'));var ar=el('div','','eacts');ar.appendChild(btn('+ Kind hinzufügen',function(){EDIT='new';EMSG='';eRender();}));ad.appendChild(ar);g.appendChild(ad);bd.appendChild(g);}
  function eKidPage(bd,k){var top=el('div','','eacts');top.style.alignItems='center';top.appendChild(btn('← Alle Kinder',function(){EM='all';EMSG='';upDiscard();UADD=null;UEDIT=null;eRender();window.scrollTo(0,0);},'btn mute'));var hh=el('h2',k.name+' · Klasse '+k.klasse);hh.style.margin='0';top.appendChild(hh);bd.appendChild(top);
-  var tb=el('div','','chips');tb.style.margin='12px 0';[['ueb','Übersicht und Verlauf'],['neu','Lernkarte erstellen'],['mat','Bereitgestelltes Material'],['prof','Profil und Stundenplan']].forEach(function(t){var x=el('button',t[1],'vc'+(ETAB===t[0]?' act':''));x.type='button';x.onclick=function(){ETAB=t[0];EMSG='';UKS=k.id;eRender();};tb.appendChild(x);});bd.appendChild(tb);
+  var tb=el('div','','chips');tb.style.margin='12px 0';[['ueb','Übersicht und Verlauf'],['neu','Lernkarte erstellen'],['mat','Bereitgestelltes Material'],['term','Termine'],['prof','Profil und Stundenplan']].forEach(function(t){var x=el('button',t[1],'vc'+(ETAB===t[0]?' act':''));x.type='button';x.onclick=function(){ETAB=t[0];EMSG='';UKS=k.id;eRender();};tb.appendChild(x);});bd.appendChild(tb);
   if(ETAB==='neu'){UKS=k.id;bd.appendChild(mfImport(k));UPC=uploadCard();bd.appendChild(UPC);return;}
   if(ETAB==='mat'){bd.appendChild(upList([k]));return;}
+  if(ETAB==='term'){bd.appendChild(termCard(k));return;}
   if(ETAB==='prof'){bd.appendChild(mfPw(k));var c=el('div','','card');c.appendChild(el('h2','Profil von '+k.name));c.firstChild.style.marginTop='0';c.appendChild(el('p','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.lastChild.style.margin='0';c.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));c.lastChild.style.margin='8px 0';
    var lb=el('span','Basis: Lehrplan Berlin/Brandenburg','badge');lb.title='Lerninhalte orientieren sich am Berliner Rahmenlehrplan 1-10';c.appendChild(lb);
    var r=el('div','','eacts');r.appendChild(btn('Kind und Stundenplan bearbeiten',function(){EDIT=k.id;EMSG='';eRender();}));
