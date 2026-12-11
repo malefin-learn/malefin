@@ -371,7 +371,7 @@ function hwRender(){hw.sort(function(a,b){return a.d<b.d?-1:1;});
 function hwTog(i){hw[i].ok=!hw[i].ok;hwRender();cal();save();}
 function hwAdd(){var x=document.getElementById('hx').value.trim(),d=document.getElementById('hd').value;if(!x||!d)return;
  hw.push({f:document.getElementById('hf').value,x:x,d:d,ok:false});document.getElementById('hx').value='';hwRender();cal();}
-var DAYS=['Mo','Di','Mi','Do','Fr'],SUBJ=['Mathe','Deutsch','Sachkunde','Englisch','Sport','Kunst','Musik','Religion'];
+var DAYS=['Mo','Di','Mi','Do','Fr'],SUBJ=['Mathe','Deutsch','Sachkunde','Englisch','Sport','Kunst','Musik','Religion','GeWi','NaWi','Französisch','L-E-R','WAT'];
 var tt={Mo:['Deutsch','Mathe','Sachkunde','Sport','',''],Di:['Mathe','Deutsch','Englisch','Kunst','',''],Mi:['Deutsch','Mathe','Musik','Sachkunde','Religion',''],Do:['Englisch','Mathe','Deutsch','Sport','',''],Fr:['Sachkunde','Deutsch','Mathe','','','']};
 function B(n,t,k){return {n:n,t:t,k:k||'',v:'',i:''};}
 var books={Mathe:[B('Mathebuch','Buch','Kapitel 4'),B('Arbeitsheft Mathe','Arbeitsheft','Seite 34'),B('Geodreieck','Sonstiges')],Deutsch:[B('Lesebuch','Buch','Kapitel 3'),B('Deutschheft','Arbeitsheft','Seite 12')],Sachkunde:[B('Sachkundebuch','Buch','Thema Wetter')],Englisch:[B('Englischbuch','Buch','Unit 3')],Sport:[B('Sportbeutel','Sonstiges')],Kunst:[B('Malkasten','Sonstiges'),B('Wasserglas','Sonstiges')],Musik:[B('Flöte','Sonstiges')],Religion:[B('Religionsheft','Arbeitsheft')]};
@@ -385,7 +385,8 @@ function tpInit(){var s=document.getElementById('tp'),l=topics();var v=s.value;s
 var H=[],PR={stufe:1},FD={n:[],z:[],s:[]},KIDS=[],KC=null,LERN0=null;
 function autoTT(fs){var t={},i=0,sl;DAYS.forEach(function(d){t[d]=['','','','','',''];});
  if(!fs||!fs.length)return t;DAYS.forEach(function(d,k){for(sl=0;sl<4;sl++){t[d][sl]=fs[(i++)%fs.length];}});return t;}
-function normKid(k){k.id=k.id||('k'+Date.now()+Math.floor(Math.random()*1000));k.name=String(k.name||'Kind').slice(0,30);k.klasse=k.klasse||1;k.alter=k.alter||Math.min(16,k.klasse+5);
+function addSubj(f){f=String(f||'').replace(/[<>&"']/g,'').trim().slice(0,20);if(!f)return'';var x=SUBJ.filter(function(y){return y.toLowerCase()===f.toLowerCase();})[0];if(x)return x;SUBJ.push(f);return f;}
+function normKid(k){(k.faecher||[]).forEach(addSubj);k.id=k.id||('k'+Date.now()+Math.floor(Math.random()*1000));k.name=String(k.name||'Kind').slice(0,30);k.klasse=k.klasse||1;k.alter=k.alter||Math.min(16,k.klasse+5);
  k.faecher=(k.faecher&&k.faecher.length)?k.faecher:SUBJ.slice(0,3);k.tt=k.tt||autoTT(k.faecher);k.books=k.books||{};k.hw=k.hw||[];k.evs=k.evs||[];
  k.H=(k.H||[]).filter(function(t){return t&&t.v===2;});k.PR=k.PR||{stufe:1};k.FD=k.FD||{n:[],z:[]};k.FD.n=k.FD.n||[];k.FD.z=k.FD.z||[];k.FD.s=k.FD.s||[];k.up=k.up||[];k.sm=(k.sm||[]).filter(function(x){return x&&x.uid;}).slice(0,200);k.pl=(k.pl||[]).filter(function(x){return x&&x.ts&&x.uid;}).slice(0,40);return k;}
 function kidById(id){return KIDS.filter(function(k){return k.id===id;})[0]||null;}
@@ -394,7 +395,7 @@ function loadKids(){var d=null;try{d=JSON.parse(localStorage.getItem('malefin-ki
  if(d&&d.kids&&d.kids.length){KIDS=d.kids.map(normKid);useKid(kidById(d.cur)||KIDS[0]);return;}
  var h=[],p={stufe:1},f={n:[],z:[]};
  try{h=JSON.parse(localStorage.getItem('vivent-h')||'[]');}catch(e){h=[];}try{p=JSON.parse(localStorage.getItem('vivent-p')||'{"stufe":1}');}catch(e){p={stufe:1};}try{f=JSON.parse(localStorage.getItem('vivent-f')||'{"n":[],"z":[]}');}catch(e){f={n:[],z:[]};}
- KIDS=[normKid({id:'k1',name:'Mein Kind',klasse:3,alter:8,faecher:SUBJ.slice(),tt:tt,books:books,hw:hw,evs:evs,H:h,PR:p,FD:f})];useKid(KIDS[0]);}
+ KIDS=[normKid({id:'k1',name:'Mein Kind',klasse:3,alter:8,faecher:SUBJ.slice(0,8),tt:tt,books:books,hw:hw,evs:evs,H:h,PR:p,FD:f})];useKid(KIDS[0]);}
 var LASTSAVE=null,RDOPEN=false;
 function save(){try{syncKids();}catch(e){}try{var j=JSON.stringify({cur:KC.id,kids:KIDS.map(function(k){var c={},x;for(x in k)c[x]=k[x];c.H=k.H.slice(0,20);return c;})});localStorage.setItem('malefin-kids',j);LASTSAVE=j;return true;}catch(e){return false;}}
 function syncKids(){var j=null;try{j=localStorage.getItem('malefin-kids');}catch(e){return;}if(!j||j===LASTSAVE)return;LASTSAVE=j;var d=null;try{d=JSON.parse(j);}catch(e){return;}if(!d||!d.kids||!KIDS.length)return;var ch=false;
@@ -421,7 +422,7 @@ function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textConten
 var FERIEN=[['2026-07-09','2026-08-22','Sommerferien'],['2026-10-19','2026-10-31','Herbstferien'],['2026-12-23','2027-01-02','Weihnachtsferien'],['2027-02-01','2027-02-06','Winterferien'],['2027-03-22','2027-04-02','Osterferien'],['2027-07-01','2027-08-14','Sommerferien']];
 var FREIT={'2027-05-07':'Schulfreier Tag','2027-05-18':'Schulfreier Tag','2027-05-19':'Schulfreier Tag'};
 var FEIER={'2026-10-03':'Tag der Deutschen Einheit','2026-12-25':'1. Weihnachtstag','2026-12-26':'2. Weihnachtstag','2027-01-01':'Neujahr','2027-03-08':'Frauentag','2027-03-26':'Karfreitag','2027-03-29':'Ostermontag','2027-05-01':'Tag der Arbeit','2027-05-06':'Christi Himmelfahrt','2027-05-17':'Pfingstmontag'};
-var FI={Mathe:'🔢',Deutsch:'📖',Sachkunde:'🌳',Englisch:'💬',Kunst:'🎨',Sport:'⚽',Musik:'🎵',Religion:'🕊️'},FC={Mathe:'#5B8DEF',Deutsch:'#e2b560',Sachkunde:'#1D9E75',Englisch:'#D4537E',Kunst:'#E0674C',Sport:'#378ADD',Musik:'#BA7517',Religion:'#9fb0cf'},KZ={Mathe:'M',Deutsch:'D',Sachkunde:'SU',Englisch:'E',Kunst:'KU',Sport:'S',Musik:'MU',Religion:'R'},WK0=null,POP=null,WMIN='2026-08-24',WMAX='2027-08-09';
+var FI={Mathe:'🔢',Deutsch:'📖',Sachkunde:'🌳',Englisch:'💬',Kunst:'🎨',Sport:'⚽',Musik:'🎵',Religion:'🕊️',GeWi:'🌍',NaWi:'🔬','Französisch':'🥐','L-E-R':'🤝',WAT:'🛠️'},FC={Mathe:'#5B8DEF',Deutsch:'#e2b560',Sachkunde:'#1D9E75',Englisch:'#D4537E',Kunst:'#E0674C',Sport:'#378ADD',Musik:'#BA7517',Religion:'#9fb0cf',GeWi:'#8a6d3b',NaWi:'#2a9d8f','Französisch':'#6a5acd','L-E-R':'#c0762a',WAT:'#607d8b'},KZ={Mathe:'M',Deutsch:'D',Sachkunde:'SU',Englisch:'E',Kunst:'KU',Sport:'S',Musik:'MU',Religion:'R',GeWi:'GW',NaWi:'NW','Französisch':'F','L-E-R':'LER',WAT:'WAT'},WK0=null,POP=null,WMIN='2026-08-24',WMAX='2027-08-09';
 function p2(n){return (n<10?'0':'')+n;}
 function isoOf(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
 function dOf(i){return new Date(i+'T12:00:00');}
@@ -984,6 +985,8 @@ Kunst:[['Zeichen und Spuren','Muster, Rhythmus und Ornament','Farben mischen','B
 Musik:[['Klangfarben und Stimme','Der Körper als Klangerzeuger','Rhythmus und Wiederholung','Lieder zu verschiedenen Anlässen','Grafische Notation'],['Instrumente und Instrumentengruppen','Strophe und Refrain','Ostinato und Bordun','Kindermusical','Musik und Wirkung'],['Notation von Tonhöhen','Solo und Tutti, Thema und Variation','ABA-Form','Vokal- und Instrumentalmusik','Musik und Medien']],
 Sport:[SPT,SPT,SPT],
 Religion:[['Feste und Rituale','Freundschaft','Gut und Böse'],['Toleranz und Konflikte','Recht und Gerechtigkeit','Mensch und Gemeinschaft'],['Hoffnung und Vertrauen','Handeln und Moral','Wissen und Glauben']]};
+RLP.GeWi=(function(a){return [a,a,a];})(['Ernährung: Wie werden Menschen satt?','Wasser: Natur und Nutzung durch den Menschen','Stadt: Städtische Vielfalt','Europa: Grenzenlos?','Tourismus und Mobilität','Demokratie: Mitbestimmung und Gleichberechtigung']);
+RLP.NaWi=(function(a){return [a,a,a];})(RLP.Sachkunde[2].slice(0,8));
 function rlpFor(f,kl){var b=kl<=2?0:kl<=4?1:2,r=RLP[f];return r?(r[b]||[]):[];}
 function ttCard(k){var c=el('div','','card'),t=document.createElement('table'),hr=el('tr'),msg=el('p','','muted'),sc=el('div','','scroll');msg.setAttribute('role','status');c.appendChild(el('h2','Stundenplan von '+k.name));c.firstChild.style.marginTop='0';
  c.appendChild(el('p','Wählen Sie für jede Stunde das Fach. Die Änderung erscheint sofort im Dashboard von '+k.name+'.','muted'));
@@ -991,7 +994,7 @@ function ttCard(k){var c=el('div','','card'),t=document.createElement('table'),h
  for(var i=0;i<6;i++)(function(i){var r=el('tr');r.appendChild(el('td',(i+1)+'.'));DAYS.forEach(function(d){var td=el('td'),sl=document.createElement('select'),cur=k.tt[d][i];sl.setAttribute('aria-label',d+', '+(i+1)+'. Stunde');sl.add(new Option('frei',''));k.faecher.forEach(function(f){sl.add(new Option((FI[f]||'')+' '+f,f));});if(cur&&k.faecher.indexOf(cur)<0)sl.add(new Option(cur,cur));sl.value=cur||'';
   sl.onchange=function(){k.tt[d][i]=sl.value;msg.textContent=save()?'Gespeichert. '+d+', '+(i+1)+'. Stunde.':'Der Speicher des Browsers ist voll.';if(k===KC){ttView();fachBadges();}};td.appendChild(sl);r.appendChild(td);});t.appendChild(r);})(i);
  sc.appendChild(t);c.appendChild(sc);c.appendChild(msg);return c;}
-var EXTH={Mathe:'Geometrie',Deutsch:'Nomen und Verben',Sachkunde:'Die alten Ägypter',Englisch:'Colours',Kunst:'Farbkreis',Sport:'Ballspiele',Musik:'Notenwerte',Religion:'Feste im Jahr'};
+var EXTH={Mathe:'Geometrie',Deutsch:'Nomen und Verben',Sachkunde:'Die alten Ägypter',Englisch:'Colours',Kunst:'Farbkreis',Sport:'Ballspiele',Musik:'Notenwerte',Religion:'Feste im Jahr',GeWi:'Europa',NaWi:'Stoffe im Alltag','Französisch':'Begrüßen','L-E-R':'Freundschaft',WAT:'Werkzeuge'};
 function genTopic(f,topic,b,m,cb){topic=String(topic||'').replace(/\s+/g,' ').trim().slice(0,110);
  if(topic.length<3){m.textContent='Schreibe ein Thema auf, zum Beispiel „'+(EXTH[f]||'Die alten Ägypter')+'“.';if(cb)cb(false);return;}
  var ex=(KC.up||[]).filter(function(u){return u.by==='Malefin'&&u.f===f&&String(u.title).toLowerCase()===topic.toLowerCase();})[0];
@@ -1024,7 +1027,7 @@ ritter:'<path d="M22 1 Q28 -8 35 -3" stroke="#c93a3f" stroke-width="3" fill="non
 sea:'<ellipse cx="22" cy="9" rx="19" ry="4" fill="#fff" stroke="#0b1730" stroke-width="1.3"/><path d="M8 9 Q8 -1 22 -1 Q36 -1 36 9Z" fill="#fff" stroke="#0b1730" stroke-width="1.3"/><rect x="8" y="6" width="28" height="3" fill="#2f6fd0"/>',
 tier:'<path d="M5 13 Q-3 -3 11 3Z" fill="#a9743a" stroke="#0b1730" stroke-width="1.3"/><path d="M39 13 Q47 -3 33 3Z" fill="#a9743a" stroke="#0b1730" stroke-width="1.3"/>',
 natur:'<path d="M6 10 Q22 -2 38 10" fill="none" stroke="#1f8a52" stroke-width="3"/><ellipse cx="11" cy="6" rx="4" ry="2" fill="#1f8a52" transform="rotate(-30 11 6)"/><ellipse cx="22" cy="2.5" rx="4" ry="2" fill="#35a86a"/><ellipse cx="33" cy="6" rx="4" ry="2" fill="#1f8a52" transform="rotate(30 33 6)"/>'};
-var COSF={Mathe:'mathe',Deutsch:'wurm',Sachkunde:'explorer',Englisch:'garde',Sport:'sport',Kunst:'maler',Musik:'musik',Religion:'natur'};
+var COSF={Mathe:'mathe',Deutsch:'wurm',Sachkunde:'explorer',Englisch:'garde',Sport:'sport',Kunst:'maler',Musik:'musik',Religion:'natur',GeWi:'explorer',NaWi:'explorer'};
 function viviCos(u){if(!u)return '';var t=(String(u.title||'')+' '+String(u.text||'').slice(0,500)).toLowerCase();
  if(/pharao|ägypt|aegypt|pyramid|mumie/.test(t))return 'pharao';if(/weltraum|planet|sonnensystem|astronaut|\bmond\b/.test(t))return 'space';if(/ritter|mittelalter|\bburg\b/.test(t))return 'ritter';
  if(/meer|ozean|schiff|pirat|hafen/.test(t))return 'sea';if(/\btiere?\b|zoo|haustier|\bdog\b|\bcat\b/.test(t))return 'tier';if(/wald|pflanze|\bbaum\b|bäume|natur\b|blume/.test(t))return 'natur';return COSF[u.f]||'';}
@@ -1277,24 +1280,30 @@ function eRender(){var sw=document.getElementById('esw'),bd=document.getElementB
  function eAll(bd){bd.appendChild(el('h2',ROLE==='l'?'Meine Lernenden':'Meine Kinder'));var g=el('div','','kgrid');KIDS.forEach(function(k){var c=el('div','','kcard');c.style.cursor='pointer';c.appendChild(el('h2',k.name));c.appendChild(el('div','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.appendChild(el('div',icons(k),'kic'));
    c.appendChild(el('div','Zuletzt: '+lastAct(k),'muted'));c.appendChild(el('div',k.up.filter(function(u){return !u.builtin&&u.by!=='Malefin';}).length+' Lernkarten und Materialien von Ihnen','muted'));c.lastChild.style.marginTop='4px';
    function go(){EM=k.id;ETAB='ueb';EMSG='';UKS=k.id;upDiscard();UDONE=null;UMSG='';eRender();window.scrollTo(0,0);}
-   var r=el('div','','eacts');r.appendChild(btn(k.name+' öffnen',go));c.appendChild(r);g.appendChild(c);});
+   var r=el('div','','eacts');r.appendChild(btn(k.name+' öffnen',go));
+   if(KIDS.length>1){var rm=btn('Kind entfernen',function(){},'btn mute');arm(rm,function(){removeKid(k);});r.appendChild(rm);r.onclick=function(e){e.stopPropagation();};}
+   c.appendChild(r);g.appendChild(c);});
   var ad=el('div','','kcard');ad.appendChild(el('h2','Neu'));ad.appendChild(el('div',ROLE==='l'?'Lernende Person anlegen':'Weiteres Kind anlegen','muted'));var ar=el('div','','eacts');ar.appendChild(btn('+ Kind hinzufügen',function(){EDIT='new';EMSG='';eRender();}));ad.appendChild(ar);g.appendChild(ad);bd.appendChild(g);}
  function eKidPage(bd,k){var top=el('div','','eacts');top.style.alignItems='center';top.appendChild(btn('← Alle Kinder',function(){EM='all';EMSG='';upDiscard();eRender();window.scrollTo(0,0);},'btn mute'));var hh=el('h2',k.name+' · Klasse '+k.klasse);hh.style.margin='0';top.appendChild(hh);bd.appendChild(top);
   var tb=el('div','','chips');tb.style.margin='12px 0';[['ueb','Übersicht und Verlauf'],['neu','Lernkarte erstellen'],['mat','Bereitgestelltes Material'],['prof','Profil und Stundenplan']].forEach(function(t){var x=el('button',t[1],'vc'+(ETAB===t[0]?' act':''));x.type='button';x.onclick=function(){ETAB=t[0];EMSG='';UKS=k.id;eRender();};tb.appendChild(x);});bd.appendChild(tb);
   if(ETAB==='neu'){UKS=k.id;bd.appendChild(mfImport(k));UPC=uploadCard();bd.appendChild(UPC);return;}
   if(ETAB==='mat'){bd.appendChild(upList([k]));return;}
   if(ETAB==='prof'){var c=el('div','','card');c.appendChild(el('h2','Profil von '+k.name));c.firstChild.style.marginTop='0';c.appendChild(el('p','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.lastChild.style.margin='0';c.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));c.lastChild.style.margin='8px 0';
-   var lb=el('span','Basis: Lehrplan Berlin','badge');lb.title='Lerninhalte orientieren sich am Berliner Rahmenlehrplan 1-10';c.appendChild(lb);
+   var lb=el('span','Basis: Lehrplan Berlin/Brandenburg','badge');lb.title='Lerninhalte orientieren sich am Berliner Rahmenlehrplan 1-10';c.appendChild(lb);
    var r=el('div','','eacts');r.appendChild(btn('Kind und Stundenplan bearbeiten',function(){EDIT=k.id;EMSG='';eRender();}));
-   var rm=btn('Kind entfernen',function(){});if(KIDS.length<2){rm.disabled=true;rm.title='Das letzte Kind kann nicht entfernt werden.';}else arm(rm,function(){var nm=k.name,wasCur=KC===k;KIDS.splice(KIDS.indexOf(k),1);if(wasCur)useKid(KIDS[0]);if(wasCur){setKid(KIDS[0].id);}else save();EM='all';EMSG=nm+' wurde entfernt.';lkFill();eRender();});
+   var rm=btn('Kind entfernen',function(){});if(KIDS.length<2){rm.disabled=true;rm.title='Das letzte Kind kann nicht entfernt werden.';}else arm(rm,function(){removeKid(k);});
    rm.className='btn mute';r.appendChild(rm);c.appendChild(r);bd.appendChild(c);return;}
   var c2=el('div','','card');c2.appendChild(el('h2','Übersicht'));c2.firstChild.style.marginTop='0';c2.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));
   c2.appendChild(el('p','Aktuell Stufe '+k.PR.stufe+' von 3 ('+LN[k.PR.stufe-1]+'). Aufstieg beim kurzen Test ab 31 von 32 Punkten, beim ausführlichen ab 62 von 64. Malefin wählt die passende Stufe selbst aus. Üben ist für '+k.name+' immer freiwillig.','muted'));bd.appendChild(c2);
   var v=el('div','','card');v.appendChild(el('h2','Verlauf von '+k.name));v.firstChild.style.marginTop='0';v.appendChild(verlauf([k],false));bd.appendChild(v);}
+function removeKid(k){if(KIDS.length<2)return;try{syncKids();}catch(e){}var nm=k.name,wasCur=KC===k;KIDS.splice(KIDS.indexOf(k),1);if(wasCur){useKid(KIDS[0]);setKid(KIDS[0].id);}else save();EM='all';EMSG=nm+' wurde entfernt.';lkFill();eRender();}
 function kidForm(){var k=EDIT==='new'?null:kidById(EDIT),c=el('div','','card'),i;c.appendChild(el('h2',k?'Kind und Stundenplan bearbeiten':'Kind hinzufügen'));c.firstChild.style.marginTop='0';
  c.appendChild(el('label','Name (Vorname oder Spitzname)'));var n=document.createElement('input');n.type='text';n.maxLength=30;n.id='kn';n.value=k?k.name:'';n.autocomplete='off';c.appendChild(n);
  c.appendChild(el('label','Klasse'));var kk=document.createElement('select');kk.id='kk';for(i=1;i<=10;i++)kk.add(new Option(i+'. Klasse',i));kk.value=k?k.klasse:1;c.appendChild(kk);
- c.appendChild(el('label','Fächer'));var ch=el('div','','chips');ch.style.margin='6px 0 12px';SUBJ.forEach(function(f){var l=el('label','','chip'),x=document.createElement('input');x.type='checkbox';x.value=f;x.checked=k?k.faecher.indexOf(f)>=0:['Mathe','Deutsch'].indexOf(f)>=0;l.appendChild(x);l.appendChild(el('span',(FI[f]||'')+' '+f));ch.appendChild(l);});c.appendChild(ch);
+ c.appendChild(el('label','Fächer'));var ch=el('div','','chips');ch.style.margin='6px 0 12px';function chip(f,on){var l=el('label','','chip'),x=document.createElement('input');x.type='checkbox';x.value=f;x.checked=on;l.appendChild(x);l.appendChild(el('span',(FI[f]||'')+' '+f));ch.appendChild(l);}
+ SUBJ.forEach(function(f){chip(f,k?k.faecher.indexOf(f)>=0:['Mathe','Deutsch'].indexOf(f)>=0);});c.appendChild(ch);
+ c.appendChild(el('label','Weiteres Fach, das hier fehlt'));var nf=document.createElement('input');nf.type='text';nf.maxLength=20;nf.id='nf';c.appendChild(nf);
+ c.appendChild(btn('Fach hinzufügen',function(){var f=addSubj(nf.value);if(!f)return;var x=[].slice.call(ch.querySelectorAll('input')).filter(function(i){return i.value===f;})[0];if(x)x.checked=true;else chip(f,true);nf.value='';},'btn mute'));
  c.appendChild(el('p','Bitte nur einen Vornamen oder Spitznamen eintragen. Keine Nachnamen und keine weiteren persönlichen Angaben.','priv'));
  var m=el('p','','muted');m.setAttribute('role','alert');m.style.margin='0 0 10px';
  var r=el('div','','eacts');r.appendChild(btn('Speichern',function(){var nm=n.value.trim(),fs=[].slice.call(ch.querySelectorAll('input:checked')).map(function(x){return x.value;});

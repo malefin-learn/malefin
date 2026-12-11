@@ -92,7 +92,8 @@
         var merged = server ? mfMerge(base, mine, server) : mine;
         return api('putState', { version: v, state: merged }).then(function (p) {
           if (p.status !== 200) return;
-          base = mine; version = p.version; sessionStorage.setItem('mf-version', version);
+          base = mine; try { sessionStorage.setItem('mf-base', JSON.stringify(mine)); } catch (e) { sessionStorage.removeItem('mf-base'); }
+          version = p.version; sessionStorage.setItem('mf-version', version);
           stale = mfStable(merged) !== mfStable(mine) ? { state: merged, version: version } : null;
         });
       };

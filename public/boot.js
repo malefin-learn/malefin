@@ -7,7 +7,9 @@
   } else if (!sessionStorage.getItem('mf-code')) {
     localStorage.removeItem('malefin-kids');
   }
-  window.MF_BASE = localStorage.getItem('malefin-kids');
+  // Letzter mit dem Server abgeglichener Stand, damit Loeschungen ein Neuladen ueberstehen
+  if (inc !== null) try { sessionStorage.setItem('mf-base', inc); } catch (e) {}
+  window.MF_BASE = sessionStorage.getItem('mf-base') || localStorage.getItem('malefin-kids');
   var downloads = { save: function (f) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(f.data); a.download = f.filename;
