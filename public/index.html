@@ -548,7 +548,7 @@ function vIn(x){x=String(x).trim();if(!x)return;var l=x.toLowerCase(),m;
  if(/thema|themen/.test(l)){if(!CF){vSay('Für welches Fach?',fachList().map(function(f){return 'Zu '+f;}));return;}var tl=fachThemen(CF).map(function(x){return x.t;});vSay(tl.length?'Im Fach '+CF+' sind gerade dran: '+tl.join(', ')+'.':'Für '+CF+' sind noch keine Themen eingetragen. Im Profil kannst du Bücher mit Kapitel eintragen.',(LERN[CF]||[]).map(function(c){return 'Nachlesen: '+c.k;}).concat(CF==='Mathe'?['Hilf mir in Mathe']:['Was steht an?']));return;}
  if(/gemacht|zuletzt|stichpunkt|unterricht/.test(l)||(/\d{1,2}\.\d{1,2}\./.test(l)&&/stunde|machen/.test(l))){vStich(l);return;}
  if(/profil/.test(l)){vSay('Im Profil trägst du Klasse, Alter und Bücher ein. Den Stundenplan pflegen deine Eltern. Du findest es oben rechts bei Mein Profil.',VK);return;}
- if(/stundenplan/.test(l)){vSay('Dein Stundenplan steht weiter unten im Dashboard. Ändern kannst du ihn im Profil.',VK);return;}
+ if(/stundenplan/.test(l)){vSay('Dein Stundenplan steht weiter unten im Dashboard. Ändern können ihn deine Eltern.',VK);return;}
  if(/drucken|speichern|pdf/.test(l)){vSay('Im Test findest du oben Drucken oder als PDF. Das speichert eine Datei, die du öffnen und drucken kannst.',VK);return;}
  if(/stolperstein|nachbessern|lernübung/.test(l)){vSay('Nach einem Test zeigt dir die Auswertung, wo es noch hakt. Dort kannst du freiwillig üben.',VK);return;}
  if(/hausaufgab/.test(l)){var o=hw.filter(function(h){return !h.ok&&(!CF||h.f===CF);});vSay(o.length?'Offen ist:\n'+o.map(function(h){return h.f+', bis '+fmt(h.d)+': '+h.x.replace('–',' bis ');}).join('\n')+'\nDu entscheidest, wann du anfängst.':'Bei dir ist gerade nichts offen.',['Hilf mir in Mathe']);return;}
