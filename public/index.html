@@ -227,6 +227,12 @@ summary.lk{display:inline-block;margin:6px 0 0}
 @media print{@page{size:A4;margin:14mm}body *{visibility:hidden}#fokus,#fokus *{visibility:visible}#fokus{position:absolute;left:0;top:0}#quiz,#quiz *{visibility:visible}#quiz{position:absolute;left:0;top:0;background:none;padding:0;display:block}.qwrap{max-width:none;max-height:none}.sheet{box-shadow:none;overflow:visible;padding:0;border:0;border-radius:0;background:#fff;font-family:Georgia,serif}.sheet,.sheet *{color:#111!important}.sheet .meta{color:#555!important}.noprint,.lk,.exp{display:none!important}}
 .bkh{font-weight:700;margin:12px 0 4px}.bki{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.bki button{border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
 [hidden]{display:none!important}
+/* Stundenplan auf dem Handy: ein Tag, volle Breite */
+.daytabs{display:none}
+@media(max-width:600px){.daytabs{display:flex;gap:6px;margin:8px 0}.daytabs .vc{flex:1;padding:0}
+.ttm th:not(:first-child),.ttm td:not(:first-child){display:none}
+.ttm.d0 tr>*:nth-child(2),.ttm.d1 tr>*:nth-child(3),.ttm.d2 tr>*:nth-child(4),.ttm.d3 tr>*:nth-child(5),.ttm.d4 tr>*:nth-child(6){display:table-cell}
+table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{padding:5px 4px}.ttm select{width:100%;min-height:44px;font-size:16px;margin:0}}
 </style>
 </head>
 <body>
@@ -996,6 +1002,7 @@ function rlpFor(f,kl){var b=kl<=2?0:kl<=4?1:2,r=RLP[f];return r?(r[b]||[]):[];}
 function ttCard(k){var c=el('div','','card'),t=document.createElement('table'),hr=el('tr'),msg=el('p','','muted'),sc=el('div','','scroll');msg.setAttribute('role','status');c.appendChild(el('h2','Stundenplan von '+k.name));c.firstChild.style.marginTop='0';
  c.appendChild(el('p','Wählen Sie für jede Stunde das Fach. Die Änderung erscheint sofort im Dashboard von '+k.name+'.','muted'));
  t.className='tv';hr.appendChild(el('th','Stunde'));DAYS.forEach(function(d){hr.appendChild(el('th',d));});t.appendChild(hr);
+ t.className='tv ttm d0';var dt=el('div','','daytabs');DAYS.forEach(function(d,x){var b=btn(d,function(){t.className='tv ttm d'+x;[].forEach.call(dt.children,function(o,j){o.className='vc'+(j===x?' act':'');});},'vc'+(x?'':' act'));dt.appendChild(b);});c.appendChild(dt);
  function row(i){var r=el('tr');r.appendChild(el('td',(i+1)+'.'));DAYS.forEach(function(d){var td=el('td'),sl=document.createElement('select'),cur=k.tt[d][i];sl.setAttribute('aria-label',d+', '+(i+1)+'. Stunde');sl.add(new Option('frei',''));k.faecher.forEach(function(f){sl.add(new Option((FI[f]||'')+' '+f,f));});if(cur&&k.faecher.indexOf(cur)<0)sl.add(new Option(cur,cur));sl.value=cur||'';
   sl.onchange=function(){k.tt[d][i]=sl.value;msg.textContent=save()?'Gespeichert. '+d+', '+(i+1)+'. Stunde.':'Der Speicher des Browsers ist voll.';if(k===KC){ttView();fachBadges();}};td.appendChild(sl);r.appendChild(td);});t.appendChild(r);}
  var n=6,i;DAYS.forEach(function(d){for(var p=n;p<9;p++)if(k.tt[d][p])n=p+1;});for(i=0;i<n;i++)row(i);
