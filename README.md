@@ -2,7 +2,7 @@
 
 Geschlossener Test ohne KI. Zugang nur per Familiencode.
 
-1. Supabase, SQL Editor: `db/schema.sql` einmal ausfuehren.
+1. Supabase, SQL Editor: `db/schema.sql`, danach `db/update-1.sql` einmal ausfuehren.
 2. Pro Familie `db/neue-familie.sql` ausfuehren und die Codes notieren.
 3. Vercel: Repository importieren, Umgebungsvariablen `SUPABASE_URL` und `SUPABASE_SECRET_KEY` setzen, deployen.
 

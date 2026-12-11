@@ -1,0 +1,110 @@
+// Anmeldung per Familiencode und Abgleich zwischen den Geraeten
+(function () {
+  var code = sessionStorage.getItem('mf-code'), role = sessionStorage.getItem('mf-role');
+  var version = Number(sessionStorage.getItem('mf-version') || 0);
+  var $ = function (x) { return document.getElementById(x); };
+  // "cur" (gerade gewaehltes Kind) bleibt auf dem Geraet und wird nicht geteilt
+  var shared = function (json) { if (!json) return undefined; var d = JSON.parse(json); delete d.cur; return d; };
+  var base = shared(window.MF_BASE), stale = null, busy = false;
+
+  function api(action, data, c) {
+    return fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: c || code, action: action, data: data }) })
+      .then(function (r) { return r.json().then(function (j) { j.status = r.status; return j; }); });
+  }
+  function incoming(state) {
+    var cur = ''; try { cur = JSON.parse(localStorage.getItem('malefin-kids')).cur; } catch (e) {}
+    sessionStorage.setItem('mf-incoming', state ? JSON.stringify(Object.assign({ cur: cur }, state)) : '');
+  }
+  function leave() { sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload(); }
+  window.logout = leave;
+
+  window.mfImport = function (k) {
+    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Fertige Lernkarte einfügen'));
+    c.appendChild(el('p', 'Den Text, den du von Claude bekommst, hier einfügen und zuweisen.', 'muted'));
+    var t = document.createElement('textarea'); t.className = 'wegt'; c.appendChild(t);
+    var m = el('p', '', 'muted');
+    c.appendChild(btn('An ' + k.name + ' zuweisen', function () {
+      var a, r;
+      try { a = JSON.parse(t.value); r = cleanAi(a); } catch (e) { r = null; }
+      if (!r || !r.fach || !r.title || !r.wo.length) { m.textContent = 'Der Text ist keine vollständige Lernkarte.'; return; }
+      var it = { id: 'u' + Date.now(), seen: false, by: 'Eltern', f: r.fach, t: r.art || 'Themenzettel', title: r.title,
+        name: 'Lernkarte', size: 0, ts: new Date().toISOString(), bild: r.bild, aufg: r.aufg,
+        text: [r.wo.join(' '), r.merk].concat(r.bsp.map(function (x) { return x.t + ': ' + x.s.join(' '); })).join('\n'),
+        ai: { wo: r.wo, merk: r.merk, bsp: r.bsp, st: r.st, kurz: r.kurz } };
+      if (a.lese) { var l = cleanLese(a.lese); if (l && l.abs.length) it.lese = l; }
+      k.up.unshift(it); save(); t.value = ''; m.textContent = 'Zugewiesen.';
+    }));
+    c.appendChild(m); return c;
+  };
+
+  if (!code) {
+    var go = function () {
+      var c = $('code').value.trim();
+      api('getState', {}, c).then(function (j) {
+        if (j.status !== 200) { $('mfmsg').textContent = j.error || 'Das hat nicht geklappt.'; return; }
+        sessionStorage.setItem('mf-code', c); sessionStorage.setItem('mf-role', j.role);
+        sessionStorage.setItem('mf-version', j.version);
+        incoming(j.state); location.reload();
+      }).catch(function () { $('mfmsg').textContent = 'Keine Verbindung.'; });
+    };
+    $('mfgo').onclick = go;
+    $('code').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    return;
+  }
+
+  function enter() {
+    $('role').value = role === 'eltern' ? 'Elternteil' : 'Schüler/in';
+    window.login();
+  }
+  $('mfcode').hidden = true;
+  var kid = sessionStorage.getItem('mf-kid');
+  if (role === 'kind' && KIDS.length > 1 && !(kid && kidById(kid))) {
+    lkFill(); $('lkw').hidden = false; $('mfgo').textContent = 'Los gehts';
+    $('mfgo').onclick = function () { sessionStorage.setItem('mf-kid', $('lkid').value); enter(); };
+  } else {
+    if (kid && kidById(kid)) setKid(kid);
+    lkFill(); if (kid) $('lkid').value = kid;
+    enter();
+  }
+
+  // Neu laden nur auf einer Startansicht, damit keine Uebung unterbrochen wird
+  function idle() {
+    var a = document.activeElement;
+    if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return false;
+    if ($('app').hidden) return true;
+    if (role === 'kind') return !$('kind').hidden && $('fokus').hidden;
+    return !$('eltern').hidden && EM === 'all' && !EDIT;
+  }
+  function sync() {
+    if (busy) return; busy = true;
+    var mine = shared(localStorage.getItem('malefin-kids'));
+    var changed = mine !== undefined && mfStable(mine) !== mfStable(base);
+    api('getState', { since: version }).then(function (j) {
+      if (j.status === 401) return leave();
+      if (j.status !== 200) return;
+      var remoteNew = j.version !== version;
+      if (!changed) {
+        if (remoteNew) stale = { state: j.state, version: j.version };
+        return;
+      }
+      var send = function (server, v) {
+        var merged = server ? mfMerge(base, mine, server) : mine;
+        return api('putState', { version: v, state: merged }).then(function (p) {
+          if (p.status !== 200) return;
+          base = mine; version = p.version; sessionStorage.setItem('mf-version', version);
+          stale = mfStable(merged) !== mfStable(mine) ? { state: merged, version: version } : null;
+        });
+      };
+      if (remoteNew) return send(j.state, j.version);
+      // Server unveraendert: sein Stand entspricht base oder einem schon zusammengefuehrten Stand
+      return api('getState', {}).then(function (f) { return send(f.state, f.version); });
+    }).catch(function () {}).then(function () {
+      busy = false;
+      if (stale && idle()) {
+        incoming(stale.state); sessionStorage.setItem('mf-version', stale.version); location.reload();
+      }
+    });
+  }
+  setInterval(sync, 4000);
+})();
