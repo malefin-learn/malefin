@@ -322,7 +322,7 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
     <div class="card"><h2>Anstehende Termine</h2><div id="ftermine"></div></div>
     <div class="card" id="ftest"><h2>Test erstellen</h2>
       <div id="ftestbody"><p class="muted" id="stf" style="margin:0 0 10px"></p>
-        <p class="muted" style="margin:0 0 10px">Freiwillig und nur für dich. Der Test baut auf deinen Büchern und Heften auf.</p>
+        <p class="muted" style="margin:0 0 10px">Freiwillig und nur für dich.</p>
         <div class="row"><select id="tn" aria-label="Grund des Tests"><option value="wdh">Allgemeine Wiederholung</option><option value="arbeit">Vorbereitung Klassenarbeit</option><option value="lernen">Einfach lernen</option></select><select id="tp" onfocus="tpInit()" aria-label="Thema"></select></div>
         <button class="btn" type="button" onclick="mkBtn()">Test erstellen</button></div>
       <p class="muted" id="ftestnote" hidden>Tests zu diesem Fach gibt es bald.</p></div>
@@ -342,14 +342,6 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
   <p class="muted">Hier steht nur, was fürs Lernen nötig ist. Keine Namen, Fotos oder Adressen.</p>
   <div class="card"><h2>Über dich</h2>
     <div class="row"><div><label>Klasse</label><select id="pk"></select></div><div><label>Alter</label><select id="pa"></select></div></div>
-  </div>
-  <div class="card"><h2>Bücher, Hefte und Material</h2>
-    <p class="muted" style="margin:0">Nach Fächern sortiert. Aus deinen Büchern und Heften baut Vivi Übungen und Tests. Sie passen zu deinem Unterricht.</p>
-    <div id="bk"></div>
-    <div class="row" style="margin-top:14px"><select id="bf"></select><select id="bt"><option>Buch</option><option>Arbeitsheft</option><option>Sonstiges</option></select></div>
-    <input id="bx" type="text" placeholder="Titel, z. B. Mathebuch">
-    <div class="row"><input id="bv" type="text" placeholder="Verlag (freiwillig)"><input id="bi" type="text" placeholder="ISBN (freiwillig)"></div>
-    <button class="btn" onclick="bkAdd()">+ Hinzufügen</button>
   </div>
 </section>
 
@@ -406,7 +398,7 @@ function normKid(k){(k.faecher||[]).forEach(addSubj);k.id=k.id||('k'+Date.now()+
  k.faecher=(k.faecher&&k.faecher.length)?k.faecher:SUBJ.slice(0,3);k.tt=k.tt||autoTT(k.faecher);k.books=k.books||{};k.hw=k.hw||[];k.evs=k.evs||[];
  k.H=(k.H||[]).filter(function(t){return t&&t.v===2;});k.PR=k.PR||{stufe:1};k.FD=k.FD||{n:[],z:[]};k.FD.n=k.FD.n||[];k.FD.z=k.FD.z||[];k.FD.s=k.FD.s||[];k.up=k.up||[];k.sm=(k.sm||[]).filter(function(x){return x&&x.uid;}).slice(0,200);k.pl=(k.pl||[]).filter(function(x){return x&&x.ts&&x.uid;}).slice(0,40);return k;}
 function kidById(id){return KIDS.filter(function(k){return k.id===id;})[0]||null;}
-function useKid(k){KC=k;tt=k.tt;books=k.books;hw=k.hw;evs=k.evs;H=k.H;PR=k.PR;FD=k.FD;}
+function useKid(k){KC=k;tt=k.tt;books={};hw=k.hw;evs=k.evs;H=k.H;PR=k.PR;FD=k.FD;}
 function loadKids(){var d=null;try{d=JSON.parse(localStorage.getItem('malefin-kids')||'null');}catch(e){d=null;}
  if(d&&d.kids&&d.kids.length){KIDS=d.kids.map(normKid);useKid(kidById(d.cur)||KIDS[0]);return;}
  var h=[],p={stufe:1},f={n:[],z:[]};
@@ -491,7 +483,7 @@ function popSave(){var P=POP,ta=document.getElementById('popx'),o=document.getEl
  setTimeout(function(){POP=null;ttView();refreshStich();var m=document.getElementById('ttmsg');if(m){m.textContent=msg;if(msg)setTimeout(function(){if(m.textContent===msg)m.textContent='';},4000);}},reduced()?0:190);}
 function mkSel(d,p){var s=document.createElement('select');s.add(new Option('frei',''));SUBJ.forEach(function(x){s.add(new Option(x,x));});s.value=tt[d][p]||'';
  s.onchange=function(){tt[d][p]=s.value;ttView();save();};return s;}
-function bkRender(){var b=document.getElementById('bk');b.innerHTML='';
+function bkRender(){var b=document.getElementById('bk');if(!b)return;b.innerHTML='';
  SUBJ.forEach(function(f){var a=books[f]||[];if(!a.length)return;b.appendChild(el('div',f,'bkh'));
   a.forEach(function(x,i){var r=el('div','','bki'),l=el('div');l.style.flex='1';l.appendChild(el('div',x.n));
    l.appendChild(el('div',[x.t,x.v,x.i&&'ISBN '+x.i].filter(Boolean).join(' · '),'muted'));
@@ -500,10 +492,10 @@ function bkRender(){var b=document.getElementById('bk');b.innerHTML='';
 function bkAdd(){var f=document.getElementById('bf').value,x=document.getElementById('bx').value.trim();if(!x)return;
  var o=B(x,document.getElementById('bt').value);o.v=document.getElementById('bv').value.trim();o.i=document.getElementById('bi').value.trim();
  (books[f]=books[f]||[]).push(o);['bx','bv','bi'].forEach(function(id){document.getElementById(id).value='';});bkRender();save();}
-function profInit(){var k=document.getElementById('pk'),a=document.getElementById('pa'),b=document.getElementById('bf'),i;
+function profInit(){var k=document.getElementById('pk'),a=document.getElementById('pa'),i;
  for(i=1;i<=10;i++)k.add(new Option(i+'. Klasse',i));for(i=6;i<=16;i++)a.add(new Option(i+' Jahre',i));
  k.onchange=function(){KC.klasse=+k.value;save();};a.onchange=function(){KC.alter=+a.value;save();};
- SUBJ.forEach(function(x){b.add(new Option(x,x));});profFill();}
+ profFill();}
 function ttBuild(){var h=document.getElementById('tte');if(!h)return;h.innerHTML='';var t=el('table'),r=el('tr');r.appendChild(el('th',''));DAYS.forEach(function(d){r.appendChild(el('th',d));});t.appendChild(r);
  for(var p=0;p<6;p++){var q=el('tr');q.appendChild(el('td',String(p+1),'muted'));DAYS.forEach(function(d){var c=el('td');c.appendChild(mkSel(d,p));q.appendChild(c);});t.appendChild(q);}
  h.appendChild(t);}
@@ -557,9 +549,9 @@ function vIn(x){x=String(x).trim();if(!x)return;var l=x.toLowerCase(),m;
  if(m){vSay(vHint(m[1],m[2],m[3]),['Hilf mir in Mathe']);return;}
  var ck=cardFor(l);if(ck){offerCard(ck);return;}
  if(/nachlesen|lernkarte/.test(l)){var f1=CF||'Mathe';vSay('Welches Thema möchtest du in Ruhe lesen?',(LERN[f1]||[]).map(function(c){return 'Nachlesen: '+c.k;}));return;}
- if(/thema|themen/.test(l)){if(!CF){vSay('Für welches Fach?',fachList().map(function(f){return 'Zu '+f;}));return;}var tl=fachThemen(CF).map(function(x){return x.t;});vSay(tl.length?'Im Fach '+CF+' sind gerade dran: '+tl.join(', ')+'.':'Für '+CF+' sind noch keine Themen eingetragen. Im Profil kannst du Bücher mit Kapitel eintragen.',(LERN[CF]||[]).map(function(c){return 'Nachlesen: '+c.k;}).concat(CF==='Mathe'?['Hilf mir in Mathe']:['Was steht an?']));return;}
+ if(/thema|themen/.test(l)){if(!CF){vSay('Für welches Fach?',fachList().map(function(f){return 'Zu '+f;}));return;}var tl=fachThemen(CF).map(function(x){return x.t;});vSay(tl.length?'Im Fach '+CF+' sind gerade dran: '+tl.join(', ')+'.':'Für '+CF+' sind noch keine Themen eingetragen.',(LERN[CF]||[]).map(function(c){return 'Nachlesen: '+c.k;}).concat(CF==='Mathe'?['Hilf mir in Mathe']:['Was steht an?']));return;}
  if(/gemacht|zuletzt|stichpunkt|unterricht/.test(l)||(/\d{1,2}\.\d{1,2}\./.test(l)&&/stunde|machen/.test(l))){vStich(l);return;}
- if(/profil/.test(l)){vSay('Im Profil trägst du Klasse, Alter und Bücher ein. Den Stundenplan pflegen deine Eltern. Du findest es oben rechts bei Mein Profil.',VK);return;}
+ if(/profil/.test(l)){vSay('Im Profil trägst du Klasse und Alter ein. Den Stundenplan pflegen deine Eltern. Du findest es oben rechts bei Mein Profil.',VK);return;}
  if(/stundenplan/.test(l)){vSay('Dein Stundenplan steht weiter unten im Dashboard. Ändern können ihn deine Eltern.',VK);return;}
  if(/drucken|speichern|pdf/.test(l)){vSay('Im Test findest du oben Drucken oder als PDF. Das speichert eine Datei, die du öffnen und drucken kannst.',VK);return;}
  if(/stolperstein|nachbessern|lernübung/.test(l)){vSay('Nach einem Test zeigt dir die Auswertung, wo es noch hakt. Dort kannst du freiwillig üben.',VK);return;}
@@ -801,7 +793,7 @@ function fachRender(){var f=CF,b,r,l,i;if(!f)return;document.getElementById('fti
  var nw=neuFor(f);if(nw.length){var nb=el('div','','newbox');nb.setAttribute('role','status');nb.appendChild(el('h3','🔔 Neu für dich zugewiesen'));nw.forEach(function(u){var rw=el('div','','newrow'),ab=el('button','Ansehen','btn');ab.type='button';rw.appendChild(el('span',(u.by==='Lehrkraft'?'Von deiner Lehrkraft: ':'Von deinen Eltern: ')+u.title));ab.onclick=function(){var cd=(LERN[f]||[]).filter(function(c){return c.uid===u.id;})[0];if(cd)openLearn(f,cd.k);};rw.appendChild(ab);nb.appendChild(rw);});nb.appendChild(el('p','Ganz in Ruhe. Du kannst es ansehen, wenn du magst.','muted'));b.appendChild(nb);}
  var th=fachThemen(f),cs=th.filter(function(x){return x.c;}),ts=cs.filter(function(x){return x.top;}),bs=th.filter(function(x){return !x.c&&!x.dis;}),ds=th.filter(function(x){return x.dis;}),vs=cs.filter(function(x){return x.c.vok;}),g;
  function chipRow(list,fn,dis){g=el('div','','chips');list.forEach(function(x){var k=el('button',x.t,'vc');k.type='button';if(dis){k.disabled=true;k.style.opacity='.75';k.style.cursor='default';}else k.onclick=function(){fn(x);};g.appendChild(k);});b.appendChild(g);}
- if(!th.length)b.appendChild(el('p','Noch keine Themen eingetragen. Im Profil kannst du Bücher mit Kapitel oder Thema eintragen.','muted'));
+ if(!th.length)b.appendChild(el('p','Noch keine Themen eingetragen.','muted'));
   var rc=cs.filter(function(x){return x.c.uid&&upById(x.c.uid);}).sort(function(a,b){var ua=upById(a.c.uid),ub=upById(b.c.uid);function w(u){return u.by!=='Malefin'?(u.seen===false?0:1):2;}var d=w(ua)-w(ub);return d||(String(ub.ts)>String(ua.ts)?1:String(ub.ts)<String(ua.ts)?-1:0);}),pc=cs.filter(function(x){return !(x.c.uid&&upById(x.c.uid));});
   if(rc.length){b.appendChild(el('h3','Meine Reise','sub'));b.appendChild(el('p','Tippe auf einen Schritt. Ganz in Ruhe, du kannst überall weitermachen.','muted'));var rg=el('div','','rgrid'),dg=el('div','','rgrid');b.appendChild(rg);rc.forEach(function(x){var u=upById(x.c.uid),cd=el('div','','rcard'),pm2=el('p','','muted'),ac=el('div','','chips');pm2.setAttribute('role','status');if(u.by!=='Malefin'){var nw0=u.seen===false;cd.classList.add(nw0?'neu':'fromp');cd.appendChild(el('div',(nw0?'🔔 Neu von ':'Von ')+(u.by==='Lehrkraft'?'deiner Lehrkraft':'deinen Eltern'),'rnew'));}cd.appendChild(el('div',x.c.k,'rtit'));var rw0=reise(u,x.c.k);if(rw0.classList.contains('alldone'))cd.classList.add('alldone');cd.appendChild(rw0);
    if(x.c.sum){var q=el('button','📝 Kurz zusammengefasst','vc');q.type='button';q.onclick=function(){openSum(f,x.c.k);};ac.appendChild(q);}
