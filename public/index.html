@@ -350,6 +350,7 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
   <div class="card">
     <h2>Nächste Termine</h2>
     <div id="next"></div>
+    <div id="nform"></div>
   </div>
   <div class="card">
     <h2>📒 Mein Hausaufgabenheft</h2>
@@ -851,7 +852,6 @@ function dashNew(){var d=document.getElementById('dnew');if(!d)return;d.innerHTM
 var TTIMER=null;
 function evMs(e){return new Date(e.d+'T08:00:00').getTime();}
 function cdText(e){var ms=evMs(e)-Date.now(),dd=Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);if(dd<=0)return 'Heute ist es so weit. Du schaffst das.';if(dd===1)return 'Morgen ist es so weit.';if(ms<=0)return 'Noch '+dd+' Tage';var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return 'Noch '+d+' Tage, '+h+' Std, '+m+' Min';}
-function sirene(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var a=new C(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime,i;o.type='sine';g.gain.value=0.07;o.connect(g);g.connect(a.destination);for(i=0;i<4;i++){o.frequency.setValueAtTime(660,t+i*0.5);o.frequency.setValueAtTime(880,t+i*0.5+0.25);}o.start(t);o.stop(t+2);setTimeout(function(){try{a.close();}catch(e){}},2300);}catch(e){}}
 function dTerm(){var d=document.getElementById('dterm');if(!d)return;d.innerHTML='';if(TTIMER){clearInterval(TTIMER);TTIMER=null;}if(!KC)return;
  var lim=function(e){var dd=Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);return dd>=0&&dd<=(e.t==='arbeit'?30:14);};
  var up=(KC.evs||[]).filter(function(e){return e.d>=TODAY&&lim(e);}).sort(function(a,b){return a.d<b.d?-1:1;}).slice(0,3);if(!up.length)return;
@@ -862,16 +862,28 @@ function dTerm(){var d=document.getElementById('dterm');if(!d)return;d.innerHTML
   if(e.by==='eltern')inf.appendChild(el('div','Eingetragen von deinen Eltern','muted'));
   r.appendChild(si);r.appendChild(inf);var ac=el('div','','kbtns');ac.style.margin='0';
   if(fa){var gb=el('button','Jetzt üben','btn');gb.type='button';gb.onclick=function(){goFach(fa);};ac.appendChild(gb);}
-  if(e.t==='arbeit'){var sb=el('button','🔊 Sirene','btn mute');sb.type='button';sb.setAttribute('aria-label','Sirene abspielen');sb.onclick=sirene;ac.appendChild(sb);}
   r.appendChild(ac);bx.appendChild(r);});
  bx.appendChild(el('p','Ein bisschen üben jeden Tag hilft. Alles ist freiwillig.','muted'));d.appendChild(bx);
  TTIMER=setInterval(function(){if(!document.body.contains(bx)){clearInterval(TTIMER);TTIMER=null;return;}spans.forEach(function(x){x[0].textContent=cdText(x[1]);});},30000);}
+function kidTermForm(){var d=document.getElementById('nform');if(!d)return;d.innerHTML='';if(!KC)return;KC.evs=KC.evs||[];
+ var mine=KC.evs.filter(function(e){return e.by==='kind'&&e.d>=TODAY;}).sort(function(a,b){return a.d<b.d?-1:1;}),msg=el('p','','muted');msg.setAttribute('role','status');
+ var h=el('h3','Eigenen Termin eintragen');h.style.margin='14px 0 6px';d.appendChild(h);
+ function lab(t){var l=el('label',t);d.appendChild(l);}
+ lab('Art');var ar=document.createElement('select');ar.add(new Option('Klassenarbeit','arbeit'));ar.add(new Option('Test','test'));d.appendChild(ar);
+ lab('Fach');var fs=document.createElement('select');fachList().forEach(function(f){fs.add(new Option((FI[f]||'')+' '+f,f));});d.appendChild(fs);
+ lab('Datum');var dt=document.createElement('input');dt.type='date';dt.min=TODAY;d.appendChild(dt);
+ lab('Thema (wenn du magst)');var th=document.createElement('input');th.type='text';th.maxLength=60;th.autocomplete='off';th.placeholder='z. B. Einmaleins';d.appendChild(th);
+ var b=el('button','Termin eintragen','btn');b.type='button';b.style.marginTop='10px';b.onclick=function(){if(!dt.value){msg.textContent='Bitte wähle ein Datum.';return;}if(dt.value<TODAY){msg.textContent='Dieses Datum ist schon vorbei.';return;}
+  var e={id:'t'+Date.now(),d:dt.value,t:ar.value,x:(fs.value+(th.value.trim()?': '+th.value.trim().replace(/[<>&"]/g,''):'')).slice(0,90),by:'kind'};KC.evs.push(e);
+  if(!save()){KC.evs.pop();msg.textContent='Das hat leider nicht geklappt. Der Speicher ist voll.';return;}cal();dTerm();kidTermForm();var m2=document.querySelector('#nform p[role=status]');if(m2)m2.textContent='Eingetragen. Du siehst den Termin oben.';};
+ d.appendChild(b);d.appendChild(msg);
+ if(mine.length){var h2=el('h3','Von dir eingetragen');h2.style.margin='14px 0 6px';d.appendChild(h2);mine.forEach(function(e){var r=el('div','','ev'),x=el('button','Entfernen','lk');x.type='button';x.setAttribute('aria-label','Termin entfernen: '+e.x);x.onclick=function(){KC.evs.splice(KC.evs.indexOf(e),1);save();cal();dTerm();kidTermForm();};r.appendChild(el('time',fmt(e.d)));r.appendChild(el('span',(e.t==='arbeit'?'Klassenarbeit: ':'Test: ')+e.x));r.appendChild(x);d.appendChild(r);});}}
 function dayDiff(d){return Math.round((new Date(d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);}
 function termCard(k){var c=el('div','','card'),msg=el('p','','muted');msg.setAttribute('role','status');c.appendChild(el('h2','Termine von '+k.name));c.firstChild.style.marginTop='0';
  c.appendChild(el('p','Tragen Sie hier Klassenarbeiten und Tests ein. '+k.name+' sieht sie im Dashboard mit Countdown und Sirene und kann gleich dazu üben.','muted'));
  var ev=(k.evs=k.evs||[]).filter(function(e){return e.d>=TODAY;}).sort(function(a,b){return a.d<b.d?-1:1;});
  if(!ev.length)c.appendChild(el('p','Noch kein Termin eingetragen.'));
- ev.forEach(function(e){var r=el('div','','upr'),l=el('div'),dd=dayDiff(e.d);l.style.flex='1';l.appendChild(el('div',(e.t==='arbeit'?'🚨 Klassenarbeit: ':'📅 Test: ')+e.x));l.appendChild(el('div',e.d.slice(8)+'.'+e.d.slice(5,7)+'.'+e.d.slice(0,4)+' · '+(dd===0?'heute':dd===1?'morgen':'in '+dd+' Tagen'),'muted'));r.appendChild(l);
+ ev.forEach(function(e){var r=el('div','','upr'),l=el('div'),dd=dayDiff(e.d);l.style.flex='1';l.appendChild(el('div',(e.t==='arbeit'?'🚨 Klassenarbeit: ':'📅 Test: ')+e.x));l.appendChild(el('div',e.d.slice(8)+'.'+e.d.slice(5,7)+'.'+e.d.slice(0,4)+' · '+(dd===0?'heute':dd===1?'morgen':'in '+dd+' Tagen')+(e.by==='kind'?' · vom Kind eingetragen':''),'muted'));r.appendChild(l);
   var rm=btn('Entfernen',function(){});arm(rm,function(){k.evs.splice(k.evs.indexOf(e),1);save();if(k===KC){cal();dTerm();}EMSG='Der Termin wurde entfernt.';eRender();});rm.className='btn mute';r.appendChild(rm);c.appendChild(r);});
  var h=el('h3','Neuen Termin eintragen');h.style.marginTop='16px';c.appendChild(h);
  function lab(t){c.appendChild(el('label',t));}
@@ -883,7 +895,7 @@ function termCard(k){var c=el('div','','card'),msg=el('p','','muted');msg.setAtt
   var e={id:'t'+Date.now(),d:dt.value,t:ar.value,x:(fs.value+(th.value.trim()?': '+th.value.trim().replace(/[<>&"]/g,''):'')).slice(0,90),by:'eltern'};k.evs.push(e);
   if(!save()){k.evs.pop();msg.textContent='Der Speicher des Browsers ist voll. Nichts wurde gespeichert.';return;}if(k===KC){cal();dTerm();}EMSG='Der Termin wurde eingetragen. '+k.name+' sieht ihn jetzt im Dashboard.';eRender();});
  b.style.marginTop='10px';c.appendChild(b);c.appendChild(msg);return c;}
-function fachBadges(){dashNew();try{dTerm();}catch(e){}var b=document.getElementById('fbadges');if(!b)return;b.innerHTML='';
+function fachBadges(){dashNew();try{dTerm();kidTermForm();}catch(e){}var b=document.getElementById('fbadges');if(!b)return;b.innerHTML='';
  fachList().forEach(function(f){var k=el('button','','fb');k.type='button';k.appendChild(el('span',(FI[f]||'')+' '+f));k.appendChild(el('span','Zum Fach','muted'));var nn=neuFor(f);if(nn.length){k.classList.add('neu');var nu0=nn.some(function(u){return u.seen===false;});k.appendChild(el('span','🔔 '+(nu0?'Neu zugewiesen':'Noch zu machen')+(nn.length>1?' ('+nn.length+')':''),'newtag'));k.setAttribute('aria-label',f+', '+(nu0?'neu zugewiesen':'noch zu machen')+': '+nn.length);}if(memDue(f).length)k.appendChild(el('span','🔁 Nochmal ansehen','muted'));k.style.borderLeft='4px solid '+(FC[f]||'var(--line)');k.onclick=function(){goFach(f);};b.appendChild(k);});dThemen();}
 function fachThemen(f){var out=[];(LERN[f]||[]).forEach(function(c){var un=c.up&&(KC.up||[]).filter(function(u){return u.id===c.uid&&u.seen===false;}).length,uo=c.up&&!un&&(KC.up||[]).filter(function(u){return u.id===c.uid&&offen(u);}).length;out.push({t:(c.up?'📎 ':'')+c.k+(un?' · NEU':uo?' · NOCH OFFEN':''),s:c.kurz,c:c,top:c.top||null});});
  (KC.up||[]).forEach(function(u){if(u.f===f&&!u.text)out.push({t:'📎 '+(u.title||u.name||'Material'),s:'vorgemerkt',c:null,top:null,dis:true});});
