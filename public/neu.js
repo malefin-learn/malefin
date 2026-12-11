@@ -1,7 +1,7 @@
-// Vorschau der Eltern-Registrierung mit Paywall. Sichtbar nur mit ?neu in der Adresse.
+// Vorschau der Eltern-Registrierung mit Paywall. Der Button steht auf der Startseite.
 // Es wird nichts gespeichert, verschickt oder abgebucht.
 (function () {
-  if (!/[?&]neu\b/.test(location.search) || sessionStorage.getItem('mf-code')) return;
+  if (sessionStorage.getItem('mf-code')) return;
   var wrap = document.getElementById('login-wrap');
   var loginCard = wrap.querySelector('.card');
   var box = document.createElement('div'); box.className = 'card'; box.id = 'reg'; box.hidden = true;
@@ -24,6 +24,7 @@
   // Ein Schritt: Titel, Formular, weiter erst wenn alles ausgefuellt ist
   function step(nr, title, build, next) {
     box.textContent = '';
+    add(box, 'p', 'Vorschau: Es wird nichts gespeichert, verschickt oder abgebucht.', 'muted');
     if (nr) add(box, 'div', 'Schritt ' + nr + ' von 4', 'muted');
     add(box, 'h2', title);
     var f = add(box, 'form'); build(f);
@@ -80,6 +81,7 @@
   }
   function done(paid) {
     box.textContent = '';
+    add(box, 'p', 'Vorschau: Es wird nichts gespeichert, verschickt oder abgebucht.', 'muted');
     add(box, 'h2', paid ? d.kid + ' ist freigeschaltet' : d.kid + ' ist angelegt');
     add(box, 'p', paid ? 'So endet die Registrierung. In der Vorschau wurde nichts bestellt.' : d.kid + ' (' + d.klasse + ') ist noch nicht freigeschaltet.');
     if (!paid) button(box, 'Jetzt freischalten', 'btn', paywall);
@@ -97,6 +99,7 @@
     var ul = add(c, 'ul'); ul.style.cssText = 'text-align:left;padding-left:20px;margin:0 0 12px';
     ['Lernkarten aus euren Heft- und Buchseiten', 'Üben mit Vivi', 'Lern-Gedächtnis: Wackliges kommt wieder', 'Übersicht für Eltern'].forEach(function (t) { add(ul, 'li', t); });
     add(c, 'div', 'Monatlich kündbar.', 'muted');
+    add(c, 'div', 'Vorschau: Es wird nichts abgebucht.', 'muted');
     button(c, 'Zahlungspflichtig bestellen', 'btn', function () { shade.remove(); done(true); });
     button(c, 'Später', 'btn mute', function () { shade.remove(); done(false); });
   }
@@ -106,6 +109,4 @@
   open.textContent = 'Neu hier? Jetzt registrieren'; open.style.cssText = 'width:100%;margin-top:10px';
   open.onclick = function () { d = {}; loginCard.hidden = true; box.hidden = false; stepData(); };
   loginCard.appendChild(open);
-  var note = add(box.parentNode, 'p', 'Vorschau: Es wird nichts gespeichert, verschickt oder abgebucht.', 'muted');
-  note.id = 'regnote';
 })();
