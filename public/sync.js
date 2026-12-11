@@ -59,6 +59,57 @@
     c.appendChild(m); return c;
   };
 
+  window.mfBook = function (k) {
+    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Buch von ' + k.name + ' nachschlagen'));
+    c.appendChild(el('p', 'ISBN eingeben (steht hinten auf dem Buch). Malefin sucht im Netz nach Titel und Inhaltsverzeichnis. Den Buchtext selbst gibt es dort nicht.', 'muted'));
+    var fs = document.createElement('select'); fs.id = 'bkfach'; k.faecher.forEach(function (f) { fs.add(new Option((FI[f] || '') + ' ' + f, f)); }); c.appendChild(fs);
+    var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'bkisbn'; inp.maxLength = 20; inp.placeholder = 'ISBN'; inp.setAttribute('inputmode', 'numeric'); c.appendChild(inp);
+    var m = el('p', '', 'muted'); m.setAttribute('role', 'status'); var out = el('div');
+    function show(book, fach) {
+      out.innerHTML = '';
+      out.appendChild(el('p', [book.n, book.v, book.i && 'ISBN ' + book.i].filter(Boolean).join(' · ')));
+      if (!book.kap || !book.kap.length) { out.appendChild(el('p', 'Kein Inhaltsverzeichnis gefunden. Fotografieren Sie es oder tippen Sie die Themen unten bei den Stichworten ein.', 'muted')); return; }
+      out.appendChild(el('p', 'Welche Kapitel sind gerade dran? Antippen, dann übernehmen.', 'muted'));
+      var picked = [], g = el('div', '', 'chips');
+      book.kap.forEach(function (t) {
+        var b = btn(t, function () { var i = picked.indexOf(t); if (i < 0) picked.push(t); else picked.splice(i, 1); b.className = 'vc' + (i < 0 ? ' act' : ''); }, 'vc');
+        g.appendChild(b);
+      });
+      out.appendChild(g);
+      out.appendChild(btn('Für die Lernkarte übernehmen', function () {
+        var ta = $('ustich');
+        if (!picked.length) { m.textContent = 'Bitte mindestens ein Kapitel antippen.'; return; }
+        if (!ta) { m.textContent = 'Bitte zuerst die offene Vorschau abschließen.'; return; }
+        var who = $('ustk'), f = $('ufa');
+        if (who) { who.value = k.id; who.dispatchEvent(new Event('change')); }
+        if (f) { f.value = fach; f.dispatchEvent(new Event('change')); }
+        ta.value = (picked.join(', ') + ' (aus dem Buch ' + book.n + ')').slice(0, 300); ta.dispatchEvent(new Event('input'));
+        m.textContent = 'Übernommen. Jetzt unten die Lernkarte erstellen.'; ta.scrollIntoView({ block: 'center' });
+      }));
+      if (/^https:\/\//.test(book.q || '')) { var a = el('a', 'Quelle ansehen', 'muted'); a.href = book.q; a.target = '_blank'; a.rel = 'noopener noreferrer'; var p = el('p'); p.appendChild(a); out.appendChild(p); }
+    }
+    var go = btn('Inhalte suchen', function () {
+      var fach = fs.value, isbn = inp.value.replace(/[^0-9Xx]/g, '');
+      if (isbn.length !== 10 && isbn.length !== 13) { m.textContent = 'Eine ISBN hat 10 oder 13 Ziffern.'; return; }
+      go.disabled = true; out.innerHTML = ''; m.textContent = 'Malefin sucht das Buch. Das kann eine Minute dauern.';
+      api('book', { isbn: isbn, fach: fach, klasse: k.klasse }).then(function (j) {
+        go.disabled = false;
+        if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
+        if (!j.titel) { m.textContent = 'Zu dieser ISBN habe ich nichts Verlässliches gefunden.'; return; }
+        m.textContent = '';
+        var book = B(j.titel, 'Buch'); book.v = j.verlag; book.i = isbn; book.kap = j.kapitel; book.q = j.quelle;
+        var list = (k.books[fach] = k.books[fach] || []);
+        var at = list.map(function (x) { return x.i; }).indexOf(isbn); if (at < 0) list.push(book); else { book.k = list[at].k; list[at] = book; }
+        save(); show(book, fach);
+      }).catch(function () { go.disabled = false; m.textContent = 'Keine Verbindung.'; });
+    });
+    c.appendChild(go); c.appendChild(m);
+    Object.keys(k.books || {}).forEach(function (f) {
+      (k.books[f] || []).forEach(function (x) { if (x.kap && x.kap.length) c.appendChild(btn((FI[f] || '') + ' ' + x.n, function () { show(x, f); }, 'vc')); });
+    });
+    c.appendChild(out); return c;
+  };
+
   if (!code) {
     localStorage.removeItem('mf-family');
     var show = function (parent) {
