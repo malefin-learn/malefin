@@ -1,0 +1,5 @@
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;color:#0b1730;background:#fff}
+header,footer{background:#0b1730;padding:16px 20px}header a,footer a{color:#e2b560;text-decoration:none;font-size:15px}
+footer{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+main{max-width:680px;margin:0 auto;padding:20px}h1{font-size:28px}h2{font-size:18px;margin-top:28px}a{color:#8a620f;overflow-wrap:anywhere}
+mark{background:#fbf0d4;padding:0 4px;border-radius:4px}.entwurf{border:2px dashed #b0801c;border-radius:12px;padding:10px 14px;font-size:14px}

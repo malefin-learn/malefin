@@ -234,13 +234,33 @@ summary.lk{display:inline-block;margin:6px 0 0}
 .ttm.d0 tr.off0,.ttm.d1 tr.off1,.ttm.d2 tr.off2,.ttm.d3 tr.off3,.ttm.d4 tr.off4{display:none}
 .ttm.d0 tr>*:nth-child(2),.ttm.d1 tr>*:nth-child(3),.ttm.d2 tr>*:nth-child(4),.ttm.d3 tr>*:nth-child(5),.ttm.d4 tr>*:nth-child(6){display:table-cell}
 table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{padding:5px 4px}.ttm select{width:100%;min-height:44px;font-size:16px;margin:0}}
+/* Startseite */
+.sp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1040px;margin:0 auto;padding:12px 20px}
+.sp-top .brand{padding:0}.sp-top .brand img{height:46px;max-width:62vw;object-fit:contain}
+.sp-top a{color:#0b1730;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.sp-hero{background:radial-gradient(900px 400px at 85% -10%,rgba(226,181,96,.28),transparent 60%),linear-gradient(160deg,#0b1730,#17284f);color:#fff;padding:28px 20px 34px}
+.sp-in{max-width:1000px;margin:0 auto;display:grid;gap:22px}
+.sp-kicker{margin:0 0 8px;color:#e2b560;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.sp-h{margin:0;font-size:clamp(30px,6vw,52px);font-weight:800;line-height:1.1;letter-spacing:-.02em}.sp-h em{font-style:normal;color:#e2b560}
+.sp-sub{margin:14px 0 0;color:#cdd6ea;font-size:17px;max-width:28em}
+.sp-login{width:100%;max-width:400px;margin:0 auto;color:var(--text)}.sp-login .card{margin:0;padding:20px;border:0;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.sp-feat{max-width:1040px;margin:0 auto;padding:30px 20px;display:grid;gap:14px}
+.sp-feat div{border:1px solid var(--line);border-radius:18px;padding:20px}.sp-feat span{font-size:28px}.sp-feat h2{margin:8px 0 4px}.sp-feat p{margin:0;color:var(--muted);font-size:15px}
+.sp-foot{background:#0b1730;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:22px}.sp-foot a{color:#cdd6ea;text-decoration:none;font-size:14px}
+.sp-login .card #mfother,.sp-login .card #regopen{background:#fff;border:2px solid var(--btn);font-weight:600}
+@media(min-width:800px){.sp-in{grid-template-columns:1.2fr 1fr;align-items:center;min-height:430px}.sp-feat{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<div class="wrap login" id="login-wrap">
-  <div style="margin-bottom:10px"><span class="brand"><img class="brandimg" alt="Malefin Learn" width="210" height="49"></span></div>
+<div id="login-wrap">
+  <header class="sp-top"><span class="brand"><img class="brandimg" alt="Malefin Learn" width="210" height="49"></span>
+    <nav aria-label="Seiten"><a href="/ueber-uns.html">Über uns</a></nav></header>
   <h1 class="sr">Malefin</h1>
-  <p class="muted">Lernen, das zu dir passt.</p>
+  <div class="sp-hero"><div class="sp-in">
+    <div class="sp-text"><p class="sp-kicker">Für Klasse 1 bis 6</p>
+      <p class="sp-h">Lernen, das zu <em>dir</em> passt.</p>
+      <p class="sp-sub">Üben mit dem eigenen Schulstoff, in deinem Tempo. Ohne Sterne, ohne Ranglisten, ohne Druck.</p></div>
+    <div class="sp-login">
   <div class="card">
     <select id="role" hidden><option>Schüler/in</option><option>Elternteil</option></select>
     <div id="mfcode" hidden><label for="code">Eltern-Code</label>
@@ -254,6 +274,14 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
     <p class="muted" id="mfmsg" role="status" style="text-align:center;margin:12px 0 0"></p>
     <button class="btn mute" style="width:100%;margin-top:10px" id="mfother" type="button">Ich bin ein Elternteil</button>
   </div>
+    </div>
+  </div></div>
+  <main class="sp-feat">
+    <div><span>📷</span><h2>Euer Stoff</h2><p>Eltern fotografieren eine Seite, Malefin macht daraus eine Lernkarte mit eigenen Aufgaben.</p></div>
+    <div><span>🔁</span><h2>Lern-Gedächtnis</h2><p>Was noch wackelt, kommt später in Ruhe wieder. Was sitzt, bleibt sitzen.</p></div>
+    <div><span>👨‍👩‍👧</span><h2>Eltern im Bild</h2><p>Eine klare Übersicht zeigt, was geübt wurde und wo Hilfe guttut.</p></div>
+  </main>
+  <footer class="sp-foot"><a href="/ueber-uns.html">Über uns</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a></footer>
 </div>
 <div class="wrap" id="app" hidden>
 

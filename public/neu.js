@@ -40,7 +40,9 @@
       n.value = d.name || ''; m.value = d.mail || '';
       var l = add(f, 'label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
       var c = add(l, 'input'); c.type = 'checkbox'; c.required = true; c.id = 'rok'; c.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
-      add(l, 'span', 'Ich stimme den AGB zu und habe die Datenschutzerklärung gelesen. (Texte folgen)');
+      var t = add(l, 'span', 'Ich stimme den AGB zu (Text folgt) und habe die ');
+      var link = add(t, 'a', 'Datenschutzerklärung'); link.href = '/datenschutz.html'; link.target = '_blank';
+      t.appendChild(document.createTextNode(' gelesen.'));
       button(f, 'Registrieren');
       button(f, 'Zurück zur Anmeldung', 'btn mute', back);
     }, function () { d.name = n.value.trim(); d.mail = m.value.trim(); stepMail(); });
@@ -104,7 +106,7 @@
     button(c, 'Später', 'btn mute', function () { shade.remove(); done(false); });
   }
 
-  wrap.appendChild(box);
+  loginCard.parentNode.appendChild(box);
   var open = document.createElement('button'); open.type = 'button'; open.className = 'btn'; open.id = 'regopen';
   open.textContent = 'Neu hier? Jetzt registrieren'; open.style.cssText = 'width:100%;margin-top:10px';
   open.onclick = function () { d = {}; loginCard.hidden = true; box.hidden = false; stepData(); };
