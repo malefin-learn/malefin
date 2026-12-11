@@ -1,0 +1,33 @@
+/* Kinder-Dashboard im Stil der Website. Nur Aussehen, keine Funktionen. Beim Drucken wirkt nichts davon. */
+@media screen{
+#app:has(>:is(#kind,#fach,#profil):not([hidden])){max-width:none;margin:0;padding:0 0 36px;min-height:100vh;background:linear-gradient(180deg,#fdf1d6 0,#fffdf8 460px) #fffdf8}
+:is(#kind,#fach,#profil)>:not(.modal):not(.topbar){width:calc(100% - 32px);max-width:1048px;margin-left:auto;margin-right:auto}
+#profil{max-width:none}#profil>:not(.topbar){max-width:688px}
+:is(#kind,#fach,#profil)>.topbar{margin:0 0 14px;padding:10px max(16px,calc((100% - 1048px)/2));background:#fffdf8;box-shadow:0 1px 8px rgba(11,23,48,.07);flex-wrap:wrap;gap:8px}
+:is(#kind,#fach,#profil) .topbar .brand{padding:0;background:none}
+:is(#kind,#fach,#profil) .topbar .brand img{height:44px;max-width:54vw;object-fit:contain;mix-blend-mode:multiply}
+:is(#kind,#fach,#profil) .topbar .btn:not(.bkp){background:#0b1730;color:#fff;border-radius:999px;font-weight:600;padding:9px 18px}
+:is(#kind,#fach,#profil) .topbar .bkp{border-radius:999px;background:#fff}
+:is(#kind,#fach,#profil) :is(h1,h2,.vht,.rtit){font-family:SpHead,system-ui,sans-serif;letter-spacing:-.01em}
+:is(#kind,#fach) #ftitle{font-size:clamp(28px,6vw,40px);text-align:center}
+:is(#kind,#fach,#profil) .card{border:0;border-radius:26px;box-shadow:0 12px 34px rgba(11,23,48,.09);padding:20px}
+:is(#kind,#fach,#profil) :is(.vhero,.newbox,.kst,.lp,.sheet,.ann){border-radius:22px}
+:is(#kind,#fach,#profil) .btn:not(.mute):not(.bkp):not(:disabled){background:linear-gradient(135deg,#f0cc7f,#d9a441);color:#0b1730;font-weight:700}
+:is(#kind,#fach,#profil) .btn{border-radius:999px;padding-left:20px;padding-right:20px;min-height:42px}
+:is(#kind,#fach,#profil) .btn.mute{background:#fff;color:#0b1730;border:2px solid #e2b560;font-weight:600}
+:is(#kind,#fach,#profil) :is(input[type=text],input[type=date],select,textarea){border-radius:14px;background-color:#fbfaf6}
+:is(#kind,#fach,#profil) .vc:not(.act):not(.sel){border-color:transparent;box-shadow:0 4px 14px rgba(11,23,48,.1);font-weight:600}
+:is(#kind,#fach,#profil) .vc:hover{border-color:#e2b560}
+:is(#kind,#fach,#profil) :is(.vtile,.tile,.fb){border-radius:20px}
+:is(#kind,#fach,#profil) .vbot{filter:drop-shadow(0 6px 10px rgba(11,23,48,.18))}
+:is(#kind,#fach,#profil) .vmsg{background:#fbf0d4;border-radius:20px;padding:12px 16px}
+}
+@media screen and (min-width:760px){
+:is(#kind,#fach,#profil)>.topbar{position:sticky;top:0;z-index:20}
+html:has(:is(#kind,#fach):not([hidden])){scroll-padding-top:80px}
+}
+@media screen and (max-width:520px){:is(#kind,#fach,#profil) .card{padding:16px 14px}}
+@media screen{
+:is(#kind,#fach,#profil)>:not(.modal):not(.topbar){margin-left:auto!important;margin-right:auto!important}
+#app :is(#kind,#fach,#profil)>.topbar .btn:not(.bkp){background:#0b1730;color:#fff;font-weight:600}
+}
