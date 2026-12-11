@@ -1429,6 +1429,8 @@ function kidForm(){var k=EDIT==='new'?null:kidById(EDIT),c=el('div','','card'),i
 var UP=null,UPC=null,UDONE=null,USTICH='',UFILE=null,UKS=null,UFA='';
 function upFileName(){return !UFILE?'Nichts hochgeladen':UFILE.length>1?UFILE.length+' Dateien gewählt':'Datei: '+UFILE.name;}
 function upDiscard(){UP=null;USTICH='';UFILE=null;UQ=null;UQN='';UPLAN=null;}
+function upTop(){if(UPC&&UPC.parentNode){UPC.style.scrollMarginTop='84px';UPC.scrollIntoView({block:'start',behavior:'smooth'});}}
+function upWorkTxt(u){return u.lb?'Malefin schreibt den Lesetext':u.kind==='stich'||u.text?'Malefin baut die Lernkarte':(u.rd&&u.nf>1?'Malefin liest Datei '+u.rd+' von '+u.nf+'. Das dauert einen Moment.':'Malefin liest die Datei. Das dauert einen Moment.');}
 function upRefresh(){if(!UPC||!UPC.parentNode)return;var n=uploadCard();UPC.replaceWith(n);UPC=n;}
 function upText(u){var a=u.ai;if(u.art==='Vokabelliste'&&a&&a.vok&&a.vok.length)return a.vok.map(function(p){return p[0]+' ; '+p[1];}).join('\n');return u.text||'';}
 function upTmp(u){return {id:'draft',by:ROLE==='l'?'Lehrkraft':'Eltern',f:u.fach||'',t:u.art,title:u.title||'Material',text:upText(u),ai:u.ai?{wo:u.ai.wo,merk:u.ai.merk,bsp:u.ai.bsp,st:u.ai.st,kurz:u.ai.kurz}:null,lese:u.lese||null};}
@@ -1451,9 +1453,9 @@ function upStart(fl,stich,kidId){var fls=[].concat(fl),one=fls.length===1,fl0=fl
  function addPrev(bl){if(prev.length>=3)return Promise.resolve();return Promise.all(bl.slice(0,3-prev.length).map(dataUrl)).then(function(d){if(!live())return;d.forEach(function(x){prev.push(x);});if(one&&!isPdfF(fl0))my.url=prev[0];else my.purls=prev.slice();upRefresh();});}
  function thumb(b){return b?toJpeg(b,260).then(dataUrl).catch(function(){return '';}):Promise.resolve('');}
  function put(f,t,b){return thumb(b).then(function(th){files.push({name:f.name,text:String(t||'').trim().slice(0,per),thumb:th,focus:'',skip:false});});}
- upRefresh();
+ my.nf=fls.length;upRefresh();upTop();
  var chain=Promise.resolve();
- fls.forEach(function(f){chain=chain.then(function(){if(!live())return;
+ fls.forEach(function(f,fi){chain=chain.then(function(){if(!live())return;my.rd=fi+1;upRefresh();
   if(isJpgF(f))return toJpeg(f,1800).then(function(b){return addPrev([b]).then(function(){return ocrBlobs([b]);}).then(function(t){return put(f,t,b);});});
   return pdfPages(f,6).then(function(bl){return addPrev(bl).then(function(){return readPdf(f);}).then(function(t){t=String(t||'').trim();return t.length>=40?t:ocrBlobs(bl);}).then(function(t){return put(f,t,bl[0]);});});});});
  chain.then(function(){if(!live())return;
@@ -1462,7 +1464,7 @@ function upStart(fl,stich,kidId){var fls=[].concat(fl),one=fls.length===1,fl0=fl
   my.cont=function(){var use=files.filter(function(f){return !f.skip;}),fo=[];if(!use.length){UMSG='Bitte mindestens eine Seite zum Lernen auswählen.';upRefresh();return;}
    var tx=use.map(function(f,i){var n=files.indexOf(f)+1;if(f.focus.trim())fo.push((files.length>1?'Datei '+n+' (nur das Genannte lernen): ':'Nur das Genannte lernen: ')+f.focus.trim());return (files.length>1?'[Datei '+n+': '+f.name+']\n':'')+f.text;}).join('\n\n');
    my.stich=[st0].concat(fo).filter(Boolean).join(' | ').slice(0,900);UMSG='';my.st='read';upRefresh();afterText(tx);};
-  my.st='ask';upRefresh();}).catch(function(e){if(!live())return;if(window.console)console.error('upload',e);fail(e&&(e.message==='nosample'||e.message==='noimages')?'Fotos und PDF aus Bildern kann Malefin nur lesen, wenn die KI eingeschaltet ist.':'Eine Datei konnte nicht gelesen werden'+(e&&e.message==='lib'?'. Das Leseprogramm für PDF konnte nicht geladen werden. Bitte die Verbindung prüfen oder JPG-Fotos der Seiten hochladen.':'. Bitte ein JPG-Foto der Seite hochladen.'));});}
+  my.st='ask';upRefresh();upTop();}).catch(function(e){if(!live())return;if(window.console)console.error('upload',e);fail(e&&(e.message==='nosample'||e.message==='noimages')?'Fotos und PDF aus Bildern kann Malefin nur lesen, wenn die KI eingeschaltet ist.':'Eine Datei konnte nicht gelesen werden'+(e&&e.message==='lib'?'. Das Leseprogramm für PDF konnte nicht geladen werden. Bitte die Verbindung prüfen oder JPG-Fotos der Seiten hochladen.':'. Bitte ein JPG-Foto der Seite hochladen.'));});}
 function upNext(q){var g=q.g.shift();upStart(g,q.stich,q.kid);UQ=q.g.length?q:null;UQN=q.n;upRefresh();}
 function upKlasse(id){var k=(id&&kidById(id))||(EM!=='all'&&kidById(EM))||KIDS[0];return k?k.klasse:'';}
 function upStichStart(stich,kidId){upDiscard();UDONE=null;stich=String(stich||'').trim().slice(0,300);UMSG='';
@@ -1611,7 +1613,7 @@ function upAssign(){var u=UP,k=kidById(u.kid),q=UQ;if(!u||!k||!u.fach)return;var
  UMSG='';UDONE={kid:k.name,fach:u.fach,title:it.title};UKID=k.id;upDiscard();if(k===KC)rebuildLern();eRender();if(q&&q.g.length){q.n='Lernkarte 1 ist zugewiesen. Jetzt kommt Lernkarte 2 von 2 (deine zweite Dateigruppe).';upNext(q);}}
 function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Lernkarte erstellen'));c.firstChild.style.marginTop='0';
  var st=el('div','','steps'),dn=!u&&UDONE;[['1. Fach, Stichworte und/oder Fotos',!u&&!dn,dn],['2. Vorschau prüfen und korrigieren',u&&u.st!=='ready'||false,dn],['3. Zuweisen',u&&u.st==='ready',dn]].forEach(function(x){st.appendChild(el('span',(x[2]?'✓ ':'')+x[0],x[2]?'done':x[1]?'on':''));});c.appendChild(st);if(UQN){var qn=el('p',UQN);qn.style.fontWeight='700';qn.setAttribute('role','status');c.appendChild(qn);}
- if(u&&(u.st==='read'||u.lb))c.appendChild(workBox(u.lb?'Malefin schreibt den Lesetext':u.kind==='stich'||u.text?'Malefin baut die Lernkarte':'Malefin liest die Datei'));
+ if(u&&(u.st==='read'||u.lb))c.appendChild(workBox(upWorkTxt(u)));
  c.appendChild(el('p','Wählen Sie das Fach und geben Sie Stichworte ein, laden Sie ein Foto oder PDF dazu hoch, oder beides. Malefin schreibt daraus in eigenen Worten eine neue Lernkarte und zeigt sie als Vorschau. Sie können alles korrigieren oder sagen „Passt so“. Dann wird sie dem Kind zugewiesen. Kinder können nichts hochladen.','muted'));
  c.appendChild(el('p','Nur Seiten aus euren eigenen Büchern und Heften, ohne Namen oder Gesichter. Zum Lesen wird das Foto an Claude, den KI-Dienst von Anthropic, geschickt. Foto und gelesener Text werden nicht in Malefin gespeichert, nur die neue Lernkarte, die ihr geprüft habt. Ausnahme: Bei Vokabellisten werden die Wortpaare gespeichert.','priv'));
  var m=el('p',UMSG,'muted');m.id='umsg';m.setAttribute('role','status');
@@ -1635,7 +1637,7 @@ function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Lern
   var go0=btn('Lernkarte als Vorschau erstellen',runUp);go0.style.marginTop='10px';c.appendChild(go0);var fl0=el('label','Fotos oder PDFs dazu (optional): bis zu '+UMAXF+' Dateien, JPG oder PDF');fl0.style.cssText='display:block;margin-top:16px';c.appendChild(fl0);c.appendChild(fr);if(Array.isArray(UFILE)&&UPLAN){var pb=el('div','','priv');pb.appendChild(el('p','Sie haben '+UFILE.length+' Dateien gewählt. Was soll daraus werden?'));pb.firstChild.style.fontWeight='700';var pr=el('div','','chips');[[1,'Eine Lernkarte aus allen Dateien'],[2,'Zwei Lernkarten']].forEach(function(o){var b1=el('button',o[1],'vc'+(UPLAN.n===o[0]?' act':''));b1.type='button';b1.setAttribute('aria-pressed',UPLAN.n===o[0]?'true':'false');b1.onclick=function(){UPLAN.n=o[0];upRefresh();};pr.appendChild(b1);});pb.appendChild(pr);
   if(UPLAN.n===1)pb.appendChild(el('p','Malefin liest alle Dateien und baut daraus eine gemeinsame Lernkarte. Das passt zum Beispiel, wenn mehrere Seiten zu einer Arbeit gehören.','muted'));
   else{pb.appendChild(el('p','Ordnen Sie jede Datei einer der beiden Lernkarten zu. Die Vorschau kommt nacheinander: erst Lernkarte 1, nach dem Zuweisen Lernkarte 2.','muted'));UFILE.forEach(function(f,i){var rw=el('div','','upr'),sl=document.createElement('select');sl.setAttribute('aria-label','Lernkarte für '+f.name);sl.style.cssText='width:auto;margin:0';sl.add(new Option('Lernkarte 1','0'));sl.add(new Option('Lernkarte 2','1'));sl.value=String(UPLAN.g[i]);sl.onchange=function(){UPLAN.g[i]=+sl.value;};var nm=el('div',f.name.slice(0,60));nm.style.cssText='min-width:0;overflow-wrap:anywhere';rw.appendChild(nm);rw.appendChild(sl);pb.appendChild(rw);});}
-  c.appendChild(pb);}c.appendChild(m);
+  var wb=btn('Weiter: Dateien lesen',runUp);wb.style.marginTop='10px';pb.appendChild(wb);pb.appendChild(el('p','Danach können Sie zu jeder Seite eine Bildunterschrift schreiben, was gelernt werden soll.','muted'));c.appendChild(pb);}c.appendChild(m);
   if(UDONE){var ob=el('div','','okbox'),tx=el('div');ob.setAttribute('role','status');ob.appendChild(el('span','✓','ck'));tx.appendChild(el('b','Dem Kind zugewiesen'));tx.appendChild(el('div','„'+UDONE.title+'“ ist jetzt bei '+UDONE.kid+' im Fach '+UDONE.fach+' sichtbar. '+UDONE.kid+' sieht dort einen deutlichen Hinweis „Neu zugewiesen“.'));ob.appendChild(tx);c.appendChild(ob);}
   return c;}
  if(u.st==='ask'&&u.files){var ab=el('div','','upbox'),nf=u.files.length;ab.appendChild(el('h3',nf>1?'Was soll von jeder Seite gelernt werden?':'Was soll von dieser Seite gelernt werden?'));
@@ -1652,7 +1654,7 @@ function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Lern
  else if(u.st==='err')L.appendChild(el('p','Für diese Datei ist keine Vorschau möglich.','muted'));
  else L.appendChild(el('p','Vorschau wird geladen …','muted'));
  R.appendChild(el('h3','Lerninhalte von Malefin'));
- if(u.st==='read'){R.appendChild(workBox(u.text||u.kind==='stich'?'Malefin baut die Lernkarte':'Malefin liest die Datei'));}
+ if(u.st==='read'){R.appendChild(workBox(upWorkTxt(u)));}
  else if(u.st==='err'){R.appendChild(el('p',u.err));}
  else if(!u.ai&&u.art!=='Vokabelliste'){R.appendChild(el('p',u.note||'Daraus konnte Malefin keine Lernkarte bauen. Bitte verwerfen und mit Stichworten neu versuchen.'));}
  else{var cd=upCard(upTmp(u),{});if(u.note)R.appendChild(el('p',u.note,'muted'));
