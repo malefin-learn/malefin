@@ -861,7 +861,8 @@ function dTerm(){var d=document.getElementById('dterm');if(!d)return;d.innerHTML
   inf.appendChild(el('div',(e.t==='arbeit'?'Klassenarbeit':'Test')+' am '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.: '+e.x,''));inf.lastChild.style.fontWeight='700';inf.appendChild(cd);spans.push([cd,e]);
   if(e.by==='eltern')inf.appendChild(el('div','Eingetragen von deinen Eltern','muted'));
   r.appendChild(si);r.appendChild(inf);var ac=el('div','','kbtns');ac.style.margin='0';
-  if(fa){var gb=el('button','Jetzt üben','btn');gb.type='button';gb.onclick=function(){goFach(fa);};ac.appendChild(gb);}
+  evCards(e,KC).forEach(function(u){var cd=(LERN[u.f]||[]).filter(function(c){return c.uid===u.id;})[0];if(!cd)return;var cb=el('button','📖 '+u.title,'btn');cb.type='button';cb.onclick=function(){goFach(u.f);openLearn(u.f,cd.k);};ac.appendChild(cb);});
+  if(fa){var gb=el('button','Zum Fach','btn mute');gb.type='button';gb.onclick=function(){goFach(fa);};ac.appendChild(gb);}
   r.appendChild(ac);bx.appendChild(r);});
  bx.appendChild(el('p','Ein bisschen üben jeden Tag hilft. Alles ist freiwillig.','muted'));d.appendChild(bx);
  TTIMER=setInterval(function(){if(!document.body.contains(bx)){clearInterval(TTIMER);TTIMER=null;return;}spans.forEach(function(x){x[0].textContent=cdText(x[1]);});},30000);}
@@ -871,28 +872,40 @@ function kidTermForm(){var d=document.getElementById('nform');if(!d)return;d.inn
  function lab(t){var l=el('label',t);d.appendChild(l);}
  lab('Art');var ar=document.createElement('select');ar.add(new Option('Klassenarbeit','arbeit'));ar.add(new Option('Test','test'));d.appendChild(ar);
  lab('Fach');var fs=document.createElement('select');fachList().forEach(function(f){fs.add(new Option((FI[f]||'')+' '+f,f));});d.appendChild(fs);
+ var cp=cardPick(KC,function(){return fs.value;},d);fs.onchange=function(){cp.redraw();};
  lab('Datum');var dt=document.createElement('input');dt.type='date';dt.min=TODAY;d.appendChild(dt);
  lab('Thema (wenn du magst)');var th=document.createElement('input');th.type='text';th.maxLength=60;th.autocomplete='off';th.placeholder='z. B. Einmaleins';d.appendChild(th);
  var b=el('button','Termin eintragen','btn');b.type='button';b.style.marginTop='10px';b.onclick=function(){if(!dt.value){msg.textContent='Bitte wähle ein Datum.';return;}if(dt.value<TODAY){msg.textContent='Dieses Datum ist schon vorbei.';return;}
-  var e={id:'t'+Date.now(),d:dt.value,t:ar.value,x:(fs.value+(th.value.trim()?': '+th.value.trim().replace(/[<>&"]/g,''):'')).slice(0,90),by:'kind'};KC.evs.push(e);
+  var e={id:'t'+Date.now(),d:dt.value,t:ar.value,x:(fs.value+(th.value.trim()?': '+th.value.trim().replace(/[<>&"]/g,''):'')).slice(0,90),by:'kind',c:cp.get()};KC.evs.push(e);
   if(!save()){KC.evs.pop();msg.textContent='Das hat leider nicht geklappt. Der Speicher ist voll.';return;}cal();dTerm();kidTermForm();var m2=document.querySelector('#nform p[role=status]');if(m2)m2.textContent='Eingetragen. Du siehst den Termin oben.';};
  d.appendChild(b);d.appendChild(msg);
  if(mine.length){var h2=el('h3','Von dir eingetragen');h2.style.margin='14px 0 6px';d.appendChild(h2);mine.forEach(function(e){var r=el('div','','ev'),x=el('button','Entfernen','lk');x.type='button';x.setAttribute('aria-label','Termin entfernen: '+e.x);x.onclick=function(){KC.evs.splice(KC.evs.indexOf(e),1);save();cal();dTerm();kidTermForm();};r.appendChild(el('time',fmt(e.d)));r.appendChild(el('span',(e.t==='arbeit'?'Klassenarbeit: ':'Test: ')+e.x));r.appendChild(x);d.appendChild(r);});}}
 function dayDiff(d){return Math.round((new Date(d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);}
+function cardPick(k,getF,parent,init){var box=el('div'),sel={};(init||[]).forEach(function(id){sel[id]=1;});parent.appendChild(box);
+ function draw(){box.innerHTML='';var f=getF(),l=(k.up||[]).filter(function(u){return u.f===f&&u.text&&!u.builtin;});Object.keys(sel).forEach(function(id){if(!l.some(function(u){return u.id===id;}))delete sel[id];});
+  box.appendChild(el('label','Lernkarten zu diesem Termin (freiwillig, auch mehrere)'));
+  if(!l.length){box.appendChild(el('p','Zu diesem Fach gibt es noch keine Lernkarte.','muted'));return;}
+  l.forEach(function(u){var w=el('label','','chip'),c=document.createElement('input');c.type='checkbox';c.checked=!!sel[u.id];c.onchange=function(){if(c.checked)sel[u.id]=1;else delete sel[u.id];};w.appendChild(c);w.appendChild(el('span',u.title));w.style.display='flex';w.style.margin='4px 0';box.appendChild(w);});}
+ draw();return {redraw:draw,get:function(){return Object.keys(sel);}};}
+function evCards(e,k){return (e.c||[]).map(function(id){return (k.up||[]).filter(function(u){return u.id===id;})[0];}).filter(Boolean);}
 function termCard(k){var c=el('div','','card'),msg=el('p','','muted');msg.setAttribute('role','status');c.appendChild(el('h2','Termine von '+k.name));c.firstChild.style.marginTop='0';
  c.appendChild(el('p','Tragen Sie hier Klassenarbeiten und Tests ein. '+k.name+' sieht sie im Dashboard mit Countdown und Sirene und kann gleich dazu üben.','muted'));
  var ev=(k.evs=k.evs||[]).filter(function(e){return e.d>=TODAY;}).sort(function(a,b){return a.d<b.d?-1:1;});
  if(!ev.length)c.appendChild(el('p','Noch kein Termin eingetragen.'));
- ev.forEach(function(e){var r=el('div','','upr'),l=el('div'),dd=dayDiff(e.d);l.style.flex='1';l.appendChild(el('div',(e.t==='arbeit'?'🚨 Klassenarbeit: ':'📅 Test: ')+e.x));l.appendChild(el('div',e.d.slice(8)+'.'+e.d.slice(5,7)+'.'+e.d.slice(0,4)+' · '+(dd===0?'heute':dd===1?'morgen':'in '+dd+' Tagen')+(e.by==='kind'?' · vom Kind eingetragen':''),'muted'));r.appendChild(l);
-  var rm=btn('Entfernen',function(){});arm(rm,function(){k.evs.splice(k.evs.indexOf(e),1);save();if(k===KC){cal();dTerm();}EMSG='Der Termin wurde entfernt.';eRender();});rm.className='btn mute';r.appendChild(rm);c.appendChild(r);});
+ ev.forEach(function(e){var r=el('div','','upr'),l=el('div'),dd=dayDiff(e.d);l.style.flex='1';l.appendChild(el('div',(e.t==='arbeit'?'🚨 Klassenarbeit: ':'📅 Test: ')+e.x));l.appendChild(el('div',e.d.slice(8)+'.'+e.d.slice(5,7)+'.'+e.d.slice(0,4)+' · '+(dd===0?'heute':dd===1?'morgen':'in '+dd+' Tagen')+(e.by==='kind'?' · vom Kind eingetragen':''),'muted'));var ec=evCards(e,k);if(ec.length)l.appendChild(el('div','Lernkarten: '+ec.map(function(u){return u.title;}).join(', '),'muted'));r.appendChild(l);
+  var rm=btn('Entfernen',function(){});arm(rm,function(){k.evs.splice(k.evs.indexOf(e),1);save();if(k===KC){cal();dTerm();}EMSG='Der Termin wurde entfernt.';eRender();});rm.className='btn mute';
+  var zb=btn('Lernkarten zuordnen',function(){if(zp){zp.remove();zp=null;return;}zp=el('div','','priv');var f0=evFach(e);zp.appendChild(el('b','Lernkarten für diesen Termin'));var pk=cardPick(k,function(){return f0;},zp,e.c);
+   zp.appendChild(btn('Speichern',function(){var old=e.c;e.c=pk.get();if(!save()){e.c=old;return;}if(k===KC){cal();dTerm();}EMSG='Gespeichert. '+k.name+' kann beim Termin direkt in die Lernkarten springen.';eRender();},''));c.insertBefore(zp,r.nextSibling);},'btn mute'),zp=null;
+  var ac=el('div','','eacts');ac.style.margin='0';ac.appendChild(zb);ac.appendChild(rm);r.appendChild(ac);c.appendChild(r);});
  var h=el('h3','Neuen Termin eintragen');h.style.marginTop='16px';c.appendChild(h);
  function lab(t){c.appendChild(el('label',t));}
  lab('Art');var ar=document.createElement('select');ar.add(new Option('Klassenarbeit','arbeit'));ar.add(new Option('Test','test'));c.appendChild(ar);
  lab('Fach');var fs=document.createElement('select');k.faecher.forEach(function(f){fs.add(new Option((FI[f]||'')+' '+f,f));});c.appendChild(fs);
+ var cp=cardPick(k,function(){return fs.value;},c);fs.onchange=function(){cp.redraw();};
  lab('Datum');var dt=document.createElement('input');dt.type='date';dt.min=TODAY;c.appendChild(dt);
  lab('Thema (freiwillig)');var th=document.createElement('input');th.type='text';th.maxLength=60;th.placeholder='z. B. Einmaleins oder Brüche';th.autocomplete='off';c.appendChild(th);
  var b=btn('Termin eintragen',function(){if(!dt.value){msg.textContent='Bitte wählen Sie ein Datum.';return;}if(dt.value<TODAY){msg.textContent='Das Datum liegt in der Vergangenheit.';return;}
-  var e={id:'t'+Date.now(),d:dt.value,t:ar.value,x:(fs.value+(th.value.trim()?': '+th.value.trim().replace(/[<>&"]/g,''):'')).slice(0,90),by:'eltern'};k.evs.push(e);
+  var e={id:'t'+Date.now(),d:dt.value,t:ar.value,x:(fs.value+(th.value.trim()?': '+th.value.trim().replace(/[<>&"]/g,''):'')).slice(0,90),by:'eltern',c:cp.get()};k.evs.push(e);
   if(!save()){k.evs.pop();msg.textContent='Der Speicher des Browsers ist voll. Nichts wurde gespeichert.';return;}if(k===KC){cal();dTerm();}EMSG='Der Termin wurde eingetragen. '+k.name+' sieht ihn jetzt im Dashboard.';eRender();});
  b.style.marginTop='10px';c.appendChild(b);c.appendChild(msg);return c;}
 function fachBadges(){dashNew();try{dTerm();kidTermForm();}catch(e){}var b=document.getElementById('fbadges');if(!b)return;b.innerHTML='';
