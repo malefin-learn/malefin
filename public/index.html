@@ -7,7 +7,9 @@
 <style>
 body{margin:0;font:17px/1.5 system-ui,sans-serif;color:#0b1730;background:#fff}
 main{max-width:640px;margin:0 auto;padding:16px}
-h1 span{color:#b0801c}
+h1{margin:0 0 6px}h1 img{display:block;max-width:100%}
+.login{text-align:center;margin-top:6vh}.login img{margin:0 auto;width:360px;max-width:100%;height:auto}.login .card{text-align:left;box-shadow:0 1px 4px rgba(11,23,48,.06)}.login .card button{width:100%;margin:0}
+.muted{color:#4d5c7a}label{font-size:14px;color:#4d5c7a}h2{font-size:19px}
 .card{border:1px solid #cbd3e5;border-radius:16px;padding:16px;margin:12px 0}
 input,select,textarea{box-sizing:border-box;width:100%;padding:11px;margin:4px 0 10px;border:1px solid #cbd3e5;border-radius:10px;font:inherit}
 textarea{min-height:200px;font:14px ui-monospace,monospace}
@@ -16,7 +18,7 @@ button{background:#e2b560;color:#0b1730;border:0;border-radius:10px;padding:11px
 </style>
 </head>
 <body>
-<main><h1>Malefin<span>Learn</span></h1><div id="view"></div><p class="msg" id="msg" role="status"></p></main>
+<main><h1><img src="/logo.jpg" alt="Malefin Learn" width="210" height="49"></h1><div id="view"></div><p class="msg" id="msg" role="status"></p></main>
 <script>
 const view = document.getElementById('view'), msg = document.getElementById('msg');
 let code = sessionStorage.getItem('code') || '', state;
@@ -27,7 +29,8 @@ function el(tag, props = {}, ...kids) {
   return n;
 }
 const button = (label, onclick) => el('button', { textContent: label, onclick });
-const show = (...nodes) => { msg.textContent = ''; view.replaceChildren(...nodes); };
+const main = document.querySelector('main');
+const show = (...nodes) => { msg.textContent = ''; main.className = ''; view.replaceChildren(...nodes); };
 
 async function api(action, data) {
   const r = await fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, action, data }) });
@@ -44,7 +47,11 @@ const logout = () => button('Abmelden', () => { sessionStorage.removeItem('code'
 
 function login() {
   const i = el('input', { placeholder: 'Dein Zugangscode', autocapitalize: 'off' });
-  show(el('div', { className: 'card' }, i, button('Los gehts', () => { code = i.value.trim(); load().catch(() => {}); })));
+  const go = () => { code = i.value.trim(); load().catch(() => {}); };
+  i.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  show(el('p', { className: 'muted', textContent: 'Lernen, das zu dir passt.' }),
+    el('div', { className: 'card' }, el('label', { textContent: 'Dein Zugangscode' }), i, button('Anmelden', go)));
+  main.className = 'login';
 }
 
 const SAMPLE = JSON.stringify({ fach: 'Sachkunde', titel: 'Der Wasserkreislauf',
