@@ -26,6 +26,7 @@ html{scroll-behavior:smooth}
 .sp-login{width:100%;max-width:410px;margin:0 auto;scroll-margin-top:80px}
 .sp-hello{display:flex;align-items:flex-end;gap:10px;padding:0 14px;margin-bottom:-12px;position:relative;z-index:2}
 .sp-hello .sp-vivi{animation:spfloat 4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(11,23,48,.18))}
+.sp-hello .eyes{transition:transform .12s ease-out}
 .sp-bubble{background:#0b1730;color:#fff;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:14px;margin-bottom:34px}
 .sp-login .card{margin:0;padding:24px 22px;border:0;border-radius:26px;box-shadow:0 24px 60px rgba(11,23,48,.16)}
 .sp-login .card input,.sp-login .card select{border-radius:14px;background:#fbfaf6}

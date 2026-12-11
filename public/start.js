@@ -5,6 +5,17 @@
   wrap.querySelectorAll('.sp-vivi').forEach(function (e) {
     e.appendChild(vivi(Number(e.dataset.size) || 64, e.dataset.vivi || 'smile', e.dataset.cos || ''));
   });
+  // Die Augen der oberen Vivi folgen Maus und Finger, beim Tippen schaut sie ins Feld
+  var top = wrap.querySelector('.sp-hello .sp-vivi'), eyes = top.querySelector('.eyes');
+  function look(x, y) {
+    var r = top.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+    var far = Math.hypot(dx, dy) || 1, f = Math.min(1, far / 120);
+    eyes.style.transform = 'translate(' + (dx / far * 3 * f).toFixed(2) + 'px,' + (dy / far * 2.5 * f).toFixed(2) + 'px)';
+  }
+  ['pointermove', 'pointerdown'].forEach(function (n) { document.addEventListener(n, function (e) { look(e.clientX, e.clientY); }, { passive: true }); });
+  document.addEventListener('touchmove', function (e) { look(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  wrap.addEventListener('focusin', function (e) { var r = e.target.getBoundingClientRect(); look(r.left + r.width / 2, r.top + r.height / 2); });
+
   var face = document.getElementById('sp-qv'), say = document.getElementById('sp-say');
   face.appendChild(vivi(96, 'think'));
   wrap.querySelectorAll('.sp-ans button').forEach(function (b) {
