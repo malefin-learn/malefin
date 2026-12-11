@@ -87,6 +87,7 @@ label{font-size:13px;color:var(--muted)}
 .vc{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:22px;min-height:42px;padding:0 16px;font-size:15px;cursor:pointer}.vc:hover{border-color:var(--accent)}
 #fokus .tb span{color:var(--muted)}
 .chip input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;margin:0}
+.chip input[type=checkbox]:checked+span{background:var(--btn);border-color:var(--gold);color:var(--on-accent);font-weight:700}
 span.chip.ok{border-color:var(--easy);background:color-mix(in srgb,var(--easy) 25%,var(--card))}span.chip.bad{border-color:var(--hard);background:color-mix(in srgb,var(--hard) 25%,var(--card))}span.chip.miss{border:2px dashed #e0a030}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:12px;font-size:12px;border:1px solid var(--line);color:var(--muted);background:var(--bg);margin-left:8px;vertical-align:middle}
 .badge.done{border-color:color-mix(in srgb,var(--easy) 55%,var(--line));background:color-mix(in srgb,var(--easy) 14%,var(--card));color:var(--text)}
@@ -237,9 +238,12 @@ summary.lk{display:inline-block;margin:6px 0 0}
     <select id="role" hidden><option>Schüler/in</option><option>Elternteil</option></select>
     <div id="mfcode"><label for="code">Dein Zugangscode</label>
     <input id="code" type="text" autocapitalize="off" autocomplete="off" placeholder="Zugangscode"></div>
+    <div id="mfpw" hidden><label for="pw">Dein Passwort</label>
+    <input id="pw" type="password" autocomplete="off" placeholder="Passwort"></div>
     <div id="lkw" hidden><label>Wer lernt heute?</label><select id="lkid"></select></div>
     <button class="btn" style="width:100%" id="mfgo" type="button">Anmelden</button>
     <p class="muted" id="mfmsg" role="status" style="text-align:center;margin:12px 0 0"></p>
+    <button class="btn mute" style="width:100%;margin-top:10px" id="mfother" type="button" hidden>Mit Familiencode anmelden</button>
   </div>
 </div>
 <div class="wrap" id="app" hidden>
@@ -1280,7 +1284,7 @@ function eRender(){var sw=document.getElementById('esw'),bd=document.getElementB
  function eAll(bd){bd.appendChild(el('h2',ROLE==='l'?'Meine Lernenden':'Meine Kinder'));var g=el('div','','kgrid');KIDS.forEach(function(k){var c=el('div','','kcard');c.style.cursor='pointer';c.appendChild(el('h2',k.name));c.appendChild(el('div','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.appendChild(el('div',icons(k),'kic'));
    c.appendChild(el('div','Zuletzt: '+lastAct(k),'muted'));c.appendChild(el('div',k.up.filter(function(u){return !u.builtin&&u.by!=='Malefin';}).length+' Lernkarten und Materialien von Ihnen','muted'));c.lastChild.style.marginTop='4px';
    function go(){EM=k.id;ETAB='ueb';EMSG='';UKS=k.id;upDiscard();UDONE=null;UMSG='';eRender();window.scrollTo(0,0);}
-   var r=el('div','','eacts');r.appendChild(btn(k.name+' öffnen',go));
+   if(window.mfPwLine)c.appendChild(mfPwLine(k));var r=el('div','','eacts');r.appendChild(btn(k.name+' öffnen',go));
    if(KIDS.length>1){var rm=btn('Kind entfernen',function(){},'btn mute');arm(rm,function(){removeKid(k);});r.appendChild(rm);r.onclick=function(e){e.stopPropagation();};}
    c.appendChild(r);g.appendChild(c);});
   var ad=el('div','','kcard');ad.appendChild(el('h2','Neu'));ad.appendChild(el('div',ROLE==='l'?'Lernende Person anlegen':'Weiteres Kind anlegen','muted'));var ar=el('div','','eacts');ar.appendChild(btn('+ Kind hinzufügen',function(){EDIT='new';EMSG='';eRender();}));ad.appendChild(ar);g.appendChild(ad);bd.appendChild(g);}
@@ -1288,7 +1292,7 @@ function eRender(){var sw=document.getElementById('esw'),bd=document.getElementB
   var tb=el('div','','chips');tb.style.margin='12px 0';[['ueb','Übersicht und Verlauf'],['neu','Lernkarte erstellen'],['mat','Bereitgestelltes Material'],['prof','Profil und Stundenplan']].forEach(function(t){var x=el('button',t[1],'vc'+(ETAB===t[0]?' act':''));x.type='button';x.onclick=function(){ETAB=t[0];EMSG='';UKS=k.id;eRender();};tb.appendChild(x);});bd.appendChild(tb);
   if(ETAB==='neu'){UKS=k.id;bd.appendChild(mfImport(k));UPC=uploadCard();bd.appendChild(UPC);return;}
   if(ETAB==='mat'){bd.appendChild(upList([k]));return;}
-  if(ETAB==='prof'){var c=el('div','','card');c.appendChild(el('h2','Profil von '+k.name));c.firstChild.style.marginTop='0';c.appendChild(el('p','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.lastChild.style.margin='0';c.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));c.lastChild.style.margin='8px 0';
+  if(ETAB==='prof'){bd.appendChild(mfPw(k));var c=el('div','','card');c.appendChild(el('h2','Profil von '+k.name));c.firstChild.style.marginTop='0';c.appendChild(el('p','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.lastChild.style.margin='0';c.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));c.lastChild.style.margin='8px 0';
    var lb=el('span','Basis: Lehrplan Berlin/Brandenburg','badge');lb.title='Lerninhalte orientieren sich am Berliner Rahmenlehrplan 1-10';c.appendChild(lb);
    var r=el('div','','eacts');r.appendChild(btn('Kind und Stundenplan bearbeiten',function(){EDIT=k.id;EMSG='';eRender();}));
    var rm=btn('Kind entfernen',function(){});if(KIDS.length<2){rm.disabled=true;rm.title='Das letzte Kind kann nicht entfernt werden.';}else arm(rm,function(){removeKid(k);});

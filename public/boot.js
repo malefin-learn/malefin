@@ -18,7 +18,7 @@
   } };
   function call(action, data) {
     return fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: sessionStorage.getItem('mf-code'), action: action, data: data }) })
+      body: JSON.stringify({ code: sessionStorage.getItem('mf-code'), pw: sessionStorage.getItem('mf-pw'), action: action, data: data }) })
       .then(function (r) { if (!r.ok) throw new Error('ai ' + r.status); return r.json(); });
   }
   // Fotos vor dem Senden verkleinern und als JPEG verpacken

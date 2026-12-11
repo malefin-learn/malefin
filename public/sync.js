@@ -7,9 +7,9 @@
   var shared = function (json) { if (!json) return undefined; var d = JSON.parse(json); delete d.cur; return d; };
   var base = shared(window.MF_BASE), stale = null, busy = false;
 
-  function api(action, data, c) {
+  function api(action, data, c, p) {
     return fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: c || code, action: action, data: data }) })
+      body: JSON.stringify({ code: c || code, pw: p || sessionStorage.getItem('mf-pw'), action: action, data: data }) })
       .then(function (r) { return r.json().then(function (j) { j.status = r.status; return j; }); });
   }
   function incoming(state) {
@@ -38,35 +38,60 @@
     c.appendChild(m); return c;
   };
 
+  function pwSet() { return JSON.parse(sessionStorage.getItem('mf-pwset') || '[]'); }
+  function keepPwSet(j) { if (j.pwSet) sessionStorage.setItem('mf-pwset', JSON.stringify(j.pwSet)); }
+  window.mfPwLine = function (k) {
+    return el('div', pwSet().indexOf(k.id) >= 0 ? 'Zugang: Passwort vergeben' : 'Noch kein Passwort (unter Profil vergeben)', 'muted');
+  };
+  window.mfPw = function (k) {
+    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Passwort für ' + k.name));
+    c.appendChild(el('p', (pwSet().indexOf(k.id) >= 0 ? 'Es ist schon ein Passwort vergeben. Hier kannst du ein neues setzen.' : 'Noch nicht freigeschaltet.') + ' Mindestens 6 Zeichen, Groß- und Kleinschreibung ist egal.', 'muted'));
+    var t = document.createElement('input'); t.type = 'text'; t.maxLength = 40; t.id = 'kpw'; t.autocomplete = 'off'; t.setAttribute('autocapitalize', 'off'); c.appendChild(t);
+    var m = el('p', '', 'muted');
+    c.appendChild(btn('Passwort speichern', function () {
+      m.textContent = 'Einen Moment ...';
+      api('setPassword', { kidId: k.id, password: t.value }).then(function (j) {
+        if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
+        keepPwSet({ pwSet: pwSet().filter(function (x) { return x !== k.id; }).concat(k.id) });
+        t.value = ''; m.textContent = 'Gespeichert. ' + k.name + ' kann sich jetzt damit anmelden.';
+      }).catch(function () { m.textContent = 'Keine Verbindung.'; });
+    }));
+    c.appendChild(m); return c;
+  };
+
   if (!code) {
+    var family = localStorage.getItem('mf-family');
+    var show = function (askPw) {
+      $('mfcode').hidden = askPw; $('mfpw').hidden = !askPw; $('mfother').hidden = !askPw; $('mfmsg').textContent = '';
+    };
     var go = function () {
-      var c = $('code').value.trim();
-      api('getState', {}, c).then(function (j) {
+      var askPw = !$('mfpw').hidden;
+      var c = askPw ? family : $('code').value.trim(), p = askPw ? $('pw').value.trim() : '';
+      if (!c || (askPw && !p)) return;
+      api('getState', {}, c, p).then(function (j) {
         if (j.status !== 200) { $('mfmsg').textContent = j.error || 'Das hat nicht geklappt.'; return; }
+        if (j.needPassword) {
+          // Geraet merkt sich den Familiencode, danach reicht das eigene Passwort
+          family = c; localStorage.setItem('mf-family', c); show(true);
+          if (!j.ready) $('mfmsg').textContent = 'Deine Eltern müssen zuerst ein Passwort für dich vergeben.';
+          return;
+        }
         sessionStorage.setItem('mf-code', c); sessionStorage.setItem('mf-role', j.role);
         sessionStorage.setItem('mf-version', j.version);
-        incoming(j.state); location.reload();
+        if (p) sessionStorage.setItem('mf-pw', p);
+        keepPwSet(j); incoming(j.state); location.reload();
       }).catch(function () { $('mfmsg').textContent = 'Keine Verbindung.'; });
     };
+    show(Boolean(family));
     $('mfgo').onclick = go;
-    $('code').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('mfother').onclick = function () { show(false); };
+    $('code').onkeydown = $('pw').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     return;
   }
 
-  function enter() {
-    $('role').value = role === 'eltern' ? 'Elternteil' : 'Schüler/in';
-    window.login();
-  }
   $('mfcode').hidden = true;
-  var kid = sessionStorage.getItem('mf-kid');
-  if (role === 'kind' && KIDS.length > 1 && !(kid && kidById(kid))) {
-    lkFill(); $('lkw').hidden = false; $('mfgo').textContent = 'Los gehts';
-    $('mfgo').onclick = function () { sessionStorage.setItem('mf-kid', $('lkid').value); enter(); };
-  } else {
-    if (kid && kidById(kid)) setKid(kid);
-    lkFill(); if (kid) $('lkid').value = kid;
-    enter();
-  }
+  $('role').value = role === 'eltern' ? 'Elternteil' : 'Schüler/in';
+  window.login();
 
   // Neu laden nur auf einer Startansicht, damit keine Uebung unterbrochen wird
   function idle() {
@@ -83,7 +108,12 @@
     api('getState', { since: version }).then(function (j) {
       if (j.status === 401) return leave();
       if (j.status !== 200) return;
+      keepPwSet(j);
       var remoteNew = j.version !== version;
+      // Neue Version, aber fuer dieses Geraet nichts geaendert: nicht neu laden
+      if (remoteNew && !changed && j.state && mfStable(j.state) === mfStable(base)) {
+        version = j.version; sessionStorage.setItem('mf-version', version); return;
+      }
       if (!changed) {
         if (remoteNew) stale = { state: j.state, version: j.version };
         return;
