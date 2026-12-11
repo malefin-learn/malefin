@@ -236,6 +236,7 @@ summary.lk{display:inline-block;margin:6px 0 0}
 table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{padding:5px 4px}.ttm select{width:100%;min-height:44px;font-size:16px;margin:0}}
 </style>
 <link rel="stylesheet" href="/start.css">
+<link rel="stylesheet" href="/eltern.css">
 </head>
 <body>
 <div id="login-wrap">
@@ -405,10 +406,13 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
 
 <section id="eltern" hidden>
   <div class="topbar"><span class="brand"><img class="brandimg" alt="Malefin Learn" width="210" height="49"></span><span class="acts"><button class="btn" onclick="logout()">Abmelden</button></span></div>
+  <div class="eh" id="eh"><i class="a"></i><i class="b"></i><span id="ehv"></span>
   <h1 id="eh1">Eltern-Bereich</h1>
   <p class="muted" id="eintro">Hier legen Sie Kinder an, sehen den Lernverlauf und stellen Material bereit. Für die Kinder bleibt alles freiwillig. Es gibt keine Punkte, Rankings oder Vergleiche.</p>
+  <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 C240 80 480 0 760 28 S1230 70 1440 22 V70 H0Z"/></svg></div>
   <div class="card" id="ecard" hidden><div id="esw" class="chips" hidden></div><p id="emsg" class="muted" style="margin:0" role="status"></p></div>
   <div id="ebody"></div>
+  <div class="ef"><a href="/ueber-uns.html">Über uns</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a></div>
 </section>
 </div>
 
@@ -1369,10 +1373,14 @@ function verlauf(kids,showKid){var rows=[];kids.forEach(function(k){k.H.forEach(
  rows.slice(0,30).forEach(function(x){var t=x.t,f=t.fach||'Mathe',r=el('tr');r.appendChild(el('td',ts(new Date(t.ts))));if(showKid)r.appendChild(el('td',x.k.name));
   r.appendChild(el('td',(FI[f]||'')+' '+f));if(x.p){r.appendChild(el('td',(x.p.play==='check'?'Mini-Check':'Übung (Spiel)')+(x.p.pv?' (Elternansicht)':'')));r.appendChild(el('td','–'));r.appendChild(el('td',x.p.play==='check'?'Mini-Check abgeschlossen · '+(x.p.res==='sitzt'?'Das sitzt schon':'nochmal anschauen'):'Geübt'));}else{r.appendChild(el('td',artOf(t)));r.appendChild(el('td',stufeOf(t)));r.appendChild(el('td',statOf(t)));}tb.appendChild(r);});
  sc.appendChild(tb);w.appendChild(sc);w.appendChild(el('p','Gezeigt werden bis zu 30 der neuesten Einträge. Es gibt keine Noten und keine Punkte in dieser Übersicht.','muted'));return w;}
-function lastAct(k){var t=k.H[0];return t?ts(new Date(t.ts))+' · '+(t.fach||'Mathe')+' · '+artOf(t):'Noch nichts gemacht. Das ist völlig in Ordnung.';}
+function lastAct(k){var t=k.H[0],p=(k.pl||[]).filter(function(x){return !x.pv;}).sort(function(a,b){return a.ts<b.ts?1:-1;})[0];
+ if(p&&(!t||p.ts>t.ts))return ts(new Date(p.ts))+' · '+(p.fach||'Mathe')+' · '+(p.play==='check'?'Mini-Check':'Übung');
+ return t?ts(new Date(t.ts))+' · '+(t.fach||'Mathe')+' · '+artOf(t):'Noch nichts gemacht. Das ist völlig in Ordnung.';}
 function icons(k){return k.faecher.map(function(f){return FI[f]||'';}).join(' ');}
 function eRender(){var sw=document.getElementById('esw'),bd=document.getElementById('ebody');if(!sw||!bd)return;sw.innerHTML='';sw.hidden=true;bd.innerHTML='';UPC=null;
   if(EM!=='all'&&!kidById(EM))EM='all';
+  var hv=document.getElementById('ehv');if(!hv.firstChild)hv.appendChild(viviFace(86,'grin'));
+  document.getElementById('eh').classList.toggle('klein',EM!=='all'||!!EDIT);
   document.getElementById('emsg').textContent=EMSG;document.getElementById('ecard').hidden=!EMSG;document.getElementById('eh1').textContent=ROLE==='l'?'Lehrkraft-Bereich':'Eltern-Bereich';document.getElementById('eintro').textContent=ROLE==='l'?'Wählen Sie eine lernende Person. Dort finden Sie Verlauf, Lernkarten-Erstellung, Material und Profil. Für die Lernenden bleibt alles freiwillig. Es gibt keine Punkte, Rankings oder Vergleiche.':'Wählen Sie ein Kind. Dort finden Sie Verlauf, Lernkarten-Erstellung, Material und Profil. Für die Kinder bleibt alles freiwillig. Es gibt keine Punkte, Rankings oder Vergleiche.';
   if(EDIT){bd.appendChild(kidForm());return;}
   if(EM==='all')eAll(bd);else eKidPage(bd,kidById(EM));}
