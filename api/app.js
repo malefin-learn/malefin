@@ -84,6 +84,16 @@ async function sendMail(to, subject, text) {
     })().catch(fail);
   });
 }
+// Dauerhafte Sperrliste: E-Mail-Adressen, die sich nie wieder registrieren oder anmelden koennen
+async function banned(email) {
+  try { return (await db(`blocked_emails?email=eq.${encodeURIComponent(String(email || '').toLowerCase())}&select=email`)).length > 0; }
+  catch (e) { console.error('banned', e.message); return false; }
+}
+async function ban(email, note) {
+  const e = String(email || '').toLowerCase();
+  await db(`blocked_emails?email=eq.${encodeURIComponent(e)}`, 'DELETE');
+  await db('blocked_emails', 'POST', { email: e, note: String(note || '').slice(0, 200) });
+}
 // Konto und Familie mit allen Lerndaten entfernen
 async function removeAccount(f) {
   if (f.owner_id) {
@@ -157,6 +167,7 @@ export default async function handler(req, res) {
         if (action === 'regStart' && data.consent !== true) return fail(400, 'Bitte bestätige die Datenschutzerklärung.');
         if (blocked('m:' + email)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
         failed('m:' + email);
+        if (action === 'regStart' && await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
         const r = action === 'regStart'
           ? await auth(`otp?redirect_to=${encodeURIComponent(home)}`, { body: { email, create_user: true, data: { name, consent_at: new Date().toISOString() } } })
           : await auth(`recover?redirect_to=${encodeURIComponent(home)}`, { body: { email } });
@@ -175,6 +186,7 @@ export default async function handler(req, res) {
           console.error('setpw', up.status, up.text.slice(0, 200));
           return fail(up.status === 422 ? 400 : 502, up.status === 422 ? 'Dieses Passwort ist zu einfach oder wurde schon benutzt. Bitte wähle ein anderes.' : 'Das Passwort konnte nicht gespeichert werden. Bitte versuche es noch einmal.');
         }
+        if (await banned(u.json.email)) { await auth(`admin/users/${u.json.id}`, { method: 'DELETE', admin: true }).catch(() => {}); return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.'); }
         const fam = await familyFor(u.json);
         if (fam.blocked) return fail(403, 'Dieses Konto ist gesperrt. Bitte schreibe an kontakt@malefin.de.');
         if (fam.created) {
@@ -189,6 +201,7 @@ export default async function handler(req, res) {
       if (blocked('l:' + email)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
       const t = await auth('token?grant_type=password', { body: { email, password } });
       if (!t.ok || !t.json?.user?.id) { failed('l:' + email); return fail(401, 'E-Mail oder Passwort stimmt nicht.'); }
+      if (await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
       const fam = await familyFor(t.json.user);
       if (fam.blocked) return fail(403, 'Dieses Konto ist gesperrt. Bitte schreibe an kontakt@malefin.de.');
       return res.status(200).json(await parentStart(fam.id, await newSession(fam.id)));
@@ -215,25 +228,40 @@ export default async function handler(req, res) {
     const [family] = await db(`families?${filter}&select=id,state_version,pw:state->_pw,owner_id,owner_email,blocked`);
     if (!family) return fail(401, 'Code unbekannt');
     if (acct && family.blocked) return fail(401, 'Bitte neu anmelden');
-    if (['adminList', 'adminBlock', 'adminDelete'].includes(action)) {
+    if (['adminList', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban'].includes(action)) {
       const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
       if (!acct || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
       if (action === 'adminList') {
         const rows = await db('families?owner_id=not.is.null&select=id,name,owner_email,created_at,blocked&order=created_at.desc&limit=500');
         const last = {};
         for (const x of await db('sessions?select=family_id,created_at&order=created_at.desc&limit=3000')) if (!last[x.family_id]) last[x.family_id] = x.created_at;
-        return res.status(200).json({ self: family.id, accounts: rows.map((r) => ({ ...r, last: last[r.id] || null })) });
+        let bans = [];
+        try { bans = await db('blocked_emails?select=email,note,created_at&order=created_at.desc&limit=500'); } catch (e) { console.error('bans', e.message); }
+        return res.status(200).json({ self: family.id, bans, accounts: rows.map((r) => ({ ...r, last: last[r.id] || null })) });
+      }
+      if (action === 'adminBan' || action === 'adminUnban') {
+        const em = String(data.email || '').trim().toLowerCase();
+        if (!MAIL.test(em)) return fail(400, 'Bitte eine gültige E-Mail-Adresse angeben.');
+        if (action === 'adminUnban') await db(`blocked_emails?email=eq.${encodeURIComponent(em)}`, 'DELETE');
+        else {
+          if (em === String(family.owner_email || '').toLowerCase()) return fail(400, 'Die eigene Adresse kann nicht gesperrt werden.');
+          await ban(em, data.note);
+          const [acc] = await db(`families?owner_email=eq.${encodeURIComponent(em)}&select=id`);
+          if (acc) await db(`sessions?family_id=eq.${acc.id}`, 'DELETE');
+        }
+        return res.status(200).json({ ok: true });
       }
       const id = String(data.id || '');
       if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400, 'Ungültige Angabe');
       if (id === family.id) return fail(400, 'Das eigene Konto kann hier nicht gesperrt oder gelöscht werden.');
-      const [target] = await db(`families?id=eq.${id}&owner_id=not.is.null&select=id,owner_id`);
+      const [target] = await db(`families?id=eq.${id}&owner_id=not.is.null&select=id,owner_id,owner_email`);
       if (!target) return fail(404, 'Konto nicht gefunden');
       if (action === 'adminBlock') {
         await db(`families?id=eq.${id}`, 'PATCH', { blocked: data.blocked === true });
         if (data.blocked === true) await db(`sessions?family_id=eq.${id}`, 'DELETE');
         return res.status(200).json({ ok: true });
       }
+      if (data.ban === true && target.owner_email) await ban(target.owner_email, 'gelöscht und gesperrt');
       await removeAccount(target);
       return res.status(200).json({ ok: true });
     }
