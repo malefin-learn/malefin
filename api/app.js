@@ -170,6 +170,31 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
 `;
   await sendMail(email, 'Dein Malefin-Konto wurde gelöscht', text).catch((e) => console.error('delmail', e.message));
 }
+// Loeschbestaetigung fuer ein Unterkonto (zweites Elternteil)
+async function memberDeletionMail(email, name, banned, whole) {
+  if (!MAIL.test(String(email || ''))) return;
+  const text = `Hallo${name ? ' ' + name : ''},
+
+dein Zugang zu Malefin wurde gelöscht. ${whole ? 'Das Hauptkonto der Familie wurde gelöscht, damit ist auch dein Zugang entfernt worden.' : 'Du gehörst damit nicht mehr zu dieser Familie und siehst die Kinder und Lerndaten nicht mehr.'}
+
+Wir bestätigen dir, dass wir folgende Daten endgültig entfernt haben:
+
+- deinen Zugang mit Name, E-Mail-Adresse und Passwort
+- alle laufenden Anmeldungen (Sitzungen)
+${whole ? '- alle Kinder-Profile und Lerndaten der Familie, die zum gelöschten Hauptkonto gehörten\n' : ''}
+${whole ? '' : 'Das Hauptkonto, die Kinder und deren Lerndaten bleiben bei der Familie erhalten.\n'}Technische Protokolle und Sicherungskopien unseres Hosting-Anbieters können noch kurze Zeit Reste enthalten. Sie werden automatisch überschrieben und nicht mehr für Malefin verwendet.
+${banned ? '\nHinweis: Wir speichern deine E-Mail-Adresse weiterhin auf einer Sperrliste, damit mit ihr kein neues Konto angelegt werden kann (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Auf Wunsch entfernen wir sie wieder.\n' : ''}
+Du hast Fragen oder möchtest etwas klären? Schreibe uns an kontakt@malefin.de oder an datenschutz@malefin.de.
+
+Dein Malefin-Team
+Vivien Haburg und Vincent Haburg
+Grimaustraße 30, 12439 Berlin
+https://www.malefin.de
+
+Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
+`;
+  await sendMail(email, 'Dein Malefin-Zugang wurde gelöscht', text).catch((e) => console.error('memdelmail', e.message));
+}
 // Konto und Familie mit allen Lerndaten entfernen
 async function removeAccount(f) {
   for (const m of await membersOf(f.id)) {
@@ -421,6 +446,7 @@ export default async function handler(req, res) {
         await db(`family_members?user_id=eq.${id}`, 'DELETE');
         const ar = await auth(`admin/users/${id}`, { method: 'DELETE', admin: true });
         if (!ar.ok && ar.status !== 404) console.error('memberDelete', ar.status);
+        await memberDeletionMail(m.email, m.name, data.ban === true, false);
         return res.status(200).json({ ok: true });
       }
       if (id === family.id) return fail(400, 'Das eigene Konto kann hier nicht gesperrt oder gelöscht werden.');
@@ -432,9 +458,11 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
       if (data.ban === true && target.owner_email) await ban(target.owner_email, 'gelöscht und gesperrt');
-      if (data.ban === true) for (const m of await membersOf(target.id)) if (m.email) await ban(m.email, 'Unterkonto: Hauptkonto gelöscht und gesperrt');
+      const tm = await membersOf(target.id);
+      if (data.ban === true) for (const m of tm) if (m.email) await ban(m.email, 'Unterkonto: Hauptkonto gelöscht und gesperrt');
       await removeAccount(target);
       await deletionMail(target.owner_email, target.name, data.ban === true);
+      for (const m of tm) await memberDeletionMail(m.email, m.name, data.ban === true, true);
       return res.status(200).json({ ok: true });
     }
     if (['parentsList', 'inviteParent', 'inviteCancel', 'memberRemove'].includes(action)) {
@@ -504,8 +532,10 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       if (!acct || !family.owner_id) return fail(403, 'Dieser Zugang hat kein E-Mail-Konto.');
       if (sessUser && sessUser !== family.owner_id) return fail(403, 'Das Konto kann nur das Elternteil löschen, das die Familie angelegt hat.');
       if (data.confirm !== 'LÖSCHEN') return fail(400, 'Bitte bestätige mit LÖSCHEN.');
+      const tm = await membersOf(family.id);
       await removeAccount({ id: family.id, owner_id: family.owner_id });
       await deletionMail(family.owner_email, '', false);
+      for (const m of tm) await memberDeletionMail(m.email, m.name, false, true);
       return res.status(200).json({ ok: true });
     }
     const passwords = family.pw || {};
