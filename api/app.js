@@ -419,7 +419,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
     if (['parentsList', 'inviteParent', 'inviteCancel', 'memberRemove'].includes(action)) {
-      if (!acct) return fail(403, 'Dieser Zugang hat kein E-Mail-Konto.');
+      if (role !== 'eltern') return fail(403, 'Das geht nur im Eltern-Bereich.');
       const isOwner = !sessUser || sessUser === family.owner_id;
       const mem = await membersOf(family.id);
       const nowIso = encodeURIComponent(new Date().toISOString());

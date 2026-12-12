@@ -57,7 +57,7 @@
   // Zweites Elternteil einladen: gleiche Familie, gleiches Dashboard
   window.mfInvite = function () {
     var f = document.createDocumentFragment();
-    if (!code || code.indexOf('s-') !== 0) return f;
+    if (!code || sessionStorage.getItem('mf-role') !== 'eltern') return f;
     var c = el('div', '', 'card'); c.id = 'mfinv'; c.appendChild(el('h2', 'Weiteres Elternteil'));
     var list = el('div', '', ''), m = el('p', '', 'muted');
     var owner = sessionStorage.getItem('mf-owner') !== '0';
