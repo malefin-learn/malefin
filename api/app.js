@@ -94,6 +94,31 @@ async function ban(email, note) {
   await db(`blocked_emails?email=eq.${encodeURIComponent(e)}`, 'DELETE');
   await db('blocked_emails', 'POST', { email: e, note: String(note || '').slice(0, 200) });
 }
+// Loeschbestaetigung an die betroffene Person (DSGVO Art. 12 und 17), Fehler brechen das Loeschen nicht ab
+async function deletionMail(email, name, banned) {
+  if (!MAIL.test(String(email || ''))) return;
+  const text = `Hallo${name ? ' ' + name : ''},
+
+dein Malefin-Konto wurde gelöscht. Wir bestätigen dir damit, dass wir folgende Daten endgültig entfernt haben:
+
+- dein Konto mit Name und E-Mail-Adresse und das Passwort (Zugang)
+- alle Kinder-Profile und deren Lerndaten (Lernstände, Übungen, Termine, Lernkarten)
+- alle hochgeladenen Materialien und Lerninhalte deiner Familie
+- alle laufenden Anmeldungen (Sitzungen)
+
+Technische Protokolle und Sicherungskopien unseres Hosting-Anbieters können noch kurze Zeit Reste enthalten. Sie werden automatisch überschrieben und nicht mehr für Malefin verwendet.
+${banned ? '\nHinweis: Wir speichern deine E-Mail-Adresse weiterhin auf einer Sperrliste, damit mit ihr kein neues Konto angelegt werden kann (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Auf Wunsch prüfen wir das gern. Schreibe uns dazu an kontakt@malefin.de.\n\n' : ''}
+Du hast Fragen oder möchtest etwas klären? Schreibe uns an kontakt@malefin.de oder an datenschutz@malefin.de.
+
+Dein Malefin-Team
+Vivien Haburg und Vincent Haburg
+Grimaustraße 30, 12439 Berlin
+https://www.malefin.de
+
+Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
+`;
+  await sendMail(email, 'Dein Malefin-Konto wurde gelöscht', text).catch((e) => console.error('delmail', e.message));
+}
 // Konto und Familie mit allen Lerndaten entfernen
 async function removeAccount(f) {
   if (f.owner_id) {
@@ -254,7 +279,7 @@ export default async function handler(req, res) {
       const id = String(data.id || '');
       if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400, 'Ungültige Angabe');
       if (id === family.id) return fail(400, 'Das eigene Konto kann hier nicht gesperrt oder gelöscht werden.');
-      const [target] = await db(`families?id=eq.${id}&owner_id=not.is.null&select=id,owner_id,owner_email`);
+      const [target] = await db(`families?id=eq.${id}&owner_id=not.is.null&select=id,owner_id,owner_email,name`);
       if (!target) return fail(404, 'Konto nicht gefunden');
       if (action === 'adminBlock') {
         await db(`families?id=eq.${id}`, 'PATCH', { blocked: data.blocked === true });
@@ -263,12 +288,14 @@ export default async function handler(req, res) {
       }
       if (data.ban === true && target.owner_email) await ban(target.owner_email, 'gelöscht und gesperrt');
       await removeAccount(target);
+      await deletionMail(target.owner_email, target.name, data.ban === true);
       return res.status(200).json({ ok: true });
     }
     if (action === 'deleteAccount') {
       if (!acct || !family.owner_id) return fail(403, 'Dieser Zugang hat kein E-Mail-Konto.');
       if (data.confirm !== 'LÖSCHEN') return fail(400, 'Bitte bestätige mit LÖSCHEN.');
       await removeAccount({ id: family.id, owner_id: family.owner_id });
+      await deletionMail(family.owner_email, '', false);
       return res.status(200).json({ ok: true });
     }
     const passwords = family.pw || {};
