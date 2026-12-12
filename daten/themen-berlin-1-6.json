@@ -1,0 +1,2325 @@
+{
+ "titel": "Themenverzeichnis Berlin, Klassen 1 bis 6",
+ "stand": "2026-12-12",
+ "region": "Berlin",
+ "hinweis": "Aus den Rahmenlehrplänen Teil C in eigenen Worten zusammengefasst. Klassenzuordnung aus den Niveaustufen: A und B = Klasse 1-2, C = Klasse 3-4, D = Klasse 5-6. Der Plan legt viele Themen nicht auf eine einzelne Klasse fest. Noch nicht erfasst: Deutsch als Zweitsprache, Deutsche Gebärdensprache, Latein.",
+ "faecher": [
+  {
+   "id": "deutsch",
+   "name": "Deutsch",
+   "klassen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Deutsch",
+   "hinweis": "Gelesen wurde die Fassung von 2015. Das Fach wurde 2023 überarbeitet. Vor dem Einsatz mit der aktuellen Fassung abgleichen.",
+   "bereiche": [
+    {
+     "id": "deutsch.sprechen-und-zuhoeren",
+     "titel": "Sprechen und Zuhören",
+     "themen": [
+      {
+       "id": "deutsch.sprechen-und-zuhoeren.zu-anderen-sprechen",
+       "titel": "Zu anderen sprechen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Informationen weitergeben",
+        "erzählen und berichten",
+        "Zusammenhänge strukturiert darstellen",
+        "Vorträge halten"
+       ]
+      },
+      {
+       "id": "deutsch.sprechen-und-zuhoeren.mit-anderen-sprechen",
+       "titel": "Mit anderen sprechen",
+       "klassen": [
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Gesprächsregeln beachten",
+        "eigene Meinung begründen",
+        "diskutieren"
+       ]
+      },
+      {
+       "id": "deutsch.sprechen-und-zuhoeren.verstehend-zuhoeren",
+       "titel": "Verstehend zuhören",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Gehörtes in Handlung umsetzen",
+        "Gehörtes wiedergeben",
+        "nachfragen"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "deutsch.schreiben",
+     "titel": "Schreiben",
+     "themen": [
+      {
+       "id": "deutsch.schreiben.schreibfertigkeiten",
+       "titel": "Schreibfertigkeiten",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Buchstaben nachspuren",
+        "lesbare Handschrift",
+        "in angemessener Zeit schreiben"
+       ]
+      },
+      {
+       "id": "deutsch.schreiben.richtig-schreiben",
+       "titel": "Richtig schreiben",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Laute und Buchstaben zuordnen",
+        "Grundwortschatz",
+        "Satzschlusszeichen",
+        "Groß- und Kleinschreibung",
+        "eigene Fehlerschwerpunkte erkennen"
+       ]
+      },
+      {
+       "id": "deutsch.schreiben.texte-schreiben-1-und-2",
+       "titel": "Texte schreiben 1 und 2",
+       "klassen": [
+        1,
+        2
+       ],
+       "inhalte": [
+        "Liste",
+        "Brief",
+        "Geschichte",
+        "Elfchen",
+        "Notiz"
+       ]
+      },
+      {
+       "id": "deutsch.schreiben.texte-schreiben-3-und-4",
+       "titel": "Texte schreiben 3 und 4",
+       "klassen": [
+        3,
+        4
+       ],
+       "inhalte": [
+        "Steckbrief",
+        "Tagebuch",
+        "Informationstext",
+        "Akrostichon",
+        "Haiku"
+       ]
+      },
+      {
+       "id": "deutsch.schreiben.texte-schreiben-5-und-6",
+       "titel": "Texte schreiben 5 und 6",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Schreibplan und Gliederung",
+        "Bericht",
+        "formeller Brief",
+        "Erzählung",
+        "Lesetagebuch"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "deutsch.lesen",
+     "titel": "Lesen",
+     "themen": [
+      {
+       "id": "deutsch.lesen.lesefertigkeiten",
+       "titel": "Lesefertigkeiten",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Buchstaben und Silben erkennen",
+        "Wörter auf einen Blick erfassen",
+        "flüssig vorlesen"
+       ]
+      },
+      {
+       "id": "deutsch.lesen.lesestrategien-und-textverstaendnis",
+       "titel": "Lesestrategien und Textverständnis",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Überschriften und Bilder nutzen",
+        "Vermutungen anstellen",
+        "unbekannte Wörter klären",
+        "Inhalt zusammenfassen",
+        "Fragen zum Text stellen"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "deutsch.mit-texten-und-medien-umgehen",
+     "titel": "Mit Texten und Medien umgehen",
+     "themen": [
+      {
+       "id": "deutsch.mit-texten-und-medien-umgehen.literarische-texte-1-und-2",
+       "titel": "Literarische Texte 1 und 2",
+       "klassen": [
+        1,
+        2
+       ],
+       "inhalte": [
+        "Kinderbuch",
+        "Märchen",
+        "Gedicht und Lied",
+        "kurze Erzählung"
+       ]
+      },
+      {
+       "id": "deutsch.mit-texten-und-medien-umgehen.literarische-texte-3-und-4",
+       "titel": "Literarische Texte 3 und 4",
+       "klassen": [
+        3,
+        4
+       ],
+       "inhalte": [
+        "Fabel",
+        "Sage",
+        "Erzählung",
+        "Gedicht"
+       ]
+      },
+      {
+       "id": "deutsch.mit-texten-und-medien-umgehen.literarische-texte-5-und-6",
+       "titel": "Literarische Texte 5 und 6",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Ballade",
+        "Kinder- und Jugendbuch"
+       ]
+      },
+      {
+       "id": "deutsch.mit-texten-und-medien-umgehen.sachtexte",
+       "titel": "Sachtexte",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Anleitung",
+        "Sachbuch und Kinderlexikon",
+        "Tabelle und Diagramm",
+        "Interview und Zeitung"
+       ]
+      },
+      {
+       "id": "deutsch.mit-texten-und-medien-umgehen.medien",
+       "titel": "Medien",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Bilderbuch und Comic",
+        "Hörspiel und Film",
+        "Website und Kurznachricht",
+        "Wiki und E-Mail"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "deutsch.sprache-untersuchen",
+     "titel": "Sprache untersuchen",
+     "themen": [
+      {
+       "id": "deutsch.sprache-untersuchen.laute-silben-woerter",
+       "titel": "Laute, Silben, Wörter",
+       "klassen": [
+        1,
+        2
+       ],
+       "inhalte": [
+        "Laut, Buchstabe, Silbe",
+        "Wort und Satz",
+        "Nomen"
+       ]
+      },
+      {
+       "id": "deutsch.sprache-untersuchen.wortbildung-und-wortarten",
+       "titel": "Wortbildung und Wortarten",
+       "klassen": [
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "zusammengesetzte Wörter",
+        "Vor- und Nachsilben",
+        "Wortarten",
+        "Pronomen und Konjunktion"
+       ]
+      },
+      {
+       "id": "deutsch.sprache-untersuchen.satzbau",
+       "titel": "Satzbau",
+       "klassen": [
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Aussage- und Fragesatz",
+        "Satzglieder",
+        "Hauptsatz und Nebensatz",
+        "Zeitformen",
+        "indirekte Rede (Klasse 6)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mathematik",
+   "name": "Mathematik",
+   "klassen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Mathematik (Fassung 2023)",
+   "hinweis": "Gelesen wurden die Seiten 1 bis 49 von 66. Die Inhalte zu Raum und Form, Gleichungen und Funktionen sowie Daten und Zufall stammen nur aus den Standards, nicht aus den Inhaltstabellen. Die Inhaltstabellen dazu fehlen noch.",
+   "bereiche": [
+    {
+     "id": "mathematik.zahlen-und-operationen",
+     "titel": "Zahlen und Operationen",
+     "themen": [
+      {
+       "id": "mathematik.zahlen-und-operationen.zahlen-bis-100",
+       "titel": "Zahlen bis 100",
+       "klassen": [
+        1,
+        2
+       ],
+       "inhalte": [
+        "Mengen erfassen und zerlegen",
+        "Stellenwerte und Zahlenstrahl",
+        "Vorgänger und Nachfolger",
+        "gerade und ungerade"
+       ]
+      },
+      {
+       "id": "mathematik.zahlen-und-operationen.zahlen-bis-1-million",
+       "titel": "Zahlen bis 1 Million",
+       "klassen": [
+        3,
+        4
+       ],
+       "inhalte": [
+        "Runden",
+        "Teilbarkeit durch 2, 5, 10, 100",
+        "Vielfache und Teiler",
+        "Quadratzahlen"
+       ]
+      },
+      {
+       "id": "mathematik.zahlen-und-operationen.brueche-und-dezimalzahlen",
+       "titel": "Brüche und Dezimalzahlen",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Brüche darstellen, erweitern, kürzen",
+        "Dezimalzahlen ordnen und runden",
+        "Primzahlen",
+        "gemeinsame Teiler und Vielfache"
+       ]
+      },
+      {
+       "id": "mathematik.zahlen-und-operationen.grundrechenarten-bis-100",
+       "titel": "Grundrechenarten bis 100",
+       "klassen": [
+        1,
+        2
+       ],
+       "inhalte": [
+        "Plus und Minus",
+        "kleines Einmaleins",
+        "Aufgabenfamilien",
+        "Kopfrechenstrategien"
+       ]
+      },
+      {
+       "id": "mathematik.zahlen-und-operationen.grundrechenarten-bis-1-million",
+       "titel": "Grundrechenarten bis 1 Million",
+       "klassen": [
+        3,
+        4
+       ],
+       "inhalte": [
+        "Rechengesetze",
+        "schriftlich addieren, subtrahieren, multiplizieren",
+        "Punkt vor Strich",
+        "Überschlag"
+       ]
+      },
+      {
+       "id": "mathematik.zahlen-und-operationen.rechnen-mit-bruechen-und-dezimalzahlen",
+       "titel": "Rechnen mit Brüchen und Dezimalzahlen",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Brüche und Dezimalzahlen rechnen",
+        "Bruch als Operator",
+        "schriftlich dividieren"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mathematik.groessen-und-messen",
+     "titel": "Größen und Messen",
+     "themen": [
+      {
+       "id": "mathematik.groessen-und-messen.groessen-kennenlernen",
+       "titel": "Größen kennenlernen",
+       "klassen": [
+        1,
+        2
+       ],
+       "inhalte": [
+        "Längen vergleichen",
+        "Geld, Zeit, Länge",
+        "Uhrzeit und Zeitspanne"
+       ]
+      },
+      {
+       "id": "mathematik.groessen-und-messen.groessen-und-einheiten",
+       "titel": "Größen und Einheiten",
+       "klassen": [
+        3,
+        4
+       ],
+       "inhalte": [
+        "mm, dm, km",
+        "Sekunde, Tonne, Kilogramm, Gramm",
+        "Milliliter und Liter",
+        "Umfang"
+       ]
+      },
+      {
+       "id": "mathematik.groessen-und-messen.flaeche-volumen-winkel",
+       "titel": "Fläche, Volumen, Winkel",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Flächeninhalt und Volumen",
+        "Winkel messen",
+        "Fläche und Volumen von Rechteck und Quader"
+       ]
+      },
+      {
+       "id": "mathematik.groessen-und-messen.rechnen-mit-groessen",
+       "titel": "Rechnen mit Größen",
+       "klassen": [
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Größen addieren und subtrahieren",
+        "Sachaufgaben",
+        "Zeitspannen"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mathematik.raum-und-form",
+     "titel": "Raum und Form",
+     "themen": [
+      {
+       "id": "mathematik.raum-und-form.geometrische-objekte",
+       "titel": "Geometrische Objekte",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Formen erkennen und nachfahren",
+        "zeichnen",
+        "Körper bauen",
+        "Körper und Winkel beschreiben"
+       ]
+      },
+      {
+       "id": "mathematik.raum-und-form.abbildungen",
+       "titel": "Abbildungen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "deckungsgleiche Figuren",
+        "Bewegungen von Figuren",
+        "Spiegeln und Verschieben"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mathematik.gleichungen-und-funktionen",
+     "titel": "Gleichungen und Funktionen",
+     "themen": [
+      {
+       "id": "mathematik.gleichungen-und-funktionen.muster-und-zuordnungen",
+       "titel": "Muster und Zuordnungen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Muster fortsetzen",
+        "Bildungsregeln beschreiben",
+        "Proportionalität erkennen (Klasse 5 und 6)"
+       ]
+      },
+      {
+       "id": "mathematik.gleichungen-und-funktionen.terme-und-gleichungen",
+       "titel": "Terme und Gleichungen",
+       "klassen": [
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Rechenoperation umkehren",
+        "mehrere Operationen",
+        "Gleichungen mit Brüchen"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mathematik.daten-und-zufall",
+     "titel": "Daten und Zufall",
+     "themen": [
+      {
+       "id": "mathematik.daten-und-zufall.daten",
+       "titel": "Daten",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "sortieren und vergleichen",
+        "sammeln und ablesen",
+        "Diagramme",
+        "Messwerte darstellen"
+       ]
+      },
+      {
+       "id": "mathematik.daten-und-zufall.zufall-und-zaehlen",
+       "titel": "Zufall und Zählen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Würfelspiele",
+        "Zufallsexperimente",
+        "Möglichkeiten systematisch aufzählen",
+        "relative Häufigkeit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "englisch",
+   "name": "Englisch und weitere Fremdsprachen",
+   "klassen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Moderne Fremdsprachen",
+   "hinweis": "Der Plan gilt für 14 Sprachen. Der Beginn der ersten Fremdsprache wird dort nicht für die Klassen 1 bis 6 genannt. Er wird für Berlin in der Schulorganisation geregelt und muss vor dem Einsatz geprüft werden.",
+   "bereiche": [
+    {
+     "id": "englisch.kommunikative-fertigkeiten",
+     "titel": "Kommunikative Fertigkeiten",
+     "themen": [
+      {
+       "id": "englisch.kommunikative-fertigkeiten.hoeren-und-sehen-verstehen",
+       "titel": "Hören und Sehen verstehen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "englisch.kommunikative-fertigkeiten.lesen",
+       "titel": "Lesen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "englisch.kommunikative-fertigkeiten.sprechen",
+       "titel": "Sprechen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "an Gesprächen teilnehmen",
+        "zusammenhängend sprechen"
+       ]
+      },
+      {
+       "id": "englisch.kommunikative-fertigkeiten.schreiben",
+       "titel": "Schreiben",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "englisch.kommunikative-fertigkeiten.sprachmittlung",
+       "titel": "Sprachmittlung",
+       "klassen": [
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      }
+     ]
+    },
+    {
+     "id": "englisch.sprachliche-mittel",
+     "titel": "Sprachliche Mittel",
+     "themen": [
+      {
+       "id": "englisch.sprachliche-mittel.wortschatz",
+       "titel": "Wortschatz",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "englisch.sprachliche-mittel.grammatik",
+       "titel": "Grammatik",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "englisch.sprachliche-mittel.aussprache-und-intonation",
+       "titel": "Aussprache und Intonation",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "englisch.sprachliche-mittel.rechtschreibung",
+       "titel": "Rechtschreibung",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      }
+     ]
+    },
+    {
+     "id": "englisch.themenfelder",
+     "titel": "Themenfelder",
+     "themen": [
+      {
+       "id": "englisch.themenfelder.individuum-und-lebenswelt",
+       "titel": "Individuum und Lebenswelt",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Persönlichkeit",
+        "Alltag und Konsum",
+        "Wohnen und Umgebung"
+       ]
+      },
+      {
+       "id": "englisch.themenfelder.gesellschaft-und-oeffentliches-leben",
+       "titel": "Gesellschaft und öffentliches Leben",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Zusammenleben",
+        "Schule und Arbeit"
+       ]
+      },
+      {
+       "id": "englisch.themenfelder.kultur-und-historischer-hintergrund",
+       "titel": "Kultur und historischer Hintergrund",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Traditionen",
+        "Kulturelles Leben"
+       ]
+      },
+      {
+       "id": "englisch.themenfelder.natur-und-umwelt",
+       "titel": "Natur und Umwelt",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Region",
+        "Umwelt und Ökologie"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sachunterricht",
+   "name": "Sachunterricht",
+   "klassen": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Sachunterricht",
+   "hinweis": "Die acht Themenfelder sind verbindlich, einzelne Themen sind fakultativ. Die Inhaltstabellen nennen keine Klassenstufen. Die Zuordnung zu Klasse 1 bis 4 legt die Lehrkraft fest.",
+   "bereiche": [
+    {
+     "id": "sachunterricht.erde",
+     "titel": "Erde",
+     "themen": [
+      {
+       "id": "sachunterricht.erde.aufbau-der-erde-und-wetter",
+       "titel": "Aufbau der Erde und Wetter",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Sonnensystem",
+        "Schichten der Erde",
+        "Atmosphäre und Wetter"
+       ]
+      },
+      {
+       "id": "sachunterricht.erde.lebensraeume",
+       "titel": "Lebensräume",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Wiese",
+        "Wald",
+        "Gewässer",
+        "Wüste"
+       ]
+      },
+      {
+       "id": "sachunterricht.erde.wo-wir-leben",
+       "titel": "Wo wir leben",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Europa",
+        "Deutschland",
+        "Bundesland Berlin",
+        "Wohnort"
+       ]
+      },
+      {
+       "id": "sachunterricht.erde.zusammenleben-vor-ort",
+       "titel": "Zusammenleben vor Ort",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Politik und Verwaltung",
+        "Wahlen"
+       ]
+      },
+      {
+       "id": "sachunterricht.erde.geschichte-der-stadt",
+       "titel": "Geschichte der Stadt",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Stadt- und Landesgeschichte",
+        "geteilte Stadt",
+        "Friedliche Revolution"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sachunterricht.kind",
+     "titel": "Kind",
+     "themen": [
+      {
+       "id": "sachunterricht.kind.wie-kinder-leben",
+       "titel": "Wie Kinder leben",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Familie",
+        "Lebensgeschichten",
+        "Kinder weltweit"
+       ]
+      },
+      {
+       "id": "sachunterricht.kind.der-koerper",
+       "titel": "Der Körper",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Körperteile",
+        "Sinne",
+        "Gefühle"
+       ]
+      },
+      {
+       "id": "sachunterricht.kind.zusammenleben",
+       "titel": "Zusammenleben",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Freundschaft",
+        "Regeln",
+        "Zusammenarbeit"
+       ]
+      },
+      {
+       "id": "sachunterricht.kind.kinderrechte",
+       "titel": "Kinderrechte",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Rechte",
+        "Mitbestimmung"
+       ]
+      },
+      {
+       "id": "sachunterricht.kind.schule-verkehr-computer",
+       "titel": "Schule, Verkehr, Computer",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Schulweg und Verkehr",
+        "Computer",
+        "Werkzeuge"
+       ]
+      },
+      {
+       "id": "sachunterricht.kind.kinder-frueher",
+       "titel": "Kinder früher",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Schule",
+        "Spiel",
+        "Familie"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sachunterricht.markt",
+     "titel": "Markt",
+     "themen": [
+      {
+       "id": "sachunterricht.markt.einkaufen",
+       "titel": "Einkaufen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Geschäftsarten",
+        "Werbung",
+        "Einkaufswege"
+       ]
+      },
+      {
+       "id": "sachunterricht.markt.geld",
+       "titel": "Geld",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Tausch",
+        "Bezahlen",
+        "Werte"
+       ]
+      },
+      {
+       "id": "sachunterricht.markt.obst-und-gemuese",
+       "titel": "Obst und Gemüse",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Saisons",
+        "Wachstum"
+       ]
+      },
+      {
+       "id": "sachunterricht.markt.tiere-und-produkte",
+       "titel": "Tiere und Produkte",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Tierprodukte"
+       ]
+      },
+      {
+       "id": "sachunterricht.markt.gesunde-ernaehrung",
+       "titel": "Gesunde Ernährung",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Nahrungs- und Genussmittel"
+       ]
+      },
+      {
+       "id": "sachunterricht.markt.maerkte-frueher-und-heute",
+       "titel": "Märkte früher und heute",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Mittelalter",
+        "Haltbarkeit",
+        "Transport und fairer Handel"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sachunterricht.rad",
+     "titel": "Rad",
+     "themen": [
+      {
+       "id": "sachunterricht.rad.bewegung",
+       "titel": "Bewegung",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Gleichgewicht",
+        "Bewegungsarten"
+       ]
+      },
+      {
+       "id": "sachunterricht.rad.das-fahrrad",
+       "titel": "Das Fahrrad",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Geschichte",
+        "Technik",
+        "verkehrssicheres Rad"
+       ]
+      },
+      {
+       "id": "sachunterricht.rad.strassenverkehr",
+       "titel": "Straßenverkehr",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Regeln",
+        "Verkehrsmittel"
+       ]
+      },
+      {
+       "id": "sachunterricht.rad.sehen-und-gesehen-werden",
+       "titel": "Sehen und gesehen werden",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Licht",
+        "Reflexion",
+        "toter Winkel"
+       ]
+      },
+      {
+       "id": "sachunterricht.rad.strom-und-licht",
+       "titel": "Strom und Licht",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Stromkreis",
+        "Energiequellen"
+       ]
+      },
+      {
+       "id": "sachunterricht.rad.erfindungen",
+       "titel": "Erfindungen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Erfindungen",
+        "Erfinderinnen und Erfinder",
+        "Reisen"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sachunterricht.tier",
+     "titel": "Tier",
+     "themen": [
+      {
+       "id": "sachunterricht.tier.tierarten",
+       "titel": "Tierarten",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Arten",
+        "Lebensräume",
+        "Anpassung"
+       ]
+      },
+      {
+       "id": "sachunterricht.tier.heimische-tiere",
+       "titel": "Heimische Tiere",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Säugetiere",
+        "Vögel",
+        "Fische",
+        "Insekten"
+       ]
+      },
+      {
+       "id": "sachunterricht.tier.haustiere",
+       "titel": "Haustiere",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Haltung",
+        "Bedürfnisse"
+       ]
+      },
+      {
+       "id": "sachunterricht.tier.nutztiere",
+       "titel": "Nutztiere",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Nutzen für Menschen"
+       ]
+      },
+      {
+       "id": "sachunterricht.tier.dinosaurier",
+       "titel": "Dinosaurier",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Zeit",
+        "Lebensweise",
+        "Aussterben"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sachunterricht.wasser",
+     "titel": "Wasser",
+     "themen": [
+      {
+       "id": "sachunterricht.wasser.eigenschaften",
+       "titel": "Eigenschaften",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Aggregatzustände",
+        "Löslichkeit"
+       ]
+      },
+      {
+       "id": "sachunterricht.wasser.vorkommen",
+       "titel": "Vorkommen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Wasserkreislauf",
+        "Grundwasser",
+        "Gewässerarten"
+       ]
+      },
+      {
+       "id": "sachunterricht.wasser.wasser-fuer-menschen",
+       "titel": "Wasser für Menschen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Leitungswasser",
+        "Wasserknappheit",
+        "Verbrauch"
+       ]
+      },
+      {
+       "id": "sachunterricht.wasser.leben-im-und-am-wasser",
+       "titel": "Leben im und am Wasser",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Pflanzen und Tiere"
+       ]
+      },
+      {
+       "id": "sachunterricht.wasser.wirkung-des-wassers",
+       "titel": "Wirkung des Wassers",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Auftrieb",
+        "Energie",
+        "Landschaftsveränderung"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sachunterricht.wohnen",
+     "titel": "Wohnen",
+     "themen": [
+      {
+       "id": "sachunterricht.wohnen.wohnformen",
+       "titel": "Wohnformen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Wo wir wohnen",
+        "andere Wohnformen",
+        "Wohnungslosigkeit"
+       ]
+      },
+      {
+       "id": "sachunterricht.wohnen.wohnen-frueher",
+       "titel": "Wohnen früher",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Höhlen",
+        "Feuer",
+        "Hausbau"
+       ]
+      },
+      {
+       "id": "sachunterricht.wohnen.hausbau-und-technik",
+       "titel": "Hausbau und Technik",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Ein Haus bauen",
+        "Versorgung",
+        "Müll"
+       ]
+      },
+      {
+       "id": "sachunterricht.wohnen.leben-vor-ort",
+       "titel": "Leben vor Ort",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Bevölkerung",
+        "Wirtschaft",
+        "Freizeit und Kultur",
+        "Zukunft"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sachunterricht.zeit",
+     "titel": "Zeit",
+     "themen": [
+      {
+       "id": "sachunterricht.zeit.zeit-messen",
+       "titel": "Zeit messen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Kalender",
+        "Uhr",
+        "Jahreszeiten"
+       ]
+      },
+      {
+       "id": "sachunterricht.zeit.wiederkehrendes",
+       "titel": "Wiederkehrendes",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Rituale",
+        "Feste",
+        "Lebenszyklen"
+       ]
+      },
+      {
+       "id": "sachunterricht.zeit.vergangenheit",
+       "titel": "Vergangenheit",
+       "klassen": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "inhalte": [
+        "Quellen",
+        "Steinzeit",
+        "Ägypten",
+        "Mittelalter"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gesellschaft",
+   "name": "Gesellschaftswissenschaften",
+   "klassen": [
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Gesellschaftswissenschaften 5/6",
+   "hinweis": "Themenfelder 3.1 bis 3.6 sind verbindlich. Von 3.7 bis 3.13 ist pro Schuljahr mindestens eines zu wählen. Die Inhalte sind Schwerpunkte, die gemeinsam ausgewählt werden.",
+   "bereiche": [
+    {
+     "id": "gesellschaft.verbindliche-themenfelder",
+     "titel": "Verbindliche Themenfelder",
+     "themen": [
+      {
+       "id": "gesellschaft.verbindliche-themenfelder.ernaehrung",
+       "titel": "Ernährung",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Stein- und Jungsteinzeit",
+        "Landwirtschaft in Deutschland",
+        "Überfluss und Mangel weltweit",
+        "Verbraucherschutz"
+       ]
+      },
+      {
+       "id": "gesellschaft.verbindliche-themenfelder.wasser",
+       "titel": "Wasser",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Küsten und Flüsse",
+        "Wasser im alten Ägypten",
+        "Wasser als Konflikt-, Wirtschafts- und Freizeitfaktor"
+       ]
+      },
+      {
+       "id": "gesellschaft.verbindliche-themenfelder.stadt-und-staedtische-vielfalt",
+       "titel": "Stadt und städtische Vielfalt",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "frühe Städte und Rom",
+        "Städte heute am Beispiel Berlin-Brandenburg"
+       ]
+      },
+      {
+       "id": "gesellschaft.verbindliche-themenfelder.europa",
+       "titel": "Europa",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Europa als Kontinent",
+        "Römisches Reich",
+        "Europäische Union",
+        "Migration",
+        "geteilte deutsche Geschichte"
+       ]
+      },
+      {
+       "id": "gesellschaft.verbindliche-themenfelder.tourismus-und-mobilitaet",
+       "titel": "Tourismus und Mobilität",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Geschichte des Reisens",
+        "Reisen heute",
+        "Reise durch Deutschland"
+       ]
+      },
+      {
+       "id": "gesellschaft.verbindliche-themenfelder.demokratie-und-mitbestimmung",
+       "titel": "Demokratie und Mitbestimmung",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Mitbestimmung in Familie und Schule",
+        "Demokratie von Athen bis heute",
+        "Flächennutzung und Interessen"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gesellschaft.wahlthemenfelder",
+     "titel": "Wahlthemenfelder",
+     "themen": [
+      {
+       "id": "gesellschaft.wahlthemenfelder.kinderwelten",
+       "titel": "Kinderwelten",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Kindheit früher und heute",
+        "Kinderarbeit und Kinderarmut",
+        "Kinderrechte"
+       ]
+      },
+      {
+       "id": "gesellschaft.wahlthemenfelder.mode-und-konsum",
+       "titel": "Mode und Konsum",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Kleidung und Identität",
+        "Werbung",
+        "Produktionskette einer Jeans"
+       ]
+      },
+      {
+       "id": "gesellschaft.wahlthemenfelder.medien",
+       "titel": "Medien",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Medienvielfalt",
+        "Medien von der Schrift bis heute",
+        "Chancen und Gefahren des Internets",
+        "digitale Karten"
+       ]
+      },
+      {
+       "id": "gesellschaft.wahlthemenfelder.vielfalt-in-der-gesellschaft",
+       "titel": "Vielfalt in der Gesellschaft",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "soziale Gruppen",
+        "Ausgrenzung und Teilhabe"
+       ]
+      },
+      {
+       "id": "gesellschaft.wahlthemenfelder.arbeiten-und-leben",
+       "titel": "Arbeiten und Leben",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Berufe im Wandel",
+        "Frauenarbeit",
+        "Freizeit in verschiedenen Epochen"
+       ]
+      },
+      {
+       "id": "gesellschaft.wahlthemenfelder.religionen-in-der-gesellschaft",
+       "titel": "Religionen in der Gesellschaft",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Ursprünge von Religiosität",
+        "Judentum, Christentum, Islam",
+        "Hinduismus und Buddhismus"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "naturwissenschaften",
+   "name": "Naturwissenschaften",
+   "klassen": [
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Naturwissenschaften 5/6",
+   "hinweis": "Alle neun Themenfelder sind verbindlich, die Reihenfolge ist frei.",
+   "bereiche": [
+    {
+     "id": "naturwissenschaften.themenfelder",
+     "titel": "Themenfelder",
+     "themen": [
+      {
+       "id": "naturwissenschaften.themenfelder.von-den-sinnen-zum-messen",
+       "titel": "Von den Sinnen zum Messen",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Sinne und Wahrnehmung",
+        "Sinnestäuschungen",
+        "Messgeräte"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.stoffe-im-alltag",
+       "titel": "Stoffe im Alltag",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Eigenschaften von Stoffen",
+        "Reinstoffe und Gemische",
+        "Trennverfahren",
+        "Stoffumwandlungen"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.die-sonne-als-energiequelle",
+       "titel": "Die Sonne als Energiequelle",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Eigenschaften des Lichts",
+        "Einfluss der Sonne auf die Erde"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.welt-des-grossen-und-des-kleinen",
+       "titel": "Welt des Großen und des Kleinen",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Erde im Sonnensystem",
+        "optische Geräte"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.pflanzen-tiere-lebensraeume",
+       "titel": "Pflanzen, Tiere, Lebensräume",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Merkmale und Lebensbedingungen",
+        "Wechselwirkungen"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.bewegung-zu-wasser-zu-lande-und-in-der-luft",
+       "titel": "Bewegung zu Wasser, zu Lande und in der Luft",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Bewegungsarten",
+        "Bewegung beschreiben"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.koerper-und-gesundheit",
+       "titel": "Körper und Gesundheit",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Bewegungsapparat",
+        "Verdauung und Ernährung",
+        "Suchtprävention"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.sexualerziehung",
+       "titel": "Sexualerziehung",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Wachstum und Pubertät"
+       ]
+      },
+      {
+       "id": "naturwissenschaften.themenfelder.technik",
+       "titel": "Technik",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Geräte und Maschinen im Alltag",
+        "elektrischer Stromkreis"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kunst",
+   "name": "Kunst",
+   "klassen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Kunst",
+   "hinweis": "Die Themen sind im Plan nur Vorschläge.",
+   "bereiche": [
+    {
+     "id": "kunst.inhaltsbereiche",
+     "titel": "Inhaltsbereiche",
+     "themen": [
+      {
+       "id": "kunst.inhaltsbereiche.kunstwerke",
+       "titel": "Kunstwerke",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "zeitgenössische Kunst",
+        "Kunstgeschichte",
+        "Architektur",
+        "Design"
+       ]
+      },
+      {
+       "id": "kunst.inhaltsbereiche.verfahren-und-werkzeuge",
+       "titel": "Verfahren und Werkzeuge",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Zeichnen",
+        "Malen",
+        "Drucken",
+        "Bauen",
+        "Collage"
+       ]
+      },
+      {
+       "id": "kunst.inhaltsbereiche.material",
+       "titel": "Material",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Dinge, Bilder, Zeichen",
+        "Körper und Raum"
+       ]
+      },
+      {
+       "id": "kunst.inhaltsbereiche.alltag-und-lebenswelt",
+       "titel": "Alltag und Lebenswelt",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Familie",
+        "Feste",
+        "Stadt und Land"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "kunst.themenvorschlaege",
+     "titel": "Themenvorschläge",
+     "themen": [
+      {
+       "id": "kunst.themenvorschlaege.klasse-1-und-2",
+       "titel": "Klasse 1 und 2",
+       "klassen": [
+        1,
+        2
+       ],
+       "inhalte": [
+        "Zeichen und Spur",
+        "Puppenspiel",
+        "Körperbilder",
+        "Sammeln"
+       ]
+      },
+      {
+       "id": "kunst.themenvorschlaege.klasse-3-und-4",
+       "titel": "Klasse 3 und 4",
+       "klassen": [
+        3,
+        4
+       ],
+       "inhalte": [
+        "Konkretes und Abstraktes",
+        "Punkt, Linie, Fläche",
+        "plastisches Gestalten",
+        "Stadt- und Landschaftsmodelle"
+       ]
+      },
+      {
+       "id": "kunst.themenvorschlaege.klasse-5-und-6",
+       "titel": "Klasse 5 und 6",
+       "klassen": [
+        5,
+        6
+       ],
+       "inhalte": [
+        "Schrift und Kalligraphie",
+        "Original und Fälschung",
+        "Druckverfahren"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "musik",
+   "name": "Musik",
+   "klassen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Musik",
+   "hinweis": "Pro Themenfeld gibt es drei verbindliche Themen, geordnet nach den Klassen 1 bis 4 und 5 bis 6.",
+   "bereiche": [
+    {
+     "id": "musik.grundlagen-der-musik",
+     "titel": "Grundlagen der Musik",
+     "themen": [
+      {
+       "id": "musik.grundlagen-der-musik.klangmaterial-und-wahrnehmung",
+       "titel": "Klangmaterial und Wahrnehmung",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.grundlagen-der-musik.klangerzeugung-und-instrumente",
+       "titel": "Klangerzeugung und Instrumente",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.grundlagen-der-musik.notation",
+       "titel": "Notation",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      }
+     ]
+    },
+    {
+     "id": "musik.form-und-gestaltung",
+     "titel": "Form und Gestaltung",
+     "themen": [
+      {
+       "id": "musik.form-und-gestaltung.gestaltungsprinzipien",
+       "titel": "Gestaltungsprinzipien",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.form-und-gestaltung.satzweisen",
+       "titel": "Satzweisen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.form-und-gestaltung.formtypen",
+       "titel": "Formtypen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      }
+     ]
+    },
+    {
+     "id": "musik.gattungen-und-genres",
+     "titel": "Gattungen und Genres",
+     "themen": [
+      {
+       "id": "musik.gattungen-und-genres.vokalmusik",
+       "titel": "Vokalmusik",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.gattungen-und-genres.instrumentalmusik",
+       "titel": "Instrumentalmusik",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.gattungen-und-genres.musiktheater",
+       "titel": "Musiktheater",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      }
+     ]
+    },
+    {
+     "id": "musik.wirkung-und-funktion",
+     "titel": "Wirkung und Funktion",
+     "themen": [
+      {
+       "id": "musik.wirkung-und-funktion.ausdruck-und-wirkung",
+       "titel": "Ausdruck und Wirkung",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.wirkung-und-funktion.hoerweisen-und-musikgeschmack",
+       "titel": "Hörweisen und Musikgeschmack",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.wirkung-und-funktion.funktionale-musik",
+       "titel": "Funktionale Musik",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      }
+     ]
+    },
+    {
+     "id": "musik.musik-im-kulturellen-kontext",
+     "titel": "Musik im kulturellen Kontext",
+     "themen": [
+      {
+       "id": "musik.musik-im-kulturellen-kontext.musik-im-wandel-der-zeit",
+       "titel": "Musik im Wandel der Zeit",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.musik-im-kulturellen-kontext.musik-und-gesellschaft",
+       "titel": "Musik und Gesellschaft",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      },
+      {
+       "id": "musik.musik-im-kulturellen-kontext.musiken-der-welt",
+       "titel": "Musiken der Welt",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sport",
+   "name": "Sport",
+   "klassen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "quelle": "Rahmenlehrplan Berlin/Brandenburg, Teil C Sport",
+   "hinweis": "In den Klassen 1 bis 4 gelten alle sieben Bewegungsfelder. Ab Klasse 5 werden drei vertieft.",
+   "bereiche": [
+    {
+     "id": "sport.bewegungsfelder",
+     "titel": "Bewegungsfelder",
+     "themen": [
+      {
+       "id": "sport.bewegungsfelder.laufen-springen-werfen-stossen",
+       "titel": "Laufen, Springen, Werfen, Stoßen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Kurz-, Mittel- und Langstrecken",
+        "Staffeln",
+        "Weit- und Hochsprung",
+        "Zielwerfen"
+       ]
+      },
+      {
+       "id": "sport.bewegungsfelder.spielen",
+       "titel": "Spielen",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "kleine Spiele",
+        "Ballspiele",
+        "Rückschlag- und Schlagspiele"
+       ]
+      },
+      {
+       "id": "sport.bewegungsfelder.bewegen-an-geraeten",
+       "titel": "Bewegen an Geräten",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Turnen",
+        "Klettern"
+       ]
+      },
+      {
+       "id": "sport.bewegungsfelder.kaempfen-nach-regeln",
+       "titel": "Kämpfen nach Regeln",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Raufspiele",
+        "Zweikampfformen"
+       ]
+      },
+      {
+       "id": "sport.bewegungsfelder.bewegungsfolgen-gestalten",
+       "titel": "Bewegungsfolgen gestalten",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Gymnastik",
+        "Tanz"
+       ]
+      },
+      {
+       "id": "sport.bewegungsfelder.bewegen-im-wasser",
+       "titel": "Bewegen im Wasser",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Wassergewöhnung",
+        "Schwimmen",
+        "Tauchen"
+       ]
+      },
+      {
+       "id": "sport.bewegungsfelder.fahren-rollen-gleiten",
+       "titel": "Fahren, Rollen, Gleiten",
+       "klassen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "inhalte": [
+        "Rollbrett",
+        "Fahrrad",
+        "Schlittschuh"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
