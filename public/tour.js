@@ -49,7 +49,7 @@
     { t: 'Willkommen bei Malefin', x: 'In etwa 3 Minuten richten wir gemeinsam alles ein: Kind anlegen, Stundenplan eintragen, Lernkarten erstellen. Sie können die Tour jederzeit überspringen. Über „Wichtigste Fragen“ oben finden Sie sie später wieder.', mid: true },
     { t: 'Kind anlegen', x: 'Hier legen Sie Ihr Kind an. Klicken Sie auf den Button oder auf „Weiter“. Es genügt ein Vorname oder Spitzname.',
       enter: function () { setState('all', 'ueb', null); }, find: function () { return btnText('+ Kind hinzufügen'); }, auto: function () { return EDIT === 'new'; } },
-    { t: 'Name, Klasse und Fächer', x: 'Tragen Sie oben Name, Klasse und Fächer ein und tippen Sie dann hier auf „Speichern“. Danach geht die Tour von allein weiter.',
+    { t: 'Name, Klasse, Bundesland und Fächer', x: 'Tragen Sie oben Name, Klasse, Bundesland und Fächer ein und tippen Sie dann hier auf „Speichern“. Danach geht die Tour von allein weiter.',
       enter: function () { if (!EDIT) setState('all', 'ueb', 'new'); }, find: function () { var b = btnText('Speichern'); return b ? b.parentNode : null; }, auto: function () { return !EDIT; } },
     { t: 'Der Stundenplan', x: 'Das ist der wichtigste Schritt: Der Stundenplan sagt Malefin, welche Fächer wann dran sind. Tippen Sie hier auf „Kind und Stundenplan bearbeiten“.',
       enter: function () { toKid('prof'); }, find: function () { return btnText('Kind und Stundenplan bearbeiten'); }, auto: function () { return !!EDIT && EDIT !== 'new'; } },
