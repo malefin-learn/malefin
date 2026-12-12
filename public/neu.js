@@ -41,11 +41,14 @@
   function back() { box.hidden = true; loginCard.hidden = false; }
 
   function stepData() {
-    var n, m, msg, c, go;
+    var n, m, pr, msg, c, go;
     step(1, 'Registrierung für Eltern', function (f) {
       n = field(f, 'rname', 'Dein Name', 'text', { autocomplete: 'name', maxlength: 60 });
       m = field(f, 'rmail', 'Deine E-Mail-Adresse', 'email', { autocomplete: 'email', maxlength: 120 });
       n.value = d.name || ''; m.value = d.mail || '';
+      pr = field(f, 'rpromo', 'Aktionscode (freiwillig)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
+      pr.value = d.promo || '';
+      pr.required = false;
       var l = add(f, 'label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
       c = add(l, 'input'); c.type = 'checkbox'; c.required = true; c.id = 'rok'; c.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
       var t = add(l, 'span', 'Ich habe die ');
@@ -55,9 +58,9 @@
       go = button(f, 'Registrieren');
       button(f, 'Zurück zur Anmeldung', 'btn mute', back);
     }, function () {
-      d.name = n.value.trim(); d.mail = m.value.trim();
+      d.name = n.value.trim(); d.mail = m.value.trim(); d.promo = pr.value.trim();
       msg.textContent = 'Einen Moment ...'; go.disabled = true;
-      post('regStart', { name: d.name, email: d.mail, consent: c.checked }).then(function (j) {
+      post('regStart', { name: d.name, email: d.mail, consent: c.checked, promo: d.promo }).then(function (j) {
         if (j.status !== 200) { msg.textContent = j.error || 'Das hat nicht geklappt.'; go.disabled = false; return; }
         stepMail();
       }).catch(function () { msg.textContent = 'Keine Verbindung.'; go.disabled = false; });
@@ -70,7 +73,7 @@
       var msg = add(f, 'p', '', 'muted'); msg.setAttribute('role', 'status');
       var again = button(f, 'Link noch einmal schicken', 'btn mute', function () {
         again.disabled = true; msg.textContent = 'Einen Moment ...';
-        post('regStart', { name: d.name, email: d.mail, consent: true }).then(function (j) {
+        post('regStart', { name: d.name, email: d.mail, consent: true, promo: d.promo }).then(function (j) {
           msg.textContent = j.status === 200 ? 'Wir haben dir den Link noch einmal geschickt.' : (j.error || 'Das hat nicht geklappt.');
           setTimeout(function () { again.disabled = false; }, 60000);
         }).catch(function () { msg.textContent = 'Keine Verbindung.'; again.disabled = false; });

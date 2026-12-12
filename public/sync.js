@@ -41,6 +41,19 @@
     c.appendChild(m); return c;
   };
 
+  // Hinweis auf den Aktionscode des Kontos und die Kinder-Grenze
+  window.mfPlan = function () {
+    var pl; try { pl = JSON.parse(sessionStorage.getItem('mf-plan') || 'null'); } catch (e) { pl = null; }
+    return pl;
+  };
+  window.mfPlanCard = function () {
+    var f = document.createDocumentFragment(), pl = window.mfPlan();
+    if (!pl) return f;
+    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Dein Aktionscode'));
+    var d = pl.until ? new Date(pl.until + 'T12:00:00').toLocaleDateString('de-DE') : '';
+    c.appendChild(el('p', pl.code + ': kostenlos bis ' + d + ' für bis zu ' + pl.maxKids + ' Kinder.', 'muted'));
+    f.appendChild(c); return f;
+  };
   // Eltern mit E-Mail-Konto koennen ihr Konto samt allen Daten selbst loeschen
   window.mfDelAcc = function () {
     var f = document.createDocumentFragment();
@@ -87,6 +100,7 @@
     sessionStorage.setItem('mf-code', j.session || c); sessionStorage.setItem('mf-role', j.role);
     sessionStorage.setItem('mf-version', j.version);
     if (p) sessionStorage.setItem('mf-pw', p);
+    if (j.plan) sessionStorage.setItem('mf-plan', JSON.stringify(j.plan)); else sessionStorage.removeItem('mf-plan');
     keepPwSet(j); incoming(j.state); location.reload();
   }
   window.mfEnter = enter;
@@ -95,10 +109,17 @@
     localStorage.removeItem('mf-family');
     var mode = 'kid';
     // kid = Kind mit Name und Passwort, mail = Eltern mit E-Mail, code = Eltern mit Familiencode
+    // Familiencode-Anmeldung ist nur ueber www.malefin.de/?familiencode sichtbar (und bleibt danach auf diesem Geraet erreichbar)
+    var fcOk = function () {
+      try {
+        if (/[?&]familiencode\b/.test(location.search)) localStorage.setItem('mf-fc', '1');
+        return localStorage.getItem('mf-fc') === '1' || localStorage.getItem('mf-pm') === 'code';
+      } catch (e) { return false; }
+    };
     var show = function (m) {
       mode = m; localStorage.setItem('mf-pm', m === 'code' ? 'code' : 'mail');
       $('mfcode').hidden = m !== 'code'; $('mfmail').hidden = m !== 'mail'; $('mfpw').hidden = m !== 'kid'; $('mfmsg').textContent = '';
-      $('mfmode').hidden = m === 'kid'; $('mfmode').textContent = m === 'code' ? 'Mit E-Mail anmelden' : 'Mit Familiencode anmelden';
+      $('mfmode').hidden = m === 'kid' || (m === 'mail' && !fcOk()); $('mfmode').textContent = m === 'code' ? 'Mit E-Mail anmelden' : 'Mit Familiencode anmelden';
       $('mfother').textContent = m === 'kid' ? 'Ich bin ein Elternteil' : 'Ich bin ein Kind';
     };
     var go = function () {
