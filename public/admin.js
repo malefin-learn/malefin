@@ -12,6 +12,48 @@
   function fday(x) { return x ? new Date(x + 'T12:00:00').toLocaleDateString('de-DE') : '-'; }
   function showLogin(msg) { $('login').hidden = false; $('list').hidden = true; $('out').hidden = true; $('lm').textContent = msg || ''; }
 
+  var TAB = sessionStorage.getItem('mf-admin-tab') || 'st';
+  function kpi(v, l) { var d = el('div', '', 'kpi'); d.appendChild(el('b', String(v))); d.appendChild(el('span', l)); return d; }
+  function drawStats(j) {
+    var b = $('st'); b.textContent = ''; b.appendChild(el('h2', 'Statistik'));
+    b.appendChild(el('p', 'Nur Zahlen, keine Namen von Kindern. Stand: ' + fmt(new Date().toISOString()) + '.', 'muted'));
+    var k = j.konten, g = el('div', '', 'kpis');
+    [[k.gesamt, 'Konten gesamt'], [k.heute, 'neu heute'], [k.tage7, 'neu in 7 Tagen'], [k.tage30, 'neu in 30 Tagen'], [k.aktiv7, 'angemeldet in 7 Tagen'], [k.gesperrt, 'gesperrt']].forEach(function (x) { g.appendChild(kpi(x[0], x[1])); });
+    b.appendChild(g);
+    b.appendChild(el('h3', 'Registrierungen, letzte 14 Tage'));
+    var mx = Math.max.apply(null, j.proTag.map(function (x) { return x[1]; }).concat([1]));
+    var bars = el('div', '', 'bars'), lab = el('div', '', 'bl');
+    j.proTag.forEach(function (x) { var i = el('i'); i.style.height = Math.max(2, Math.round(x[1] / mx * 100)) + '%'; i.title = fday(x[0]) + ': ' + x[1]; bars.appendChild(i); lab.appendChild(el('span', x[0].slice(8) + '.')); });
+    b.appendChild(bars); b.appendChild(lab);
+    b.appendChild(el('h3', 'Kinder'));
+    var g2 = el('div', '', 'kpis'); [[j.kinder.gesamt, 'Kinder gesamt'], [j.kinder.familienMitKindern, 'Familien mit Kindern'], [j.kinder.schnitt, 'Kinder je Familie']].forEach(function (x) { g2.appendChild(kpi(x[0], x[1])); }); b.appendChild(g2);
+    function hbars(title, list) {
+      if (!list.length) return; b.appendChild(el('h3', title));
+      var m = Math.max.apply(null, list.map(function (x) { return x[1]; }).concat([1]));
+      list.forEach(function (x) { var r = el('div', '', 'hb'); var n = el('span', x[0]); n.style.cssText = 'width:110px'; r.appendChild(n); var e = el('em'); e.style.width = Math.max(3, Math.round(x[1] / m * 55)) + '%'; r.appendChild(e); r.appendChild(el('span', String(x[1]))); b.appendChild(r); });
+    }
+    hbars('Kinder nach Klasse', j.kinder.klassen); hbars('Beliebteste Fächer', j.kinder.faecher);
+    b.appendChild(el('h3', 'Lernen'));
+    var g3 = el('div', '', 'kpis'); [[j.lernen.karten, 'Lernkarten gebaut'], [j.lernen.schritte, 'Übungen und Mini-Checks'], [j.lernen.schritte7, 'davon in 7 Tagen']].forEach(function (x) { g3.appendChild(kpi(x[0], x[1])); }); b.appendChild(g3);
+    b.appendChild(el('h3', 'Aktionen und Sicherheit'));
+    var g4 = el('div', '', 'kpis'); [[k.mitCode, 'Konten mit Aktionscode'], [k.ohneCode, 'Konten ohne Code'], [j.aktionen.eingeloest, 'Code-Einlösungen gesamt'], [j.sperrliste, 'Adressen auf der Sperrliste']].forEach(function (x) { g4.appendChild(kpi(x[0], x[1])); }); b.appendChild(g4);
+    if (j.familiencodeFamilien) b.appendChild(el('p', (j.familiencodeFamilien === 1 ? '1 Testfamilie nutzt' : j.familiencodeFamilien + ' Testfamilien nutzen') + ' noch den Familiencode (nicht mitgezählt).', 'muted'));
+  }
+  function loadStats() {
+    $('st').textContent = 'Einen Moment ...';
+    post('adminStats').then(function (j) {
+      if (j.status !== 200) { $('st').textContent = j.error || 'Das hat nicht geklappt.'; return; }
+      drawStats(j);
+    }).catch(function () { $('st').textContent = 'Keine Verbindung.'; });
+  }
+  function showTab(t, reload) {
+    TAB = t; sessionStorage.setItem('mf-admin-tab', t);
+    ['st', 'rows', 'promos', 'bans'].forEach(function (x) { $(x).hidden = x !== t; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { var on = b.getAttribute('data-t') === t; b.className = on ? 'on' : ''; b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    if (t === 'st' && reload !== false) loadStats();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); }; });
+
   function load() {
     post('adminList').then(function (j) {
       if (j.status === 401) { sessionStorage.removeItem(KEY); return showLogin('Bitte neu anmelden.'); }
@@ -79,6 +121,7 @@
         };
         row.appendChild(d); rows.appendChild(box);
       });
+      showTab(TAB, !$('st').childNodes.length);
     }).catch(function () { showLogin('Keine Verbindung.'); });
   }
 

@@ -280,7 +280,7 @@ export default async function handler(req, res) {
     const [family] = await db(`families?${filter}&select=id,state_version,pw:state->_pw,owner_id,owner_email,blocked,max_kids`);
     if (!family) return fail(401, 'Code unbekannt');
     if (acct && family.blocked) return fail(401, 'Bitte neu anmelden');
-    if (['adminList', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave'].includes(action)) {
+    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave'].includes(action)) {
       const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
       if (!acct || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
       if (action === 'adminList') {
@@ -292,6 +292,43 @@ export default async function handler(req, res) {
         let promos = [];
         try { promos = await db('promo_codes?select=*&order=created_at.desc&limit=200'); } catch (e) { console.error('promos', e.message); }
         return res.status(200).json({ self: family.id, bans, promos, accounts: rows.map((r) => ({ ...r, last: last[r.id] || null })) });
+      }
+      if (action === 'adminStats') {
+        // Nur Zahlen, keine Namen von Kindern. Die Kinderdaten werden hier nur gezaehlt.
+        const day = (d) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+        const today = day(Date.now());
+        const ago = (n) => day(Date.now() - n * 864e5);
+        const accs = await db('families?owner_id=not.is.null&select=id,created_at,blocked,promo_code&limit=2000');
+        const fams = await db('families?select=id,owner_id,kids:state->kids&limit=2000');
+        const sess = await db('sessions?select=family_id,created_at&order=created_at.desc&limit=5000');
+        const lastLogin = {}; for (const x of sess) if (!lastLogin[x.family_id]) lastLogin[x.family_id] = x.created_at;
+        const reg = {}; for (let i = 13; i >= 0; i--) reg[ago(i)] = 0;
+        let n1 = 0, n7 = 0, n30 = 0, blocked = 0, withPromo = 0, act7 = 0;
+        for (const a of accs) {
+          const d = day(a.created_at);
+          if (d in reg) reg[d]++;
+          if (d === today) n1++; if (d >= ago(6)) n7++; if (d >= ago(29)) n30++;
+          if (a.blocked) blocked++; if (a.promo_code) withPromo++;
+          if (lastLogin[a.id] && day(lastLogin[a.id]) >= ago(6)) act7++;
+        }
+        const byClass = {}, byFach = {}; let kids = 0, famsWithKids = 0, cards = 0, plays7 = 0, plays = 0, codeFams = 0;
+        for (const f of fams) {
+          if (!f.owner_id) { codeFams++; }
+          const ks = Array.isArray(f.kids) ? f.kids : [];
+          if (!f.owner_id) continue;
+          if (ks.length) famsWithKids++;
+          for (const k of ks) {
+            kids++; const kl = 'Klasse ' + (Number(k.klasse) || '?'); byClass[kl] = (byClass[kl] || 0) + 1;
+            for (const fa of k.faecher || []) byFach[String(fa).slice(0, 30)] = (byFach[String(fa).slice(0, 30)] || 0) + 1;
+            cards += (k.up || []).filter((u) => u && u.by === 'Malefin').length;
+            for (const p of k.pl || []) { plays++; if (p && p.ts && day(p.ts) >= ago(6)) plays7++; }
+          }
+        }
+        let promoUsed = 0, bans = 0;
+        try { for (const p of await db('promo_codes?select=used&limit=200')) promoUsed += Number(p.used) || 0; } catch (e) { console.error('st promos', e.message); }
+        try { bans = (await db('blocked_emails?select=email&limit=2000')).length; } catch (e) { console.error('st bans', e.message); }
+        const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+        return res.status(200).json({ konten: { gesamt: accs.length, aktiv: accs.length - blocked, gesperrt: blocked, heute: n1, tage7: n7, tage30: n30, aktiv7: act7, mitCode: withPromo, ohneCode: accs.length - withPromo }, proTag: Object.entries(reg), kinder: { gesamt: kids, familienMitKindern: famsWithKids, schnitt: famsWithKids ? Math.round((kids / famsWithKids) * 10) / 10 : 0, klassen: Object.entries(byClass).sort(), faecher: top(byFach, 8) }, lernen: { karten: cards, schritte: plays, schritte7: plays7 }, aktionen: { eingeloest: promoUsed }, sperrliste: bans, familiencodeFamilien: codeFams });
       }
       if (action === 'promoSave') {
         const code = String(data.code || '').trim().toUpperCase();
