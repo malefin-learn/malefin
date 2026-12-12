@@ -96,7 +96,7 @@
         var box = el('div', '', 'box acc');
         var head = el('div'); head.appendChild(el('strong', a.name || '(ohne Namen)')); head.appendChild(document.createTextNode(' '));
         head.appendChild(el('span', a.blocked ? 'gesperrt' : 'aktiv', 'tag' + (a.blocked ? ' off' : '')));
-        box.appendChild(head); box.appendChild(el('div', a.owner_email));
+        box.appendChild(head); box.appendChild(el('div', a.code_family ? 'Familiencode-Zugang (ohne E-Mail-Konto)' : a.owner_email));
         if (a.promo_code) box.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · kostenlos bis ' + fday(a.free_until) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
         box.appendChild(el('div', 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last), 'muted'));
         (a.members || []).forEach(function (m) {
@@ -126,6 +126,7 @@
           mr.appendChild(db2); box.appendChild(mb);
         });
         var row = el('div', '', 'row'); box.appendChild(row);
+        if (a.code_family) { rows.appendChild(box); return; }
         if (a.id === j.self) { row.appendChild(el('span', 'Das ist dein eigenes Konto.', 'muted')); rows.appendChild(box); return; }
         var b = el('button', a.blocked ? 'Entsperren' : 'Sperren'); b.type = 'button';
         b.onclick = function () { b.disabled = true; post('adminBlock', { id: a.id, blocked: !a.blocked }).then(function (r) { if (r.status !== 200) alert(r.error || 'Das hat nicht geklappt.'); load(); }); };

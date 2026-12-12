@@ -367,7 +367,15 @@ export default async function handler(req, res) {
         try { promos = await db('promo_codes?select=*&order=created_at.desc&limit=200'); } catch (e) { console.error('promos', e.message); }
         let mems = [];
         try { mems = await db('family_members?select=user_id,family_id,email,name,blocked,created_at&order=created_at.asc&limit=1000'); } catch (e) { console.error('mems', e.message); }
-        return res.status(200).json({ self: family.id, bans, promos, accounts: rows.map((r) => ({ ...r, last: last[r.id] || null, members: mems.filter((m) => m.family_id === r.id) })) });
+        // Familiencode-Familien ohne E-Mail-Konto erscheinen nur, wenn sie Unterkonten haben
+        const known = new Set(rows.map((r) => r.id));
+        const orphanIds = [...new Set(mems.map((m) => m.family_id).filter((id) => !known.has(id)))];
+        let orphans = [];
+        if (orphanIds.length) {
+          try { orphans = await db(`families?id=in.(${orphanIds.map((x) => encodeURIComponent(x)).join(',')})&select=id,name,created_at,blocked`); } catch (e) { console.error('orph', e.message); }
+        }
+        const all = rows.concat(orphans.map((o) => ({ ...o, owner_email: '', code_family: true })));
+        return res.status(200).json({ self: family.id, bans, promos, accounts: all.map((r) => ({ ...r, last: last[r.id] || null, members: mems.filter((m) => m.family_id === r.id) })) });
       }
       if (action === 'adminStats') {
         // Nur Zahlen, keine Namen von Kindern. Die Kinderdaten werden hier nur gezaehlt.
