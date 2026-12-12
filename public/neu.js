@@ -97,7 +97,7 @@
       if (a.value !== b.value) { msg.textContent = 'Die beiden Passwörter sind nicht gleich.'; return; }
       msg.textContent = 'Einen Moment ...'; go.disabled = true;
       post('regFinish', { token: token, password: a.value }).then(function (j) {
-        if (j.status === 200) { window.mfEnter(j); return; }
+        if (j.status === 200) { if (!reset && j.owner !== false) sessionStorage.setItem('mf-tour-new', '1'); window.mfEnter(j); return; }
         msg.textContent = j.error || 'Das hat nicht geklappt.'; go.disabled = false;
         if (j.status === 401) { var n = button(box, 'Neuen Link anfordern', 'btn', stepData); n.id = 'rnew'; }
       }).catch(function () { msg.textContent = 'Keine Verbindung.'; go.disabled = false; });

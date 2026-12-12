@@ -1,0 +1,176 @@
+// Einfuehrung fuer Eltern: Spotlight von Button zu Button, plus "Wichtigste Fragen"
+(function () {
+  var KEY = 'mf-tour';
+  var $ = function (id) { return document.getElementById(id); };
+  var css = document.createElement('style');
+  css.textContent = [
+    '#tr-hole{position:fixed;z-index:9000;border-radius:14px;box-shadow:0 0 0 9999px rgba(11,23,48,.72),0 0 0 3px #e2b560 inset;pointer-events:none;transition:all .25s ease}',
+    '#tr-back{position:fixed;inset:0;z-index:8999;background:rgba(11,23,48,.72)}',
+    '#tr-pop{position:fixed;z-index:9001;left:50%;transform:translateX(-50%);bottom:16px;width:min(480px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:#fff;color:#0b1730;border-radius:18px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:16px;line-height:1.45}',
+    '#tr-pop.mid{bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:86vh}',
+    '#tr-pop h3{margin:2px 0 6px;font-size:20px}',
+    '#tr-pop .tn{font-size:13px;color:#5b6784;margin-bottom:2px}',
+    '#tr-pop img{display:block;width:100%;max-height:34vh;object-fit:contain;border-radius:12px;margin:10px 0;border:1px solid #e8dfc8;background:#fffdf7}',
+    '#tr-pop .rw{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}',
+    '#tr-pop .rw .tsp{flex:1}',
+    '#tr-pop button,#fq-box button{font:inherit;cursor:pointer;border-radius:999px;padding:10px 18px;border:2px solid #e2b560;background:#fff;color:#0b1730;font-weight:600}',
+    '#tr-pop button.go,#fq-box button.go{background:linear-gradient(135deg,#f0cc7f,#d9a441);font-weight:700}',
+    '#tr-pop button.lk{border:0;background:none;text-decoration:underline;padding:10px 4px;color:#5b6784;font-weight:500}',
+    '#fq-wrap{position:fixed;inset:0;z-index:9002;background:rgba(11,23,48,.6);display:flex;align-items:center;justify-content:center;padding:12px}',
+    '#fq-box{background:#fff;color:#0b1730;border-radius:18px;width:min(620px,100%);max-height:90vh;overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.35);line-height:1.45}',
+    '#fq-box h2{margin:0 0 4px}',
+    '#fq-box details{border-top:1px solid #eadfc4;padding:8px 0}',
+    '#fq-box summary{cursor:pointer;font-weight:700;padding:6px 0}',
+    '#fq-box details p{margin:6px 0 10px}',
+    '#fq-box .rw{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}',
+    '#faqbtn{margin-right:8px}'
+  ].join('');
+  document.head.appendChild(css);
+
+  function kid() { try { return (window.kidById && kidById(EM)) || KIDS[0]; } catch (e) { return null; } }
+  var lastKid = null;
+  function setState(em, tab, edit) {
+    if (EM === em && ETAB === tab && EDIT === edit) return;
+    EM = em; ETAB = tab; EDIT = edit; EMSG = '';
+    try { upDiscard(); } catch (e) {}
+    eRender();
+  }
+  function btnText(t) {
+    return [].slice.call(document.querySelectorAll('#eltern button')).filter(function (b) { return b.offsetParent && b.textContent.indexOf(t) === 0; })[0] || null;
+  }
+  function cardOf(h) {
+    var hs = [].slice.call(document.querySelectorAll('#ebody .card h2'));
+    var x = hs.filter(function (e) { return e.textContent.indexOf(h) === 0; })[0];
+    return x ? x.parentNode : null;
+  }
+  function toKid(tab) { var k = kid() || lastKid; if (k) { lastKid = k; setState(k.id, tab, null); } else setState('all', 'ueb', null); }
+
+  var S = [
+    { t: 'Willkommen bei Malefin', x: 'In etwa 3 Minuten richten wir gemeinsam alles ein: Kind anlegen, Stundenplan eintragen, Lernkarten erstellen. Sie können die Tour jederzeit überspringen. Über „Wichtigste Fragen“ oben finden Sie sie später wieder.', mid: true },
+    { t: 'Kind anlegen', x: 'Hier legen Sie Ihr Kind an. Klicken Sie auf den Button oder auf „Weiter“. Es genügt ein Vorname oder Spitzname.',
+      enter: function () { setState('all', 'ueb', null); }, find: function () { return btnText('+ Kind hinzufügen'); }, auto: function () { return EDIT === 'new'; } },
+    { t: 'Name, Klasse und Fächer', x: 'Tragen Sie oben Name, Klasse und Fächer ein und tippen Sie dann hier auf „Speichern“. Danach geht die Tour von allein weiter.',
+      enter: function () { if (!EDIT) setState('all', 'ueb', 'new'); }, find: function () { var b = btnText('Speichern'); return b ? b.parentNode : null; }, auto: function () { return !EDIT; } },
+    { t: 'Der Stundenplan', x: 'Das ist der wichtigste Schritt: Der Stundenplan sagt Malefin, welche Fächer wann dran sind. Tippen Sie hier auf „Kind und Stundenplan bearbeiten“ und dann auf „Änderungen am Stundenplan vornehmen“. Für den Anfang reicht ein Vorschlag aus den Fächern.',
+      enter: function () { toKid('prof'); }, find: function () { return btnText('Kind und Stundenplan bearbeiten'); } },
+    { t: 'Passwort für das Kind', x: 'Hier vergeben Sie das Passwort. Damit meldet sich das Kind selbst an. Mindestens 8 Zeichen.',
+      enter: function () { toKid('prof'); }, find: function () { return cardOf('Passwort für'); } },
+    { t: 'Lernkarte erstellen', x: 'Wählen Sie Fach und Thema, laden Sie Material hoch oder fügen Sie einen fertigen Text ein. Daraus entsteht eine Lernkarte mit Erklärung, Beispielen und Übungen.',
+      enter: function () { toKid('neu'); }, find: function () { return cardOf('Lernkarte erstellen'); } },
+    { t: 'Lernkarte bearbeiten', x: 'Im Material sehen Sie alle Lernkarten Ihres Kindes. Mit „Bearbeiten“ ändern Sie Texte und Aufgaben und weisen die Karte zu.',
+      enter: function () { toKid('mat'); }, find: function () { return btnText('Bearbeiten') || cardOf('Bereitgestelltes Material'); } },
+    { t: 'Klassenarbeit eintragen', x: 'Tragen Sie hier Fach, Datum und Thema einer Klassenarbeit oder eines Tests ein.',
+      enter: function () { toKid('term'); }, find: function () { return cardOf('Termine von'); } },
+    { t: 'Was dann passiert', x: 'Ihr Kind sieht den Termin mit Countdown und kann gleich dazu üben. Es bleibt freiwillig, ohne Druck.',
+      enter: function () { toKid('term'); }, find: function () { return btnText('Termine'); } },
+    { t: 'So sieht es beim Kind aus', x: 'Das Kind meldet sich mit seinem Namen und Passwort an und sieht seine Fächer, Vivi und die Lernkarten, die Sie zugewiesen haben. Die Kinderansicht sehen Sie als Elternteil nicht, daher hier ein Beispielbild.', img: '/img/lernkarte.webp', mid: true },
+    { t: 'Meine Reise', x: 'Zu jedem Thema geht das Kind Schritt für Schritt: Lesen, Üben, Mini-Check. In Ruhe, ohne Punkte, Rankings oder Vergleiche.', img: '/img/meine-reise.webp', mid: true },
+    { t: 'Das Lern-Gedächtnis', x: 'Malefin merkt sich, was schon klappt und was noch wackelt, und bringt es später in Ruhe wieder. So bleibt gelernter Stoff hängen.', mid: true },
+    { t: 'Geschafft', x: 'Das war alles. Bei Fragen finden Sie hier „Wichtigste Fragen“. Dort können Sie die Tour auch jederzeit neu starten.',
+      enter: function () { setState('all', 'ueb', null); }, find: function () { return $('faqbtn'); } }
+  ];
+
+  var i = -1, hole, pop, back, timer;
+  function end(mark) {
+    clearInterval(timer); timer = null; i = -1;
+    [hole, pop, back].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
+    hole = pop = back = null; document.body.style.paddingBottom = '';
+    if (mark) try { localStorage.setItem(KEY, mark); } catch (e) {}
+    if (EDIT === 'new') { EDIT = null; try { eRender(); } catch (e) {} }
+  }
+  function build() {
+    pop = document.createElement('div'); pop.id = 'tr-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-live', 'polite');
+    hole = document.createElement('div'); hole.id = 'tr-hole';
+    back = document.createElement('div'); back.id = 'tr-back';
+    document.body.style.paddingBottom = '55vh';
+    document.body.appendChild(back); document.body.appendChild(hole); document.body.appendChild(pop);
+  }
+  function addEl(p, tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; p.appendChild(e); return e; }
+  function render() {
+    var s = S[i]; pop.textContent = '';
+    addEl(pop, 'div', 'Schritt ' + (i + 1) + ' von ' + S.length, 'tn');
+    addEl(pop, 'h3', s.t); addEl(pop, 'p', s.x).style.margin = '0';
+    if (s.img) { var im = addEl(pop, 'img'); im.src = s.img; im.alt = s.t + ' (Beispiel)'; }
+    var rw = addEl(pop, 'div', '', 'rw');
+    if (i > 0) { var b = addEl(rw, 'button', 'Zurück'); b.type = 'button'; b.onclick = function () { show(i - 1); }; }
+    var n = addEl(rw, 'button', i === S.length - 1 ? 'Fertig' : (i === 0 ? 'Los geht’s' : 'Weiter'), 'go'); n.type = 'button';
+    n.onclick = function () { if (i === S.length - 1) end('done'); else show(i + 1); };
+    addEl(rw, 'span', '', 'tsp');
+    var sk = addEl(rw, 'button', 'Überspringen', 'lk'); sk.type = 'button'; sk.onclick = function () { end('skip'); };
+    pop.className = s.mid ? 'mid' : '';
+  }
+  function place() {
+    var s = S[i]; if (!s) return;
+    var t = s.find ? s.find() : null;
+    if (!t || !t.offsetParent) { hole.style.display = 'none'; back.style.display = ''; pop.className = 'mid'; return; }
+    back.style.display = 'none'; hole.style.display = ''; pop.className = '';
+    var r = t.getBoundingClientRect(), ph = pop.offsetHeight + 28;
+    var lim = window.innerHeight - ph - 12;
+    if (r.top < 70 || r.bottom > lim) { window.scrollBy({ top: r.top < 70 ? r.top - 90 : Math.min(r.bottom - lim + 12, r.top - 90) }); r = t.getBoundingClientRect(); }
+    hole.style.display = 'block';
+    hole.style.left = (r.left - 6) + 'px'; hole.style.top = (r.top - 6) + 'px';
+    hole.style.width = (r.width + 12) + 'px'; hole.style.height = (r.height + 12) + 'px';
+  }
+  function show(n) {
+    i = n; var s = S[i];
+    if (s.enter) { try { s.enter(); } catch (e) { console.error(e); } }
+    render();
+    back.style.display = s.mid || !s.find ? '' : 'none';
+    if (s.mid) hole.style.display = 'none';
+    setTimeout(function () { var t = s.find && s.find(); if (t && t.offsetParent) t.scrollIntoView({ block: 'center' }); place(); }, 60);
+    var started = Date.now();
+    clearInterval(timer);
+    timer = setInterval(function () {
+      var cur = S[i]; if (!cur) return;
+      if (cur.auto && Date.now() - started > 700 && cur.auto()) { show(i + 1); return; }
+      if (!cur.mid) place();
+    }, 350);
+  }
+  function active() { return $('eltern') && !$('eltern').hidden && typeof ROLE !== 'undefined' && ROLE === 'e'; }
+  function start(at) { if (!active()) return; end(); build(); show(at || 0); }
+  window.mfTour = start;
+
+  // Wichtigste Fragen
+  var FAQ = [
+    ['Wie lege ich ein Kind an?', 'Im Eltern-Bereich auf „+ Kind hinzufügen“ tippen, Vorname oder Spitzname, Klasse und Fächer wählen, speichern.', 1],
+    ['Wie lege ich den Stundenplan an?', 'Kind öffnen, Reiter „Profil und Stundenplan“, „Kind und Stundenplan bearbeiten“, dann „Änderungen am Stundenplan vornehmen“.', 3],
+    ['Wie bekommt mein Kind ein Passwort?', 'Im Reiter „Profil und Stundenplan“ ein Passwort mit mindestens 8 Zeichen vergeben. Damit meldet sich das Kind selbst an.', 4],
+    ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarte erstellen“. Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 5],
+    ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Bereitgestelltes Material“, bei der Karte auf „Bearbeiten“ tippen. Dort ändern Sie Texte und Aufgaben.', 6],
+    ['Wie trage ich eine Klassenarbeit ein?', 'Reiter „Termine“. Fach, Datum und Thema eintragen. Das Kind sieht den Countdown und kann dazu üben.', 7],
+    ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Mini-Check. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 9],
+    ['Wie lade ich das zweite Elternteil ein?', 'Im Eltern-Bereich ganz unten die Karte „Weiteres Elternteil“: Name und E-Mail eintragen, einladen. Beide sehen dieselben Kinder.', null]
+  ];
+  function faq() {
+    if ($('fq-wrap')) return;
+    var w = document.createElement('div'); w.id = 'fq-wrap'; var b = addEl(w, 'div', '', ''); b.id = 'fq-box';
+    function close() { w.parentNode && w.parentNode.removeChild(w); }
+    w.onclick = function (e) { if (e.target === w) close(); };
+    addEl(b, 'h2', 'Wichtigste Fragen');
+    var rw = addEl(b, 'div', '', 'rw');
+    var st = addEl(rw, 'button', 'Tutorial starten', 'go'); st.type = 'button'; st.onclick = function () { close(); start(0); };
+    var cl = addEl(rw, 'button', 'Schließen'); cl.type = 'button'; cl.onclick = close;
+    FAQ.forEach(function (f) {
+      var d = addEl(b, 'details'); addEl(d, 'summary', f[0]); addEl(d, 'p', f[1]);
+      if (f[2] != null) { var z = addEl(d, 'button', 'Zeig es mir'); z.type = 'button'; z.onclick = function () { close(); start(f[2]); }; }
+    });
+    document.body.appendChild(w);
+  }
+  function mount() {
+    var acts = document.querySelector('#eltern .topbar .acts');
+    if (!acts || $('faqbtn')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'faqbtn'; b.className = 'btn'; b.textContent = 'Wichtigste Fragen'; b.onclick = faq;
+    acts.insertBefore(b, acts.firstChild);
+  }
+  mount();
+  // Nach der ersten Registrierung startet die Tour von allein, einmal
+  function auto() {
+    var fl = sessionStorage.getItem('mf-tour-new'), done = ''; try { done = localStorage.getItem(KEY) || ''; } catch (e) {}
+    if (fl !== '1' || done) return;
+    var n = 0, w = setInterval(function () {
+      if (active() && typeof KIDS !== 'undefined' && $('ebody') && $('ebody').firstChild) { clearInterval(w); sessionStorage.removeItem('mf-tour-new'); start(0); }
+      else if (++n > 40) clearInterval(w);
+    }, 300);
+  }
+  auto();
+})();
