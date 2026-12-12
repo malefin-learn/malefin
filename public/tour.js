@@ -4,8 +4,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var css = document.createElement('style');
   css.textContent = [
-    '#tr-hole{position:fixed;z-index:9000;border-radius:14px;box-shadow:0 0 0 9999px rgba(11,23,48,.72),0 0 0 3px #e2b560 inset;pointer-events:none;transition:all .25s ease}',
-    '#tr-back{position:fixed;inset:0;z-index:8999;background:rgba(11,23,48,.72)}',
+    '#tr-hole{position:fixed;z-index:9000;border-radius:14px;box-shadow:0 0 0 9999px rgba(11,23,48,.5),0 0 0 3px #e2b560 inset;pointer-events:none;transition:all .25s ease}',
+    '#tr-back{position:fixed;inset:0;z-index:8999;background:rgba(11,23,48,.5)}',
     '#tr-pop{position:fixed;z-index:9001;left:50%;transform:translateX(-50%);bottom:16px;width:min(480px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:#fff;color:#0b1730;border-radius:18px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:16px;line-height:1.45}',
     '#tr-pop.mid{bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:86vh}',
     '#tr-pop h3{margin:2px 0 6px;font-size:20px}',
@@ -51,8 +51,12 @@
       enter: function () { setState('all', 'ueb', null); }, find: function () { return btnText('+ Kind hinzufügen'); }, auto: function () { return EDIT === 'new'; } },
     { t: 'Name, Klasse und Fächer', x: 'Tragen Sie oben Name, Klasse und Fächer ein und tippen Sie dann hier auf „Speichern“. Danach geht die Tour von allein weiter.',
       enter: function () { if (!EDIT) setState('all', 'ueb', 'new'); }, find: function () { var b = btnText('Speichern'); return b ? b.parentNode : null; }, auto: function () { return !EDIT; } },
-    { t: 'Der Stundenplan', x: 'Das ist der wichtigste Schritt: Der Stundenplan sagt Malefin, welche Fächer wann dran sind. Tippen Sie hier auf „Kind und Stundenplan bearbeiten“ und dann auf „Änderungen am Stundenplan vornehmen“. Für den Anfang reicht ein Vorschlag aus den Fächern.',
-      enter: function () { toKid('prof'); }, find: function () { return btnText('Kind und Stundenplan bearbeiten'); } },
+    { t: 'Der Stundenplan', x: 'Das ist der wichtigste Schritt: Der Stundenplan sagt Malefin, welche Fächer wann dran sind. Tippen Sie hier auf „Kind und Stundenplan bearbeiten“.',
+      enter: function () { toKid('prof'); }, find: function () { return btnText('Kind und Stundenplan bearbeiten'); }, auto: function () { return !!EDIT && EDIT !== 'new'; } },
+    { t: 'Stundenplan öffnen', x: 'Tippen Sie jetzt auf „Änderungen am Stundenplan vornehmen“. Der Stundenplan klappt dann auf.',
+      enter: function () { var k = kid() || lastKid; if (k) { lastKid = k; setState(k.id, 'prof', k.id); } }, find: function () { return btnText('Änderungen am Stundenplan') || btnText('Stundenplan wieder'); }, auto: function () { return !!btnText('Stundenplan wieder'); } },
+    { t: 'Stundenplan ausfüllen', x: 'Tragen Sie hier Fächer und Zeiten ein. Für den Anfang reicht ein Vorschlag aus den Fächern. Speichern Sie dann und tippen Sie auf „Weiter“.',
+      enter: function () { var k = kid() || lastKid; if (k) { lastKid = k; setState(k.id, 'prof', k.id); } var b = btnText('Änderungen am Stundenplan'); if (b) b.click(); }, find: function () { return cardOf('Stundenplan') || btnText('Stundenplan wieder'); } },
     { t: 'Passwort für das Kind', x: 'Hier vergeben Sie das Passwort. Damit meldet sich das Kind selbst an. Mindestens 8 Zeichen.',
       enter: function () { toKid('prof'); }, find: function () { return cardOf('Passwort für'); } },
     { t: 'Lernkarte erstellen', x: 'Wählen Sie Fach und Thema, laden Sie Material hoch oder fügen Sie einen fertigen Text ein. Daraus entsteht eine Lernkarte mit Erklärung, Beispielen und Übungen.',
@@ -99,14 +103,14 @@
     var sk = addEl(rw, 'button', 'Überspringen', 'lk'); sk.type = 'button'; sk.onclick = function () { end('skip'); };
     pop.className = s.mid ? 'mid' : '';
   }
-  function place() {
+  function place(adjust) {
     var s = S[i]; if (!s) return;
     var t = s.find ? s.find() : null;
-    if (!t || !t.offsetParent) { hole.style.display = 'none'; back.style.display = ''; pop.className = 'mid'; return; }
+    if (!t || !t.offsetParent) { hole.style.display = 'none'; back.style.display = s.mid ? '' : 'none'; pop.className = s.mid ? 'mid' : ''; return; }
     back.style.display = 'none'; hole.style.display = ''; pop.className = '';
     var r = t.getBoundingClientRect(), ph = pop.offsetHeight + 28;
     var lim = window.innerHeight - ph - 12;
-    if (r.top < 70 || r.bottom > lim) { window.scrollBy({ top: r.top < 70 ? r.top - 90 : Math.min(r.bottom - lim + 12, r.top - 90) }); r = t.getBoundingClientRect(); }
+    if (adjust && (r.top < 70 || r.bottom > lim)) { window.scrollBy({ top: r.top < 70 ? r.top - 90 : Math.min(r.bottom - lim + 12, r.top - 90) }); r = t.getBoundingClientRect(); }
     hole.style.display = 'block';
     hole.style.left = (r.left - 6) + 'px'; hole.style.top = (r.top - 6) + 'px';
     hole.style.width = (r.width + 12) + 'px'; hole.style.height = (r.height + 12) + 'px';
@@ -117,13 +121,14 @@
     render();
     back.style.display = s.mid || !s.find ? '' : 'none';
     if (s.mid) hole.style.display = 'none';
-    setTimeout(function () { var t = s.find && s.find(); if (t && t.offsetParent) t.scrollIntoView({ block: 'center' }); place(); }, 60);
+    setTimeout(function () { var t = s.find && s.find(); if (t && t.offsetParent) t.scrollIntoView({ block: 'center' }); place(true); }, 60);
+    setTimeout(function () { place(true); }, 500);
     var started = Date.now();
     clearInterval(timer);
     timer = setInterval(function () {
       var cur = S[i]; if (!cur) return;
       if (cur.auto && Date.now() - started > 700 && cur.auto()) { show(i + 1); return; }
-      if (!cur.mid) place();
+      if (!cur.mid) place(false);
     }, 350);
   }
   function active() { return $('eltern') && !$('eltern').hidden && typeof ROLE !== 'undefined' && ROLE === 'e'; }
@@ -165,11 +170,12 @@
   mount();
   // Nach der ersten Registrierung startet die Tour von allein, einmal
   function auto() {
-    var fl = sessionStorage.getItem('mf-tour-new'), done = ''; try { done = localStorage.getItem(KEY) || ''; } catch (e) {}
-    if (fl !== '1' || done) return;
+    var done = ''; try { done = localStorage.getItem(KEY) || ''; } catch (e) {}
+    if (done || sessionStorage.getItem('mf-owner') === '0') return;
     var n = 0, w = setInterval(function () {
-      if (active() && typeof KIDS !== 'undefined' && $('ebody') && $('ebody').firstChild) { clearInterval(w); sessionStorage.removeItem('mf-tour-new'); start(0); }
-      else if (++n > 40) clearInterval(w);
+      if (active() && typeof KIDS !== 'undefined' && $('ebody') && $('ebody').firstChild) {
+        clearInterval(w); if (!document.getElementById('tr-pop')) start(0);
+      } else if (++n > 50) clearInterval(w);
     }, 300);
   }
   auto();
