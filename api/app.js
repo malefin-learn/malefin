@@ -59,10 +59,10 @@ async function familyFor(user) {
   let created = false;
   let usedPromo = null;
   if (fam) return { id: fam.id, blocked: Boolean(fam.blocked), created: false, promo: null, owner: true };
-  const [mem] = await db(`family_members?user_id=eq.${encodeURIComponent(user.id)}&select=family_id`);
+  const [mem] = await db(`family_members?user_id=eq.${encodeURIComponent(user.id)}&select=family_id,blocked`);
   if (mem) {
     const [mf] = await db(`families?id=eq.${mem.family_id}&select=id,blocked`);
-    if (mf) return { id: mf.id, blocked: Boolean(mf.blocked), created: false, promo: null, owner: false };
+    if (mf) return { id: mf.id, blocked: Boolean(mf.blocked || mem.blocked), created: false, promo: null, owner: false };
   }
   const invTok = user.user_metadata?.invite;
   if (invTok) {
@@ -321,6 +321,7 @@ export default async function handler(req, res) {
       const [sess] = await db(`sessions?token_hash=eq.${sha(String(code).slice(0, 80))}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=family_id,user_id`);
       if (!sess) return fail(401, 'Bitte neu anmelden');
       sessUser = sess.user_id || null;
+      if (sessUser) { const [mm] = await db(`family_members?user_id=eq.${encodeURIComponent(sessUser)}&select=blocked`); if (mm?.blocked) return fail(401, 'Bitte neu anmelden'); }
       if (action === 'logout') { await db(`sessions?token_hash=eq.${sha(String(code).slice(0, 80))}`, 'DELETE'); return res.status(200).json({ ok: true }); }
       filter = `id=eq.${encodeURIComponent(sess.family_id)}`;
     } else if (sessionKid) filter = `id=eq.${encodeURIComponent(familyId)}`;
@@ -328,7 +329,7 @@ export default async function handler(req, res) {
     const [family] = await db(`families?${filter}&select=id,name,state_version,pw:state->_pw,owner_id,owner_email,blocked,max_kids`);
     if (!family) return fail(401, 'Code unbekannt');
     if (acct && family.blocked) return fail(401, 'Bitte neu anmelden');
-    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave'].includes(action)) {
+    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave', 'adminMemberBlock', 'adminMemberDelete'].includes(action)) {
       const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
       if (!acct || (sessUser && sessUser !== family.owner_id) || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
       if (action === 'adminList') {
@@ -339,7 +340,9 @@ export default async function handler(req, res) {
         try { bans = await db('blocked_emails?select=email,note,created_at&order=created_at.desc&limit=500'); } catch (e) { console.error('bans', e.message); }
         let promos = [];
         try { promos = await db('promo_codes?select=*&order=created_at.desc&limit=200'); } catch (e) { console.error('promos', e.message); }
-        return res.status(200).json({ self: family.id, bans, promos, accounts: rows.map((r) => ({ ...r, last: last[r.id] || null })) });
+        let mems = [];
+        try { mems = await db('family_members?select=user_id,family_id,email,name,blocked,created_at&order=created_at.asc&limit=1000'); } catch (e) { console.error('mems', e.message); }
+        return res.status(200).json({ self: family.id, bans, promos, accounts: rows.map((r) => ({ ...r, last: last[r.id] || null, members: mems.filter((m) => m.family_id === r.id) })) });
       }
       if (action === 'adminStats') {
         // Nur Zahlen, keine Namen von Kindern. Die Kinderdaten werden hier nur gezaehlt.
@@ -405,6 +408,21 @@ export default async function handler(req, res) {
       }
       const id = String(data.id || '');
       if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400, 'Ungültige Angabe');
+      if (action === 'adminMemberBlock' || action === 'adminMemberDelete') {
+        const [m] = await db(`family_members?user_id=eq.${id}&select=user_id,email,name`);
+        if (!m) return fail(404, 'Unterkonto nicht gefunden');
+        if (action === 'adminMemberBlock') {
+          await db(`family_members?user_id=eq.${id}`, 'PATCH', { blocked: data.blocked === true });
+          if (data.blocked === true) await db(`sessions?user_id=eq.${id}`, 'DELETE');
+          return res.status(200).json({ ok: true });
+        }
+        if (data.ban === true && m.email) await ban(m.email, 'Unterkonto gelöscht und gesperrt');
+        await db(`sessions?user_id=eq.${id}`, 'DELETE');
+        await db(`family_members?user_id=eq.${id}`, 'DELETE');
+        const ar = await auth(`admin/users/${id}`, { method: 'DELETE', admin: true });
+        if (!ar.ok && ar.status !== 404) console.error('memberDelete', ar.status);
+        return res.status(200).json({ ok: true });
+      }
       if (id === family.id) return fail(400, 'Das eigene Konto kann hier nicht gesperrt oder gelöscht werden.');
       const [target] = await db(`families?id=eq.${id}&owner_id=not.is.null&select=id,owner_id,owner_email,name`);
       if (!target) return fail(404, 'Konto nicht gefunden');
@@ -414,6 +432,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
       if (data.ban === true && target.owner_email) await ban(target.owner_email, 'gelöscht und gesperrt');
+      if (data.ban === true) for (const m of await membersOf(target.id)) if (m.email) await ban(m.email, 'Unterkonto: Hauptkonto gelöscht und gesperrt');
       await removeAccount(target);
       await deletionMail(target.owner_email, target.name, data.ban === true);
       return res.status(200).json({ ok: true });

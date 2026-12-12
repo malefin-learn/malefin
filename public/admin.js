@@ -99,6 +99,32 @@
         box.appendChild(head); box.appendChild(el('div', a.owner_email));
         if (a.promo_code) box.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · kostenlos bis ' + fday(a.free_until) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
         box.appendChild(el('div', 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last), 'muted'));
+        (a.members || []).forEach(function (m) {
+          var mb = el('div', '', 'box'); mb.style.cssText = 'margin:8px 0 0 14px;background:#fffdf7';
+          var mh = el('div'); mh.appendChild(el('strong', 'Unterkonto: ' + (m.name || '(ohne Namen)'))); mh.appendChild(document.createTextNode(' '));
+          mh.appendChild(el('span', m.blocked ? 'gesperrt' : 'aktiv', 'tag' + (m.blocked ? ' off' : '')));
+          mb.appendChild(mh); mb.appendChild(el('div', m.email)); mb.appendChild(el('div', 'Verbunden seit ' + fmt(m.created_at), 'muted'));
+          var mr = el('div', '', 'row'); mb.appendChild(mr);
+          var sb = el('button', m.blocked ? 'Entsperren' : 'Sperren'); sb.type = 'button';
+          sb.onclick = function () { sb.disabled = true; post('adminMemberBlock', { id: m.user_id, blocked: !m.blocked }).then(function (r) { if (r.status !== 200) alert(r.error || 'Das hat nicht geklappt.'); load(); }); };
+          mr.appendChild(sb);
+          var db2 = el('button', 'Unterkonto löschen', 'bad'); db2.type = 'button';
+          db2.onclick = function () {
+            mr.textContent = '';
+            var f = el('div'); f.style.cssText = 'width:100%';
+            f.appendChild(el('p', 'Das löscht nur diesen Zugang. Das Hauptkonto und die Kinder bleiben. Zur Bestätigung die E-Mail-Adresse eintippen:', 'muted'));
+            var i = el('input'); i.type = 'text'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'E-Mail-Adresse zur Bestätigung'); f.appendChild(i);
+            var lab = el('label'); lab.style.cssText = 'display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px';
+            var cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.cssText = 'width:auto;margin:0'; lab.appendChild(cb);
+            lab.appendChild(document.createTextNode('Adresse zusätzlich dauerhaft sperren')); f.appendChild(lab);
+            var go = el('button', 'Endgültig löschen', 'bad'); go.type = 'button'; go.style.marginTop = '8px'; go.disabled = true; f.appendChild(go);
+            var no = el('button', 'Abbrechen'); no.type = 'button'; no.style.cssText = 'margin:8px 0 0 8px'; no.onclick = load; f.appendChild(no);
+            i.oninput = function () { go.disabled = i.value.trim().toLowerCase() !== String(m.email).toLowerCase(); };
+            go.onclick = function () { go.disabled = true; post('adminMemberDelete', { id: m.user_id, ban: cb.checked }).then(function (r) { if (r.status !== 200) alert(r.error || 'Das hat nicht geklappt.'); load(); }); };
+            mr.appendChild(f); i.focus();
+          };
+          mr.appendChild(db2); box.appendChild(mb);
+        });
         var row = el('div', '', 'row'); box.appendChild(row);
         if (a.id === j.self) { row.appendChild(el('span', 'Das ist dein eigenes Konto.', 'muted')); rows.appendChild(box); return; }
         var b = el('button', a.blocked ? 'Entsperren' : 'Sperren'); b.type = 'button';
