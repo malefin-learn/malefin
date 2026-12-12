@@ -74,3 +74,21 @@ html{scroll-behavior:smooth}
 #sp-besonders .sp-bento .sp-vivi{display:inline-block;margin-bottom:6px;font-size:inherit}
 @media(max-width:900px){#sp-besonders .sp-bento{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){#sp-besonders .sp-bento{grid-template-columns:1fr}}
+
+.sp-lead{margin:-14px 0 22px;color:var(--muted);font-size:18px}
+.sp-three{display:grid;gap:14px;text-align:left;margin-bottom:8px}
+.sp-three>div{background:#fff;border-radius:22px;padding:18px 20px 18px 66px;position:relative;box-shadow:0 6px 18px rgba(11,23,48,.07)}
+.sp-three b{position:absolute;left:16px;top:18px;width:34px;height:34px;border-radius:50%;background:#0b1730;color:#f0cc7f;display:grid;place-items:center}
+.sp-three h3{margin:0 0 2px}.sp-three p{margin:0;color:var(--muted);font-size:15px}
+#sp-kurz .sp-shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0 0;align-items:start}
+#sp-kurz .sp-shots figure{margin:0;background:#fff;border:1px solid #ecdcb4;border-radius:18px;box-shadow:0 8px 24px rgba(11,23,48,.08);overflow:hidden}
+#sp-kurz .sp-shots img{display:block;width:100%;height:auto}
+#sp-kurz .sp-shots figcaption{padding:12px 16px;font-size:.95rem;color:#44506a;border-top:1px solid #f3e8c8}
+.sp-who{display:block;font-style:normal;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a5f0d;margin-bottom:6px}
+.sp-four .sp-step{text-align:left;padding:22px}.sp-four .sp-step h3{margin:4px 0 6px}
+.sp-lpw{padding-top:10px;padding-bottom:10px}
+.sp-lp{background:#0b1730;color:#fff;border-radius:24px;padding:26px 28px;text-align:left}
+.sp-lp h3{margin:0 0 4px;font-size:24px;color:#fff}.sp-lp p{margin:0;color:#e6ebf7;font-size:17px}
+@media(min-width:620px){.sp-steps.sp-four{grid-template-columns:repeat(2,1fr)}.sp-three{grid-template-columns:repeat(3,1fr)}.sp-three>div{padding:18px 20px 18px 66px}.sp-bento.sp-four{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.sp-steps.sp-four{grid-template-columns:repeat(4,1fr)}.sp-bento.sp-four{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){#sp-kurz .sp-shots{grid-template-columns:1fr}}
