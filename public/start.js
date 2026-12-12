@@ -27,6 +27,18 @@
       say.textContent = ok ? 'Genau, 56! Das hast du gut gemacht.' : 'Fast! Tipp: 7 mal 7 ist 49. Dann noch einmal 7 dazu.';
     };
   });
+  // Sprungmarken scrollen nur, die Adresse bleibt sauber (ohne #sp-...)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#sp-"]');
+    if (!a) return;
+    var t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    e.preventDefault();
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    t.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    t.focus({ preventScroll: true });
+  });
   var reg = document.getElementById('sp-reg');
   reg.onclick = function () {
     var open = document.getElementById('regopen'), card = document.getElementById('sp-login');
