@@ -62,3 +62,9 @@ html{scroll-behavior:smooth}
 @media(min-width:880px){.sp-top .sp-opt{display:inline}.sp-hero{padding:46px 20px 100px}.sp-in{grid-template-columns:1.15fr .85fr;align-items:center;min-height:540px}.sp-text{text-align:left}.sp-sub{margin-left:0}.sp-btns{display:flex}.sp-deco{display:block}.sp-wave{height:70px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sp-deco,.sp-hello .sp-vivi,.sp-h em path{animation:none}}
 #sp-besonders .sp-bento>div{border:1px solid #f1e2bd;box-shadow:0 6px 18px rgba(11,23,48,.06)}#sp-besonders .sp-bento h3{margin:6px 0}
+
+#sp-besonders .sp-shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0 26px;align-items:start}
+#sp-besonders .sp-shots figure{margin:0;background:#fff;border:1px solid #ecdcb4;border-radius:18px;box-shadow:0 8px 24px rgba(11,23,48,.08);overflow:hidden}
+#sp-besonders .sp-shots img{display:block;width:100%;height:auto}
+#sp-besonders .sp-shots figcaption{padding:12px 16px;font-size:.95rem;color:#44506a;border-top:1px solid #f3e8c8}
+@media(max-width:760px){#sp-besonders .sp-shots{grid-template-columns:1fr}}
