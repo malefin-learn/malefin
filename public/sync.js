@@ -54,10 +54,55 @@
     c.appendChild(el('p', pl.code + ': kostenlos bis ' + d + ' für bis zu ' + pl.maxKids + ' Kinder.', 'muted'));
     f.appendChild(c); return f;
   };
+  // Zweites Elternteil einladen: gleiche Familie, gleiches Dashboard
+  window.mfInvite = function () {
+    var f = document.createDocumentFragment();
+    if (!code || code.indexOf('s-') !== 0) return f;
+    var c = el('div', '', 'card'); c.id = 'mfinv'; c.appendChild(el('h2', 'Weiteres Elternteil'));
+    var list = el('div', '', ''), m = el('p', '', 'muted');
+    var owner = sessionStorage.getItem('mf-owner') !== '0';
+    function row(text, label, fn) {
+      var r = el('div', '', 'row'); r.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;flex-wrap:wrap';
+      r.appendChild(el('span', text, ''));
+      if (fn) r.appendChild(btn(label, fn, 'btn mute'));
+      list.appendChild(r);
+    }
+    var form = el('div', '', '');
+    var n = document.createElement('input'); n.type = 'text'; n.maxLength = 60; n.placeholder = 'Name'; n.setAttribute('aria-label', 'Name des zweiten Elternteils'); n.autocomplete = 'off';
+    var e = document.createElement('input'); e.type = 'email'; e.maxLength = 120; e.placeholder = 'E-Mail-Adresse'; e.setAttribute('aria-label', 'E-Mail-Adresse des zweiten Elternteils'); e.autocomplete = 'off';
+    form.appendChild(n); form.appendChild(e);
+    form.appendChild(btn('Weiteres Elternteil einladen', function () {
+      if (!n.value.trim() || !e.value.trim()) { m.textContent = 'Bitte gib Name und E-Mail-Adresse ein.'; return; }
+      m.textContent = 'Einen Moment ...';
+      api('inviteParent', { pname: n.value.trim(), email: e.value.trim() }).then(function (j) {
+        if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
+        n.value = ''; e.value = ''; m.textContent = 'Die Einladung ist unterwegs.'; load(true);
+      }).catch(function () { m.textContent = 'Keine Verbindung.'; });
+    }));
+    function load(keep) {
+      api('parentsList', {}).then(function (j) {
+        if (j.status !== 200) return;
+        list.textContent = '';
+        row((j.ownerName || 'Du') + (j.ownerEmail ? ' (' + j.ownerEmail + ')' : '') + ': Hauptkonto');
+        j.members.forEach(function (x) { row((x.name || 'Elternteil') + ' (' + x.email + '): verbunden', 'Zugang entfernen', j.owner ? function () {
+          if (!confirm((x.name || 'Dieses Elternteil') + ' verliert den Zugang zur Familie. Fortfahren?')) return;
+          api('memberRemove', { id: x.id }).then(function () { load(); });
+        } : null); });
+        j.invites.forEach(function (x) { row(x.name + ' (' + x.email + '): eingeladen, wartet auf Registrierung', 'Zurückziehen', j.owner ? function () {
+          api('inviteCancel', { id: x.id }).then(function () { load(); });
+        } : null); });
+        form.hidden = !j.owner || j.members.length > 0 || j.invites.length >= 3;
+        if (!keep) m.textContent = '';
+      });
+    }
+    c.appendChild(el('p', owner ? 'Das zweite Elternteil bekommt eine Einladung per E-Mail und sieht danach dieselben Kinder und denselben Lernstand.' : 'Ihr beide seht dieselben Kinder und denselben Lernstand.', 'muted'));
+    c.appendChild(list); c.appendChild(form); c.appendChild(m); load();
+    f.appendChild(c); return f;
+  };
   // Eltern mit E-Mail-Konto koennen ihr Konto samt allen Daten selbst loeschen
   window.mfDelAcc = function () {
     var f = document.createDocumentFragment();
-    if (!code || code.indexOf('s-') !== 0) return f;
+    if (!code || code.indexOf('s-') !== 0 || sessionStorage.getItem('mf-owner') === '0') return f;
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Konto löschen'));
     c.appendChild(el('p', 'Löscht dein Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Zur Bestätigung tippe LÖSCHEN.', 'muted'));
     var t = document.createElement('input'); t.type = 'text'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Zur Bestätigung LÖSCHEN eintippen'); c.appendChild(t);
@@ -101,6 +146,7 @@
     sessionStorage.setItem('mf-version', j.version);
     if (p) sessionStorage.setItem('mf-pw', p);
     if (j.plan) sessionStorage.setItem('mf-plan', JSON.stringify(j.plan)); else sessionStorage.removeItem('mf-plan');
+    sessionStorage.setItem('mf-owner', j.owner === false ? '0' : '1');
     keepPwSet(j); incoming(j.state); location.reload();
   }
   window.mfEnter = enter;

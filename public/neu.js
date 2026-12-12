@@ -10,6 +10,8 @@
   var loginCard = wrap.querySelector('.card');
   var box = document.createElement('div'); box.className = 'card'; box.id = 'reg'; box.hidden = true;
   var d = {};
+  var inv = new URLSearchParams(location.search).get('einladung');
+  if (inv) history.replaceState(null, '', location.pathname);
 
   function add(p, tag, text, cls) {
     var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls;
@@ -42,13 +44,15 @@
 
   function stepData() {
     var n, m, pr, msg, c, go;
-    step(1, 'Registrierung für Eltern', function (f) {
+    step(1, d.invite ? 'Einladung annehmen' : 'Registrierung für Eltern', function (f) {
+      if (d.invite) { var bn = add(f, 'p', (d.from || 'Jemand aus deiner Familie') + ' hat dich eingeladen, Teil der Familie zu werden. Du siehst danach dieselben Kinder und denselben Lernstand.'); bn.id = 'rinv'; }
       n = field(f, 'rname', 'Dein Name', 'text', { autocomplete: 'name', maxlength: 60 });
       m = field(f, 'rmail', 'Deine E-Mail-Adresse', 'email', { autocomplete: 'email', maxlength: 120 });
       n.value = d.name || ''; m.value = d.mail || '';
       pr = field(f, 'rpromo', 'Aktionscode (freiwillig)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
       pr.value = d.promo || '';
       pr.required = false;
+      if (d.invite) { m.readOnly = true; pr.hidden = true; pr.previousSibling.hidden = true; }
       var l = add(f, 'label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
       c = add(l, 'input'); c.type = 'checkbox'; c.required = true; c.id = 'rok'; c.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
       var t = add(l, 'span', 'Ich habe die ');
@@ -60,7 +64,7 @@
     }, function () {
       d.name = n.value.trim(); d.mail = m.value.trim(); d.promo = pr.value.trim();
       msg.textContent = 'Einen Moment ...'; go.disabled = true;
-      post('regStart', { name: d.name, email: d.mail, consent: c.checked, promo: d.promo }).then(function (j) {
+      post('regStart', { name: d.name, email: d.mail, consent: c.checked, promo: d.promo, invite: d.invite || '' }).then(function (j) {
         if (j.status !== 200) { msg.textContent = j.error || 'Das hat nicht geklappt.'; go.disabled = false; return; }
         stepMail();
       }).catch(function () { msg.textContent = 'Keine Verbindung.'; go.disabled = false; });
@@ -73,12 +77,12 @@
       var msg = add(f, 'p', '', 'muted'); msg.setAttribute('role', 'status');
       var again = button(f, 'Link noch einmal schicken', 'btn mute', function () {
         again.disabled = true; msg.textContent = 'Einen Moment ...';
-        post('regStart', { name: d.name, email: d.mail, consent: true, promo: d.promo }).then(function (j) {
+        post('regStart', { name: d.name, email: d.mail, consent: true, promo: d.promo, invite: d.invite || '' }).then(function (j) {
           msg.textContent = j.status === 200 ? 'Wir haben dir den Link noch einmal geschickt.' : (j.error || 'Das hat nicht geklappt.');
           setTimeout(function () { again.disabled = false; }, 60000);
         }).catch(function () { msg.textContent = 'Keine Verbindung.'; again.disabled = false; });
       });
-      button(f, 'E-Mail-Adresse ändern', 'btn mute', stepData);
+      if (!d.invite) button(f, 'E-Mail-Adresse ändern', 'btn mute', stepData);
     }, function () {});
   }
   function stepPassword(token, reset) {
@@ -112,6 +116,12 @@
   open.textContent = 'Neu hier? Jetzt registrieren'; open.style.cssText = 'width:100%;margin-top:10px';
   open.onclick = function () { d = {}; show(); stepData(); };
   loginCard.appendChild(open);
+  if (inv && !link.token && !link.err) {
+    post('inviteInfo', { token: inv }).then(function (j) {
+      if (j.status === 200) { d = { invite: inv, name: j.name, mail: j.email, from: j.from }; show(); stepData(); }
+      else { show(); step(0, 'Die Einladung geht nicht mehr', function (f) { add(f, 'p', j.error || 'Diese Einladung gilt nicht mehr. Bitte lass dir eine neue schicken.'); button(f, 'Zurück zur Anmeldung', 'btn mute', back); }, function () {}); }
+    }).catch(function () {});
+  }
   if (link.token) { show(); stepPassword(link.token, link.type === 'recovery'); }
   else if (link.err) { show(); stepExpired(); }
 })();
