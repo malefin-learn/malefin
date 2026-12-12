@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import tls from 'node:tls';
 
 // Kinder-Passwoerter liegen nur als Hash in state._pw und verlassen den Server nie
 const normPw = (p) => String(p || '').trim().toLowerCase().slice(0, 40);
@@ -20,8 +21,8 @@ async function db(path, method = 'GET', body) {
 const SITES = ['https://www.malefin.de', 'https://malefin.vercel.app'];
 const MAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const sha = (t) => createHash('sha256').update(t).digest('hex');
-async function auth(path, { method = 'POST', body, token } = {}) {
-  const key = (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_SECRET_KEY).trim();
+async function auth(path, { method = 'POST', body, token, admin } = {}) {
+  const key = (admin ? process.env.SUPABASE_SECRET_KEY : process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_SECRET_KEY).trim();
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   else if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
@@ -32,16 +33,64 @@ async function auth(path, { method = 'POST', body, token } = {}) {
 }
 // Familie zum Konto suchen, sonst neu anlegen
 async function familyFor(user) {
-  const find = async () => (await db(`families?owner_id=eq.${encodeURIComponent(user.id)}&select=id`))[0];
+  const find = async () => (await db(`families?owner_id=eq.${encodeURIComponent(user.id)}&select=id,blocked`))[0];
   let fam = await find();
+  let created = false;
   if (!fam) {
+    created = true;
     const meta = user.user_metadata || {};
     const rnd = () => sha(randomBytes(24).toString('hex'));
     try {
       [fam] = await db('families', 'POST', { name: String(meta.name || user.email).slice(0, 60), parent_hash: rnd(), child_hash: rnd(), owner_id: user.id, owner_email: user.email, consent_at: meta.consent_at || null });
     } catch (e) { fam = await find(); if (!fam) throw e; }
   }
-  return fam;
+  return { id: fam.id, blocked: Boolean(fam.blocked), created };
+}
+// Mail an uns selbst ueber das Postfach noreply@ (SMTP mit TLS, Port 465)
+async function sendMail(to, subject, text) {
+  const pass = process.env.SMTP_PASS;
+  if (!pass) throw new Error('SMTP_PASS fehlt');
+  const user = process.env.SMTP_USER || 'noreply@malefin.de';
+  const host = process.env.SMTP_HOST || 'smtp.ionos.de';
+  const rcpts = String(to || '').split(',').map((x) => x.trim()).filter((x) => MAIL.test(x));
+  if (!rcpts.length) throw new Error('NOTIFY_TO fehlt');
+  const b64 = (t) => Buffer.from(t, 'utf8').toString('base64');
+  const msg = [`From: Malefin <${user}>`, `To: ${rcpts.join(', ')}`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${randomBytes(12).toString('hex')}@malefin.de>`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
+    (b64(text).match(/.{1,76}/g) || []).join('\r\n')].join('\r\n');
+  await new Promise((resolve, reject) => {
+    const sock = tls.connect({ host, port: Number(process.env.SMTP_PORT || 465), servername: host, rejectUnauthorized: process.env.SMTP_INSECURE !== '1' });
+    let buf = ''; let wait = null; const got = [];
+    const timer = setTimeout(() => { sock.destroy(); reject(new Error('smtp timeout')); }, 10000);
+    const fail = (e) => { clearTimeout(timer); sock.destroy(); if (wait) { const w = wait; wait = null; w(Promise.reject(e)); } reject(e); };
+    sock.on('error', fail);
+    sock.on('data', (d) => {
+      buf += d; const lines = buf.split('\r\n'); buf = lines.pop();
+      for (const l of lines) if (/^\d{3}( |$)/.test(l)) { const r = { code: Number(l.slice(0, 3)), line: l }; if (wait) { const w = wait; wait = null; w(r); } else got.push(r); }
+    });
+    const read = () => new Promise((res) => { if (got.length) res(got.shift()); else wait = res; });
+    const cmd = async (line, ok) => {
+      if (line !== null) sock.write(line + '\r\n');
+      const r = await read();
+      if (!ok.includes(r.code)) throw new Error(`smtp ${r.line.slice(0, 80)}`);
+    };
+    (async () => {
+      await cmd(null, [220]); await cmd('EHLO malefin.de', [250]); await cmd('AUTH LOGIN', [334]);
+      await cmd(b64(user), [334]); await cmd(b64(pass), [235]);
+      await cmd(`MAIL FROM:<${user}>`, [250]);
+      for (const r of rcpts) await cmd(`RCPT TO:<${r}>`, [250, 251]);
+      await cmd('DATA', [354]); await cmd(msg + '\r\n.', [250]);
+      sock.write('QUIT\r\n'); clearTimeout(timer); sock.end(); resolve();
+    })().catch(fail);
+  });
+}
+// Konto und Familie mit allen Lerndaten entfernen
+async function removeAccount(f) {
+  if (f.owner_id) {
+    const r = await auth(`admin/users/${f.owner_id}`, { method: 'DELETE', admin: true });
+    if (!r.ok && r.status !== 404) throw new Error(`auth delete ${r.status}`);
+  }
+  await db(`families?id=eq.${f.id}`, 'DELETE');
 }
 // Eigene Sitzung je Anmeldung, 30 Tage gueltig, nur als Hash gespeichert
 async function newSession(familyId) {
@@ -127,6 +176,11 @@ export default async function handler(req, res) {
           return fail(up.status === 422 ? 400 : 502, up.status === 422 ? 'Dieses Passwort ist zu einfach oder wurde schon benutzt. Bitte wähle ein anderes.' : 'Das Passwort konnte nicht gespeichert werden. Bitte versuche es noch einmal.');
         }
         const fam = await familyFor(u.json);
+        if (fam.blocked) return fail(403, 'Dieses Konto ist gesperrt. Bitte schreibe an kontakt@malefin.de.');
+        if (fam.created) {
+          const who = u.json.user_metadata?.name || '(ohne Namen)';
+          await sendMail(process.env.NOTIFY_TO, 'Neue Registrierung bei Malefin', `Neue Registrierung bei Malefin\n\nName: ${who}\nE-Mail: ${u.json.email}\nZeit: ${new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}\n`).catch((e) => console.error('notify', e.message));
+        }
         return res.status(200).json(await parentStart(fam.id, await newSession(fam.id)));
       }
       // login
@@ -136,6 +190,7 @@ export default async function handler(req, res) {
       const t = await auth('token?grant_type=password', { body: { email, password } });
       if (!t.ok || !t.json?.user?.id) { failed('l:' + email); return fail(401, 'E-Mail oder Passwort stimmt nicht.'); }
       const fam = await familyFor(t.json.user);
+      if (fam.blocked) return fail(403, 'Dieses Konto ist gesperrt. Bitte schreibe an kontakt@malefin.de.');
       return res.status(200).json(await parentStart(fam.id, await newSession(fam.id)));
     }
     if (data.name !== undefined) {
@@ -157,8 +212,37 @@ export default async function handler(req, res) {
       filter = `id=eq.${encodeURIComponent(sess.family_id)}`;
     } else if (sessionKid) filter = `id=eq.${encodeURIComponent(familyId)}`;
     else filter = `parent_hash=eq.${sha(familyId.trim().toLowerCase().slice(0, 40))}`;
-    const [family] = await db(`families?${filter}&select=id,state_version,pw:state->_pw`);
+    const [family] = await db(`families?${filter}&select=id,state_version,pw:state->_pw,owner_id,owner_email,blocked`);
     if (!family) return fail(401, 'Code unbekannt');
+    if (acct && family.blocked) return fail(401, 'Bitte neu anmelden');
+    if (['adminList', 'adminBlock', 'adminDelete'].includes(action)) {
+      const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+      if (!acct || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
+      if (action === 'adminList') {
+        const rows = await db('families?owner_id=not.is.null&select=id,name,owner_email,created_at,blocked&order=created_at.desc&limit=500');
+        const last = {};
+        for (const x of await db('sessions?select=family_id,created_at&order=created_at.desc&limit=3000')) if (!last[x.family_id]) last[x.family_id] = x.created_at;
+        return res.status(200).json({ self: family.id, accounts: rows.map((r) => ({ ...r, last: last[r.id] || null })) });
+      }
+      const id = String(data.id || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400, 'Ungültige Angabe');
+      if (id === family.id) return fail(400, 'Das eigene Konto kann hier nicht gesperrt oder gelöscht werden.');
+      const [target] = await db(`families?id=eq.${id}&owner_id=not.is.null&select=id,owner_id`);
+      if (!target) return fail(404, 'Konto nicht gefunden');
+      if (action === 'adminBlock') {
+        await db(`families?id=eq.${id}`, 'PATCH', { blocked: data.blocked === true });
+        if (data.blocked === true) await db(`sessions?family_id=eq.${id}`, 'DELETE');
+        return res.status(200).json({ ok: true });
+      }
+      await removeAccount(target);
+      return res.status(200).json({ ok: true });
+    }
+    if (action === 'deleteAccount') {
+      if (!acct || !family.owner_id) return fail(403, 'Dieser Zugang hat kein E-Mail-Konto.');
+      if (data.confirm !== 'LÖSCHEN') return fail(400, 'Bitte bestätige mit LÖSCHEN.');
+      await removeAccount({ id: family.id, owner_id: family.owner_id });
+      return res.status(200).json({ ok: true });
+    }
     const passwords = family.pw || {};
     let kidId = null;
     if (role === 'kind') {

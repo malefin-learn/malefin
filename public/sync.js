@@ -41,6 +41,25 @@
     c.appendChild(m); return c;
   };
 
+  // Eltern mit E-Mail-Konto koennen ihr Konto samt allen Daten selbst loeschen
+  window.mfDelAcc = function () {
+    var f = document.createDocumentFragment();
+    if (!code || code.indexOf('s-') !== 0) return f;
+    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Konto löschen'));
+    c.appendChild(el('p', 'Löscht dein Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Zur Bestätigung tippe LÖSCHEN.', 'muted'));
+    var t = document.createElement('input'); t.type = 'text'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Zur Bestätigung LÖSCHEN eintippen'); c.appendChild(t);
+    var m = el('p', '', 'muted');
+    var b = btn('Konto endgültig löschen', function () {
+      if (t.value.trim() !== 'LÖSCHEN') { m.textContent = 'Bitte tippe genau LÖSCHEN.'; return; }
+      m.textContent = 'Einen Moment ...';
+      api('deleteAccount', { confirm: 'LÖSCHEN' }).then(function (j) {
+        if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
+        sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload();
+      }).catch(function () { m.textContent = 'Keine Verbindung.'; });
+    }, 'btn mute');
+    c.appendChild(b); c.appendChild(m); f.appendChild(c); return f;
+  };
+
   function pwSet() { return JSON.parse(sessionStorage.getItem('mf-pwset') || '[]'); }
   function keepPwSet(j) { if (j.pwSet) sessionStorage.setItem('mf-pwset', JSON.stringify(j.pwSet)); }
   window.mfPwLine = function (k) {

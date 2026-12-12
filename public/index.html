@@ -1523,7 +1523,7 @@ function eRender(){var sw=document.getElementById('esw'),bd=document.getElementB
    var lb=el('span','Basis: Lehrplan Berlin/Brandenburg','badge');lb.title='Lerninhalte orientieren sich am Berliner Rahmenlehrplan 1-10';c.appendChild(lb);
    var r=el('div','','eacts');r.appendChild(btn('Kind und Stundenplan bearbeiten',function(){EDIT=k.id;EMSG='';eRender();}));
    var rm=btn('Kind entfernen',function(){});if(KIDS.length<2){rm.disabled=true;rm.title='Das letzte Kind kann nicht entfernt werden.';}else arm(rm,function(){removeKid(k);});
-   rm.className='btn mute';r.appendChild(rm);c.appendChild(r);bd.appendChild(c);return;}
+   rm.className='btn mute';r.appendChild(rm);c.appendChild(r);bd.appendChild(c);if(window.mfDelAcc)bd.appendChild(window.mfDelAcc());return;}
   var c2=el('div','','card');c2.appendChild(el('h2','Übersicht'));c2.firstChild.style.marginTop='0';c2.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));
   c2.appendChild(el('p','Aktuell Stufe '+k.PR.stufe+' von 3 ('+LN[k.PR.stufe-1]+'). Aufstieg beim kurzen Test ab 31 von 32 Punkten, beim ausführlichen ab 62 von 64. Malefin wählt die passende Stufe selbst aus. Üben ist für '+k.name+' immer freiwillig.','muted'));bd.appendChild(c2);
   bd.appendChild(memCard(k));
