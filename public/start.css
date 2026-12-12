@@ -31,7 +31,8 @@ html{scroll-behavior:smooth}
 .sp-login .card{margin:0;padding:24px 22px;border:0;border-radius:26px;box-shadow:0 24px 60px rgba(11,23,48,.16)}
 .sp-login .card input,.sp-login .card select{border-radius:14px;background:#fbfaf6}
 .sp-login .card .btn{border-radius:999px;font-weight:700;padding:12px}
-.sp-login .card #mfother,.sp-login .card #regopen{background:#fff;border:2px solid var(--btn);font-weight:600}
+.sp-login .card #mfother,.sp-login .card #regopen,.sp-login .card #mfmode,.sp-login .card #reg .mute{background:#fff;border:2px solid var(--btn);font-weight:600}
+.sp-login .card #mfforgot{background:none;border:0;box-shadow:none;width:auto!important;min-height:0;padding:8px 2px;margin:0!important;font-size:14px;font-weight:600;text-decoration:underline;color:inherit;display:block}
 .sp-wave{position:absolute;left:0;bottom:-1px;width:100%;height:50px}.sp-wave path{fill:#fffdf8}
 .sp-sec{max-width:1040px;margin:0 auto;padding:46px 20px;text-align:center;scroll-margin-top:70px}
 #login-wrap .sp-sec h2,#login-wrap .sp-end h2{font-size:clamp(24px,5vw,36px);line-height:1.2;margin:0 0 28px}

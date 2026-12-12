@@ -9,3 +9,5 @@ Geschlossener Test ohne KI. Zugang nur per Familiencode.
 Schluessel nie in dieses Repository schreiben.
 
 KI: in Vercel zusaetzlich `ANTHROPIC_API_KEY` setzen und neu deployen. Ohne Schluessel bleiben die KI-Funktionen aus.
+
+Konten fuer Eltern (E-Mail und Passwort): in Supabase `db/update-2.sql` ausfuehren. In Supabase unter Authentication eigenen SMTP-Server (noreply@malefin.de), Site URL https://www.malefin.de und Redirect URLs eintragen. Die Zugangsdaten gehoeren nur in Supabase, nie ins Repository.

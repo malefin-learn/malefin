@@ -16,7 +16,10 @@
     var cur = ''; try { cur = JSON.parse(localStorage.getItem('malefin-kids')).cur; } catch (e) {}
     sessionStorage.setItem('mf-incoming', state ? JSON.stringify(Object.assign({ cur: cur }, state)) : '');
   }
-  function leave() { sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload(); }
+  function leave() {
+    var c = sessionStorage.getItem('mf-code');
+    if (c && c.indexOf('s-') === 0) fetch('/api/app', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c, action: 'logout', data: {} }) }).catch(function () {});
+    sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload(); }
   window.logout = leave;
 
   window.mfImport = function (k) {
@@ -59,33 +62,59 @@
     c.appendChild(m); return c;
   };
 
+  // Nach der Anmeldung (Familiencode, E-Mail oder Registrierung) den Stand uebernehmen
+  function enter(j, c, p) {
+    localStorage.setItem('mf-mode', j.role);
+    sessionStorage.setItem('mf-code', j.session || c); sessionStorage.setItem('mf-role', j.role);
+    sessionStorage.setItem('mf-version', j.version);
+    if (p) sessionStorage.setItem('mf-pw', p);
+    keepPwSet(j); incoming(j.state); location.reload();
+  }
+  window.mfEnter = enter;
+
   if (!code) {
     localStorage.removeItem('mf-family');
-    var show = function (parent) {
-      $('mfcode').hidden = !parent; $('mfpw').hidden = parent; $('mfmsg').textContent = '';
-      $('mfother').textContent = parent ? 'Ich bin ein Kind' : 'Ich bin ein Elternteil';
+    var mode = 'kid';
+    // kid = Kind mit Name und Passwort, mail = Eltern mit E-Mail, code = Eltern mit Familiencode
+    var show = function (m) {
+      mode = m; localStorage.setItem('mf-pm', m === 'code' ? 'code' : 'mail');
+      $('mfcode').hidden = m !== 'code'; $('mfmail').hidden = m !== 'mail'; $('mfpw').hidden = m !== 'kid'; $('mfmsg').textContent = '';
+      $('mfmode').hidden = m === 'kid'; $('mfmode').textContent = m === 'code' ? 'Mit E-Mail anmelden' : 'Mit Familiencode anmelden';
+      $('mfother').textContent = m === 'kid' ? 'Ich bin ein Elternteil' : 'Ich bin ein Kind';
     };
     var go = function () {
-      var parent = !$('mfcode').hidden;
+      var res = function (j, c, p) {
+        if (j.status !== 200) { $('mfmsg').textContent = j.error || 'Das hat nicht geklappt.'; return; }
+        enter(j, c, p);
+      };
+      var fail = function () { $('mfmsg').textContent = 'Keine Verbindung.'; };
+      if (mode === 'mail') {
+        var em = $('lmail').value.trim(), pw = $('lpw').value;
+        if (!em || !pw) return;
+        return api('login', { email: em, password: pw }, '', '').then(function (j) { res(j, '', ''); }).catch(fail);
+      }
+      var parent = mode === 'code';
       var c = parent ? $('code').value.trim() : '', p = parent ? '' : $('pw').value.trim(), n = $('kname').value.trim();
       if (parent ? !c : !(n && p)) return;
-      api('getState', parent ? {} : { name: n }, c, p).then(function (j) {
-        if (j.status !== 200) { $('mfmsg').textContent = j.error || 'Das hat nicht geklappt.'; return; }
-        localStorage.setItem('mf-mode', j.role);
-        sessionStorage.setItem('mf-code', j.session || c); sessionStorage.setItem('mf-role', j.role);
-        sessionStorage.setItem('mf-version', j.version);
-        if (p) sessionStorage.setItem('mf-pw', p);
-        keepPwSet(j); incoming(j.state); location.reload();
+      api('getState', parent ? {} : { name: n }, c, p).then(function (j) { res(j, c, p); }).catch(fail);
+    };
+    show(localStorage.getItem('mf-mode') === 'eltern' ? (localStorage.getItem('mf-pm') || 'mail') : 'kid');
+    $('mfgo').onclick = go;
+    $('mfother').onclick = function () { show(mode === 'kid' ? (localStorage.getItem('mf-pm') || 'mail') : 'kid'); };
+    $('mfmode').onclick = function () { show(mode === 'code' ? 'mail' : 'code'); };
+    $('mfforgot').onclick = function () {
+      var em = $('lmail').value.trim();
+      if (!em) { $('mfmsg').textContent = 'Bitte gib oben deine E-Mail-Adresse ein.'; return; }
+      $('mfmsg').textContent = 'Einen Moment ...';
+      api('forgot', { email: em }, '', '').then(function (j) {
+        $('mfmsg').textContent = j.status === 200 ? 'Wenn es ein Konto gibt, haben wir dir eine E-Mail mit einem Link geschickt.' : (j.error || 'Das hat nicht geklappt.');
       }).catch(function () { $('mfmsg').textContent = 'Keine Verbindung.'; });
     };
-    show(localStorage.getItem('mf-mode') === 'eltern');
-    $('mfgo').onclick = go;
-    $('mfother').onclick = function () { show($('mfcode').hidden); };
-    $('code').onkeydown = $('pw').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('code').onkeydown = $('pw').onkeydown = $('lpw').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     return;
   }
 
-  $('mfcode').hidden = true; $('mfpw').hidden = true; $('mfother').hidden = true;
+  $('mfcode').hidden = true; $('mfmail').hidden = true; $('mfpw').hidden = true; $('mfother').hidden = true; $('mfmode').hidden = true;
   $('role').value = role === 'eltern' ? 'Elternteil' : 'Schüler/in';
   window.login();
 

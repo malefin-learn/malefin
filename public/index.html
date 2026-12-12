@@ -261,6 +261,11 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
     <select id="role" hidden><option>Schüler/in</option><option>Elternteil</option></select>
     <div id="mfcode" hidden><label for="code">Eltern-Code</label>
     <input id="code" type="text" autocapitalize="off" autocomplete="off" placeholder="Zugangscode"></div>
+    <div id="mfmail" hidden><label for="lmail">E-Mail-Adresse</label>
+    <input id="lmail" type="email" autocomplete="username" autocapitalize="off" placeholder="E-Mail">
+    <label for="lpw">Passwort</label>
+    <input id="lpw" type="password" autocomplete="current-password" placeholder="Passwort">
+    <button class="btn mute" style="width:100%;margin-top:8px" id="mfforgot" type="button">Passwort vergessen?</button></div>
     <div id="mfpw"><label for="kname">Dein Name</label>
     <input id="kname" type="text" autocomplete="off" placeholder="Name">
     <label for="pw">Dein Passwort</label>
@@ -268,6 +273,7 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
     <div id="lkw" hidden><label>Wer lernt heute?</label><select id="lkid"></select></div>
     <button class="btn" style="width:100%" id="mfgo" type="button">Anmelden</button>
     <p class="muted" id="mfmsg" role="status" style="text-align:center;margin:12px 0 0"></p>
+    <button class="btn mute" style="width:100%;margin-top:10px" id="mfmode" type="button" hidden>Mit Familiencode anmelden</button>
     <button class="btn mute" style="width:100%;margin-top:10px" id="mfother" type="button">Ich bin ein Elternteil</button>
   </div>
       </div>
