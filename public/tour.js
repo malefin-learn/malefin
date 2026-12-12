@@ -55,7 +55,7 @@
       enter: function () { toKid('prof'); }, find: function () { return btnText('Kind und Stundenplan bearbeiten'); }, auto: function () { return !!EDIT && EDIT !== 'new'; } },
     { t: 'Stundenplan öffnen', x: 'Tippen Sie jetzt auf „Änderungen am Stundenplan vornehmen“. Der Stundenplan klappt dann auf.',
       enter: function () { var k = kid() || lastKid; if (k) { lastKid = k; setState(k.id, 'prof', k.id); } }, find: function () { return btnText('Änderungen am Stundenplan') || btnText('Stundenplan wieder'); }, auto: function () { return !!btnText('Stundenplan wieder'); } },
-    { t: 'Stundenplan ausfüllen', x: 'Tragen Sie hier Fächer und Zeiten ein. Für den Anfang reicht ein Vorschlag aus den Fächern. Speichern Sie dann und tippen Sie auf „Weiter“.',
+    { t: 'Stundenplan ausfüllen', x: 'Wählen Sie für jede Stunde das Fach. Für den Anfang reicht der Vorschlag aus den Fächern. Die Änderungen gelten sofort. Tippen Sie danach auf „Weiter“.',
       enter: function () { var k = kid() || lastKid; if (k) { lastKid = k; setState(k.id, 'prof', k.id); } var b = btnText('Änderungen am Stundenplan'); if (b) b.click(); }, find: function () { return cardOf('Stundenplan') || btnText('Stundenplan wieder'); } },
     { t: 'Passwort für das Kind', x: 'Hier vergeben Sie das Passwort. Damit meldet sich das Kind selbst an. Mindestens 8 Zeichen.',
       enter: function () { toKid('prof'); }, find: function () { return cardOf('Passwort für'); } },
@@ -139,11 +139,11 @@
   var FAQ = [
     ['Wie lege ich ein Kind an?', 'Im Eltern-Bereich auf „+ Kind hinzufügen“ tippen, Vorname oder Spitzname, Klasse und Fächer wählen, speichern.', 1],
     ['Wie lege ich den Stundenplan an?', 'Kind öffnen, Reiter „Profil und Stundenplan“, „Kind und Stundenplan bearbeiten“, dann „Änderungen am Stundenplan vornehmen“.', 3],
-    ['Wie bekommt mein Kind ein Passwort?', 'Im Reiter „Profil und Stundenplan“ ein Passwort mit mindestens 8 Zeichen vergeben. Damit meldet sich das Kind selbst an.', 4],
-    ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarte erstellen“. Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 5],
-    ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Bereitgestelltes Material“, bei der Karte auf „Bearbeiten“ tippen. Dort ändern Sie Texte und Aufgaben.', 6],
-    ['Wie trage ich eine Klassenarbeit ein?', 'Reiter „Termine“. Fach, Datum und Thema eintragen. Das Kind sieht den Countdown und kann dazu üben.', 7],
-    ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Mini-Check. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 9],
+    ['Wie bekommt mein Kind ein Passwort?', 'Im Reiter „Profil und Stundenplan“ ein Passwort mit mindestens 8 Zeichen vergeben. Damit meldet sich das Kind selbst an.', 6],
+    ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarte erstellen“. Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 7],
+    ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Bereitgestelltes Material“, bei der Karte auf „Bearbeiten“ tippen. Dort ändern Sie Texte und Aufgaben.', 8],
+    ['Wie trage ich eine Klassenarbeit ein?', 'Reiter „Termine“. Fach, Datum und Thema eintragen. Das Kind sieht den Countdown und kann dazu üben.', 9],
+    ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Mini-Check. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 11],
     ['Wie lade ich das zweite Elternteil ein?', 'Im Eltern-Bereich ganz unten die Karte „Weiteres Elternteil“: Name und E-Mail eintragen, einladen. Beide sehen dieselben Kinder.', null]
   ];
   function faq() {
