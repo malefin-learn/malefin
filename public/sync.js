@@ -155,12 +155,9 @@
     localStorage.removeItem('mf-family');
     var mode = 'kid';
     // kid = Kind mit Name und Passwort, mail = Eltern mit E-Mail, code = Eltern mit Familiencode
-    // Familiencode-Anmeldung ist nur ueber www.malefin.de/?familiencode sichtbar (und bleibt danach auf diesem Geraet erreichbar)
+    // Familiencode-Anmeldung ist nur ueber www.malefin.de/?familiencode sichtbar (wird nicht gemerkt)
     var fcOk = function () {
-      try {
-        if (/[?&]familiencode\b/.test(location.search)) localStorage.setItem('mf-fc', '1');
-        return localStorage.getItem('mf-fc') === '1' || localStorage.getItem('mf-pm') === 'code';
-      } catch (e) { return false; }
+      return /[?&]familiencode\b/.test(location.search);
     };
     var show = function (m) {
       mode = m; localStorage.setItem('mf-pm', m === 'code' ? 'code' : 'mail');
@@ -186,7 +183,7 @@
     };
     show(localStorage.getItem('mf-mode') === 'eltern' ? (/[?&]familiencode\b/.test(location.search) ? (localStorage.getItem('mf-pm') || 'mail') : 'mail') : 'kid');
     $('mfgo').onclick = go;
-    $('mfother').onclick = function () { show(mode === 'kid' ? (localStorage.getItem('mf-pm') || 'mail') : 'kid'); };
+    $('mfother').onclick = function () { show(mode === 'kid' ? (fcOk() ? localStorage.getItem('mf-pm') || 'mail' : 'mail') : 'kid'); };
     $('mfmode').onclick = function () { show(mode === 'code' ? 'mail' : 'code'); };
     $('mfforgot').onclick = function () {
       var em = $('lmail').value.trim();
