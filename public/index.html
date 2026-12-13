@@ -1675,7 +1675,7 @@ function eRender(){var sw=document.getElementById('esw'),bd=document.getElementB
   var tb=el('div','','chips');tb.style.margin='12px 0';[['ueb','Übersicht und Verlauf'],['unt','Unterricht'+(stNew(k).length?' 🔔':'')],['neu','Lernkarte erstellen'],['mat','Bereitgestelltes Material'],['term','Termine'],['prof','Profil und Stundenplan']].forEach(function(t){var x=el('button',t[1],'vc'+(ETAB===t[0]?' act':''));x.type='button';x.onclick=function(){ETAB=t[0];EMSG='';UKS=k.id;eRender();};tb.appendChild(x);});bd.appendChild(tb);
   if(ETAB!=='unt')UNEU={};
   if(ETAB==='unt'){bd.appendChild(unterrichtCard(k));return;}
-  if(ETAB==='neu'){UKS=k.id;bd.appendChild(unterrichtPick(k));bd.appendChild(vokQuick(k));bd.appendChild(mfImport(k));UPC=uploadCard();bd.appendChild(UPC);return;}
+  if(ETAB==='neu'){UKS=k.id;bd.appendChild(unterrichtPick(k));bd.appendChild(vokQuick(k));UPC=uploadCard();bd.appendChild(UPC);return;}
   if(ETAB==='mat'){bd.appendChild(upList([k]));return;}
   if(ETAB==='term'){bd.appendChild(termCard(k));return;}
   if(ETAB==='prof'){bd.appendChild(mfPw(k));var c=el('div','','card');c.appendChild(el('h2','Profil von '+k.name));c.firstChild.style.marginTop='0';c.appendChild(el('p','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.lastChild.style.margin='0';c.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));c.lastChild.style.margin='8px 0';
