@@ -6,7 +6,7 @@
   css.textContent = [
     '#tr-hole{position:fixed;z-index:9000;border-radius:14px;box-shadow:0 0 0 9999px rgba(11,23,48,.5),0 0 0 3px #e2b560 inset;pointer-events:none;transition:all .25s ease}',
     '#tr-back{position:fixed;inset:0;z-index:8999;background:rgba(11,23,48,.5)}',
-    '#tr-pop{position:fixed;z-index:9001;left:50%;transform:translateX(-50%);bottom:16px;width:min(480px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:#fff;color:#0b1730;border-radius:18px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:16px;line-height:1.45}',
+    '#tr-pop{position:fixed;z-index:9001;left:50%;transform:translateX(-50%);bottom:16px;box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:60vh;overflow:auto;background:#fff;color:#0b1730;border-radius:18px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:16px;line-height:1.45}',
     '#tr-pop.mid{bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:86vh}',
     '#tr-pop h3{margin:2px 0 6px;font-size:20px}',
     '#tr-pop .tn{font-size:13px;color:#5b6784;margin-bottom:2px}',

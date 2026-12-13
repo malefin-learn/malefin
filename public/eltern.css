@@ -3,7 +3,7 @@
 #eltern{max-width:none;width:100%;margin:0;padding:0}
 #eltern>*{max-width:960px;margin-left:auto;margin-right:auto;padding-left:20px;padding-right:20px}
 #eltern h1,#eltern h2{font-family:SpHead,system-ui,sans-serif;letter-spacing:-.01em}
-#eltern>.topbar{max-width:none;margin:0;padding:10px max(20px,calc((100% - 920px)/2));background:#fffdf8;box-shadow:0 1px 8px rgba(11,23,48,.07);position:sticky;top:0;z-index:20;flex-wrap:nowrap}
+#eltern>.topbar{max-width:none;margin:0;padding:10px max(20px,calc((100% - 920px)/2));background:#fffdf8;box-shadow:0 1px 8px rgba(11,23,48,.07);position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:8px}
 #eltern .topbar .brand{padding:0;background:none}#eltern .topbar .brand img{height:44px;max-width:54vw;object-fit:contain;mix-blend-mode:multiply}
 #eltern .topbar .btn{background:#0b1730;color:#fff;border-radius:999px;font-weight:600;padding:9px 18px}
 .eh{max-width:none!important;padding:26px 20px 64px!important;margin:0!important;text-align:center;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#fffdf8,#fdf1d6)}
@@ -31,3 +31,6 @@
 #app:has(#eltern:not([hidden])){max-width:none!important;margin:0!important;padding:0!important}
 #eltern .upr{flex-wrap:wrap}#eltern .upr>div:first-child{min-width:220px}#eltern .upr .btn{padding:8px 16px;font-size:14px}
 @media(max-width:520px){#eltern .card .card{padding:16px 12px}#eltern .card .card .chips{gap:5px;flex-wrap:nowrap}#eltern .card .card .vc{padding:0;flex:1}}
+#eltern .topbar .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+#eltern .topbar #faqbtn{margin-right:0}
+@media(max-width:520px){#eltern>.topbar{padding:10px 14px}#eltern .topbar .btn{padding:8px 14px;font-size:15px}#eltern .topbar .brand img{height:38px}}
