@@ -34,3 +34,4 @@
 #eltern .topbar .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
 #eltern .topbar #faqbtn{margin-right:0}
 @media(max-width:520px){#eltern>.topbar{padding:10px 14px}#eltern .topbar .btn{padding:8px 14px;font-size:15px}#eltern .topbar .brand img{height:38px}}
+@media(max-width:700px){html body input,html body select,html body textarea{font-size:16px}}
