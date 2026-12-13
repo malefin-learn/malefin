@@ -1570,7 +1570,18 @@ function pDetail(p){var w=el('div','','pdw');
   if(t.a&&t.a.length)li.appendChild(el('div','Antwort: '+t.a.join(' → '),'muted'));else if(!t.ok)li.appendChild(el('div','Antwort nicht aufgezeichnet','muted'));
   if(!t.ok||!(t.a&&t.a.length))li.appendChild(el('div','Richtig: '+t.r,'muted'));ul.appendChild(li);});w.appendChild(ul);return w;}
 /* ---------- Eltern: Unterricht eintragen und Lernkarte dazu ---------- */
-var UW0=null,UPOP=null,UNEU={},PGEN=0;
+var UW0=null,UPOP=null,UNEU={},PGEN=0,NEUWEG=null;
+function neuChooser(k,bd){var w=el('div'),hasU=((k.FD&&k.FD.s)||[]).some(function(x){return x.d>=addD(TODAY,-21)&&String(x.x||'').trim().length>=3;});
+ if(!NEUWEG)NEUWEG=(UP||UADD||UDONE)?'foto':hasU?'unt':'foto';
+ w.appendChild(el('h2','Wie möchten Sie die Lernkarte erstellen?'));
+ var g=el('div','','nwg');[['unt','📅','Aus dem Unterricht','Eintrag aus dem Stundenplan wählen'],['foto','📷','Aus Stichworten oder Foto','Eigener Text, Foto oder PDF'],['vok','📝','Vokabeltest','Für Fremdsprachen']].forEach(function(t){
+  var b=el('button','','nwt'+(NEUWEG===t[0]?' on':''));b.type='button';b.setAttribute('aria-pressed',NEUWEG===t[0]?'true':'false');b.appendChild(el('span',t[1],'ic'));b.appendChild(el('b',t[2]));b.appendChild(el('small',t[3]));
+  b.onclick=function(){NEUWEG=t[0];eRender();};g.appendChild(b);});
+ w.appendChild(g);
+ if(NEUWEG==='unt')w.appendChild(unterrichtPick(k));
+ else if(NEUWEG==='vok'){var d=vokQuick(k),cd=d.querySelector('.card')||d;cd.insertBefore(el('h2','Vokabeltest'),cd.firstChild);cd.firstChild.style.marginTop='0';w.appendChild(cd);}
+ else{UPC=uploadCard();w.appendChild(UPC);}
+ return w;}
 function pGen(k,f,topic,b,m){if(PGEN){m.textContent='Einen Moment, es wird noch eine Lernkarte gebaut.';return;}PGEN=1;var prev=KC;useKid(k);
  genTopic(f,topic,b,m,function(){PGEN=0;if(prev&&prev!==k)useKid(prev);},true);}
 function stNew(k){return ((k.FD&&k.FD.s)||[]).filter(function(x){return x.by==='k'&&!x.eg;});}
@@ -1626,7 +1637,7 @@ function unterrichtCard(k){var c=el('div','','card'),msg=el('p','','muted'),pop=
   all.forEach(function(x){lst.appendChild(stRow(k,x,msg,function(){draw();},true));});}
  draw();return c;}
 function unterrichtPick(k){var c=el('div','','card'),msg=el('p','','muted');msg.setAttribute('role','status');
- c.appendChild(el('h2','Lernkarte aus dem Unterricht'));c.firstChild.style.marginTop='0';
+ c.appendChild(el('h2','Aus dem Unterricht'));c.firstChild.style.marginTop='0';
  var lim=addD(TODAY,-21),a=((k.FD&&k.FD.s)||[]).filter(function(x){return x.d>=lim&&String(x.x||'').trim().length>=3;}).sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:y.id-x.id;});
  if(!a.length){c.appendChild(el('p','Hier erscheinen die Stichpunkte der letzten drei Wochen. Tragen Sie dafür im Reiter „Unterricht“ ein, was in der Schule dran war, oder '+k.name+' trägt es selbst im Stundenplan ein.','muted'));
   c.appendChild(btn('Zum Reiter „Unterricht“',function(){ETAB='unt';EMSG='';eRender();},'btn mute'));return c;}
@@ -1673,9 +1684,9 @@ function eRender(){var sw=document.getElementById('esw'),bd=document.getElementB
   var ad=el('div','','kcard');ad.appendChild(el('h2','Neu'));ad.appendChild(el('div',ROLE==='l'?'Lernende Person anlegen':'Weiteres Kind anlegen','muted'));var ar=el('div','','eacts');ar.appendChild(btn('+ Kind hinzufügen',function(){var pl=window.mfPlan&&window.mfPlan();if(pl&&pl.maxKids&&KIDS.length>=pl.maxKids){EMSG='Mit deinem Aktionscode sind bis zu '+pl.maxKids+' Kinder möglich.';eRender();return;}EDIT='new';EMSG='';eRender();}));ad.appendChild(ar);g.appendChild(ad);bd.appendChild(g);if(window.mfInvite)bd.appendChild(window.mfInvite());}
  function eKidPage(bd,k){var top=el('div','','eacts');top.style.alignItems='center';top.appendChild(btn('← Alle Kinder',function(){UNEU={};UPOP=null;EM='all';EMSG='';upDiscard();UADD=null;UEDIT=null;eRender();window.scrollTo(0,0);},'btn mute'));var hh=el('h2',k.name+' · Klasse '+k.klasse);hh.style.margin='0';top.appendChild(hh);bd.appendChild(top);
   var tb=el('div','','chips');tb.style.margin='12px 0';[['ueb','Übersicht und Verlauf'],['unt','Unterricht'+(stNew(k).length?' 🔔':'')],['neu','Lernkarte erstellen'],['mat','Bereitgestelltes Material'],['term','Termine'],['prof','Profil und Stundenplan']].forEach(function(t){var x=el('button',t[1],'vc'+(ETAB===t[0]?' act':''));x.type='button';x.onclick=function(){ETAB=t[0];EMSG='';UKS=k.id;eRender();};tb.appendChild(x);});bd.appendChild(tb);
-  if(ETAB!=='unt')UNEU={};
+  if(ETAB!=='unt')UNEU={};if(ETAB!=='neu')NEUWEG=null;
   if(ETAB==='unt'){bd.appendChild(unterrichtCard(k));return;}
-  if(ETAB==='neu'){UKS=k.id;bd.appendChild(unterrichtPick(k));bd.appendChild(vokQuick(k));UPC=uploadCard();bd.appendChild(UPC);return;}
+  if(ETAB==='neu'){UKS=k.id;bd.appendChild(neuChooser(k,bd));return;}
   if(ETAB==='mat'){bd.appendChild(upList([k]));return;}
   if(ETAB==='term'){bd.appendChild(termCard(k));return;}
   if(ETAB==='prof'){bd.appendChild(mfPw(k));var c=el('div','','card');c.appendChild(el('h2','Profil von '+k.name));c.firstChild.style.marginTop='0';c.appendChild(el('p','Klasse '+k.klasse+' · '+k.alter+' Jahre','muted'));c.lastChild.style.margin='0';c.appendChild(el('div',k.faecher.map(function(f){return (FI[f]||'')+' '+f;}).join('   '),''));c.lastChild.style.margin='8px 0';
@@ -1934,7 +1945,7 @@ function vokQuick(k){var d=document.createElement('details'),c=el('div','','card
   k.up.unshift(it);if(!save()){k.up.shift();msg.textContent='Der Speicher des Browsers ist voll. Bitte altes Material entfernen.';return;}
   UMSG='';UDONE={kid:k.name,fach:it.f,title:it.title};UKID=k.id;if(k===KC)rebuildLern();eRender();});
  b.style.marginTop='10px';c.appendChild(b);c.appendChild(msg);d.appendChild(c);return d;}
-function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Lernkarte erstellen'));c.firstChild.style.marginTop='0';
+function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Aus Stichworten oder Foto'));c.firstChild.style.marginTop='0';
  var st=el('div','','steps'),dn=!u&&UDONE,fm=u?u.kind!=='stich':!!UFILE,s2=u&&(u.st==='ask'||(u.st==='read'&&!u.text)),SS=fm?[['1. Dateien wählen',!u&&!dn,dn||!!u],['2. Was soll gelernt werden?',!!s2,dn||(!!u&&!s2)],['3. Vorschau prüfen und zuweisen',!!u&&!s2,dn]]:[['1. Fach, Stichworte und/oder Fotos',!u&&!dn,dn],['2. Vorschau prüfen und korrigieren',u&&u.st!=='ready'||false,dn],['3. Zuweisen',u&&u.st==='ready',dn]];SS.forEach(function(x){st.appendChild(el('span',(x[2]?'✓ ':'')+x[0],x[2]?'done':x[1]?'on':''));});c.appendChild(st);if(UADD&&!u){var ab0=el('div','','okbox');ab0.setAttribute('role','status');var at=el('div');at.style.flex='1';at.appendChild(el('b','Sie ergänzen die Lernkarte „'+UADD.title+'“'));at.appendChild(el('div','Was Sie jetzt hochladen oder eintippen, wird zu dieser Karte hinzugefügt. Das Bisherige bleibt erhalten.'));at.appendChild(btn('Doch nicht ergänzen',function(){UADD=null;upRefresh();},'btn mute'));ab0.appendChild(at);c.appendChild(ab0);}if(UQN){var qn=el('p',UQN);qn.style.fontWeight='700';qn.setAttribute('role','status');c.appendChild(qn);}
  if(u&&(u.st==='read'||u.lb))c.appendChild(workBox(upWorkTxt(u)));
  if(!u&&!UFILE)c.appendChild(el('p','Wählen Sie das Fach und geben Sie Stichworte ein, laden Sie ein Foto oder PDF dazu hoch, oder beides. Malefin schreibt daraus in eigenen Worten eine neue Lernkarte und zeigt sie als Vorschau. Sie können alles korrigieren oder sagen „Passt so“. Dann wird sie dem Kind zugewiesen. Kinder können nichts hochladen.','muted'));
