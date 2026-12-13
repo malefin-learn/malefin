@@ -53,3 +53,5 @@
 #eltern .nwt small{color:var(--muted,#5a6480);font-size:13px}
 #eltern .nwt.on{border-color:#b0801c;background:#fff8e6;box-shadow:0 0 0 3px rgba(176,128,28,.18)}
 @media(max-width:700px){#eltern .nwg{grid-template-columns:1fr}#eltern .nwt{flex-direction:row;justify-content:flex-start;text-align:left;padding:12px 14px;gap:12px}#eltern .nwt small{display:block}}
+
+#eltern .aex{font-size:13px;margin:0 0 10px;padding:6px 10px;background:#fff8e6;border-radius:10px;line-height:1.4}
