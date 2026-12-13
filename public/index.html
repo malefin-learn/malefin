@@ -1572,9 +1572,9 @@ function pDetail(p){var w=el('div','','pdw');
 /* ---------- Eltern: Unterricht eintragen und Lernkarte dazu ---------- */
 var UW0=null,UPOP=null,UNEU={},PGEN=0,NEUWEG=null;
 function neuChooser(k,bd){var w=el('div'),hasU=((k.FD&&k.FD.s)||[]).some(function(x){return x.d>=addD(TODAY,-21)&&String(x.x||'').trim().length>=3;});
- if(!NEUWEG)NEUWEG=(UP||UADD||UDONE)?'foto':hasU?'unt':'foto';
+ if(!NEUWEG)NEUWEG='foto';
  w.appendChild(el('h2','Wie möchten Sie die Lernkarte erstellen?'));
- var g=el('div','','nwg');[['unt','📅','Aus dem Unterricht','Eintrag aus dem Stundenplan wählen'],['foto','📷','Aus Stichworten oder Foto','Eigener Text, Foto oder PDF'],['vok','📝','Vokabeltest','Für Fremdsprachen']].forEach(function(t){
+ var g=el('div','','nwg');[['foto','📷','Aus Stichworten oder Foto','Eigener Text, Foto oder PDF'],['unt','📅','Aus dem Unterricht','Eintrag aus dem Stundenplan wählen'],['vok','📝','Vokabeltest','Für Fremdsprachen']].forEach(function(t){
   var b=el('button','','nwt'+(NEUWEG===t[0]?' on':''));b.type='button';b.setAttribute('aria-pressed',NEUWEG===t[0]?'true':'false');b.appendChild(el('span',t[1],'ic'));b.appendChild(el('b',t[2]));b.appendChild(el('small',t[3]));
   b.onclick=function(){NEUWEG=t[0];eRender();};g.appendChild(b);});
  w.appendChild(g);
