@@ -271,6 +271,7 @@ export default async function handler(req, res) {
         if (!MAIL.test(email)) return fail(400, 'Bitte gib eine gültige E-Mail-Adresse ein.');
         if (action === 'regStart' && !name) return fail(400, 'Bitte gib deinen Namen ein.');
         if (action === 'regStart' && data.consent !== true) return fail(400, 'Bitte bestätige die Datenschutzerklärung.');
+        if (action === 'regStart' && data.adult !== true) return fail(400, 'Bitte bestätige, dass du ein Elternteil und mindestens 18 Jahre alt bist.');
         if (blocked('m:' + email)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
         failed('m:' + email);
         const inviteIn = action === 'regStart' ? String(data.invite || '').trim().slice(0, 80) : '';
@@ -283,7 +284,7 @@ export default async function handler(req, res) {
         if (promoIn) { const pr = await promoLookup(promoIn); if (!pr.row) return fail(400, pr.err); }
         if (action === 'regStart' && await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
         const r = action === 'regStart'
-          ? await auth(`otp?redirect_to=${encodeURIComponent(home)}`, { body: { email, create_user: true, data: { name, consent_at: new Date().toISOString(), ...(promoIn ? { promo: promoIn } : {}), ...(inviteIn ? { invite: inviteIn } : {}) } } })
+          ? await auth(`otp?redirect_to=${encodeURIComponent(home)}`, { body: { email, create_user: true, data: { name, consent_at: new Date().toISOString(), adult_at: new Date().toISOString(), ...(promoIn ? { promo: promoIn } : {}), ...(inviteIn ? { invite: inviteIn } : {}) } } })
           : await auth(`recover?redirect_to=${encodeURIComponent(home)}`, { body: { email } });
         if (r.status === 429) return fail(429, 'Bitte warte eine Minute und versuche es dann noch einmal.');
         if (!r.ok && action === 'regStart') { console.error('otp', r.status, r.text.slice(0, 200)); return fail(502, 'Die E-Mail konnte nicht gesendet werden. Bitte versuche es später noch einmal.'); }

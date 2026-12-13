@@ -43,7 +43,7 @@
   function back() { box.hidden = true; loginCard.hidden = false; }
 
   function stepData() {
-    var n, m, pr, msg, c, go;
+    var n, m, pr, msg, c, a18, go;
     step(1, d.invite ? 'Einladung annehmen' : 'Registrierung für Eltern', function (f) {
       if (d.invite) { var bn = add(f, 'p', (d.from || 'Jemand aus deiner Familie') + ' hat dich eingeladen, Teil der Familie zu werden. Du siehst danach dieselben Kinder und denselben Lernstand.'); bn.id = 'rinv'; }
       n = field(f, 'rname', 'Dein Name', 'text', { autocomplete: 'name', maxlength: 60 });
@@ -58,13 +58,16 @@
       var t = add(l, 'span', 'Ich habe die ');
       var link = add(t, 'a', 'Datenschutzerklärung'); link.href = '/datenschutz.html'; link.target = '_blank';
       t.appendChild(document.createTextNode(' gelesen und bin einverstanden, dass Malefin meine E-Mail-Adresse speichert.'));
+      var l2 = add(f, 'label'); l2.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
+      a18 = add(l2, 'input'); a18.type = 'checkbox'; a18.required = true; a18.id = 'radult'; a18.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
+      add(l2, 'span', 'Ich bin Elternteil (oder Erziehungsberechtigte/r) und mindestens 18 Jahre alt. Die erste Anmeldung ist nur für Erwachsene, Kinder können sich nicht allein anmelden.');
       msg = add(f, 'p', '', 'muted'); msg.setAttribute('role', 'status');
       go = button(f, 'Registrieren');
       button(f, 'Zurück zur Anmeldung', 'btn mute', back);
     }, function () {
       d.name = n.value.trim(); d.mail = m.value.trim(); d.promo = pr.value.trim();
       msg.textContent = 'Einen Moment ...'; go.disabled = true;
-      post('regStart', { name: d.name, email: d.mail, consent: c.checked, promo: d.promo, invite: d.invite || '' }).then(function (j) {
+      post('regStart', { name: d.name, email: d.mail, consent: c.checked, adult: a18.checked, promo: d.promo, invite: d.invite || '' }).then(function (j) {
         if (j.status !== 200) { msg.textContent = j.error || 'Das hat nicht geklappt.'; go.disabled = false; return; }
         stepMail();
       }).catch(function () { msg.textContent = 'Keine Verbindung.'; go.disabled = false; });
@@ -77,7 +80,7 @@
       var msg = add(f, 'p', '', 'muted'); msg.setAttribute('role', 'status');
       var again = button(f, 'Link noch einmal schicken', 'btn mute', function () {
         again.disabled = true; msg.textContent = 'Einen Moment ...';
-        post('regStart', { name: d.name, email: d.mail, consent: true, promo: d.promo, invite: d.invite || '' }).then(function (j) {
+        post('regStart', { name: d.name, email: d.mail, consent: true, adult: true, promo: d.promo, invite: d.invite || '' }).then(function (j) {
           msg.textContent = j.status === 200 ? 'Wir haben dir den Link noch einmal geschickt.' : (j.error || 'Das hat nicht geklappt.');
           setTimeout(function () { again.disabled = false; }, 60000);
         }).catch(function () { msg.textContent = 'Keine Verbindung.'; again.disabled = false; });
