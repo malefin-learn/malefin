@@ -35,3 +35,6 @@
 #eltern .topbar #faqbtn{margin-right:0}
 @media(max-width:520px){#eltern>.topbar{padding:10px 14px}#eltern .topbar .btn{padding:8px 14px;font-size:15px}#eltern .topbar .brand img{height:38px}}
 @media(max-width:700px){html body input,html body select,html body textarea{font-size:16px}}
+.pdl{list-style:none;margin:0;padding:0}.pdl li{padding:7px 0;border-top:1px solid #eadfc4}.pdw{padding:6px 2px 10px}
+.tv td .lk{background:none;border:0;color:#8a5f0d;text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:4px}
+.tv tr.pd td{background:#fffaf0;border-radius:10px}
