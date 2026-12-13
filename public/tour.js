@@ -151,6 +151,7 @@
     ['Wie lege ich den Stundenplan an?', 'Kind öffnen, Reiter „Profil und Stundenplan“, „Kind und Stundenplan bearbeiten“, dann „Änderungen am Stundenplan vornehmen“.', 3],
     ['Wie bekommt mein Kind ein Passwort?', 'Im Reiter „Profil und Stundenplan“ ein Passwort mit mindestens 8 Zeichen vergeben. Damit meldet sich das Kind selbst an.', 6],
     ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarte erstellen“. Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 7],
+    ['Wie trage ich ein, was in der Schule gemacht wurde?', 'Kind öffnen, Reiter „Unterricht“. Stunde antippen und Stichpunkte eintragen. Das kann auch Ihr Kind im eigenen Stundenplan. Neue Einträge des Kindes zeigt eine 🔔 an. Zu jedem Eintrag baut Malefin auf Wunsch eine Lernkarte.', null],
     ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Bereitgestelltes Material“, bei der Karte auf „Bearbeiten“ tippen. Dort ändern Sie Texte und Aufgaben.', 8],
     ['Wie trage ich eine Klassenarbeit ein?', 'Reiter „Termine“. Fach, Datum und Thema eintragen. Das Kind sieht den Countdown und kann dazu üben.', 9],
     ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Mini-Check. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 11],
