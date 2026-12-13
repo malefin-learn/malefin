@@ -582,7 +582,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         const own = state.kids.find((k) => k.id === kidId);
         if (!own) return fail(400, 'Ungültiger Stand');
         // Stundenplan und Faecher pflegen nur die Eltern
-        next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher } : k)) };
+        next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher, sp: k.sp } : k)) };
       } else {
         if (family.max_kids && state.kids.length > family.max_kids && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, `Mit deinem Aktionscode sind bis zu ${family.max_kids} Kinder möglich.`);
         const keep = Object.entries(row.state?._pw || {}).filter(([id]) => state.kids.some((k) => k.id === id));
