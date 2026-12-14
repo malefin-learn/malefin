@@ -1002,8 +1002,6 @@ function fachRender(){var f=CF,b,r,l,i;if(!f)return;document.getElementById('fti
    if(x.c.sum){var q=el('button','📝 Kurz zusammengefasst','vc');q.type='button';q.onclick=function(){openSum(f,x.c.k);};ac.appendChild(q);}
    if(x.c.lese){var q2=el('button','📄 Text 2 go','vc');q2.type='button';q2.onclick=function(){openText(f,x.c.k);};ac.appendChild(q2);}
    if(needAufg(u)){var a2=el('button','🎯 Übungen vorbereiten','vc');a2.type='button';a2.onclick=function(){prepPlay(u,a2,pm2);};ac.appendChild(a2);}
-   else if(u.t!=='Vokabelliste'&&playN(u)>0&&u.aufg.length<40){var a3=el('button','➕ Mehr und schwerere Aufgaben','vc');a3.type='button';a3.onclick=function(){prepPlay(u,a3,pm2,true);};ac.appendChild(a3);}
-   if(u.text&&u.t!=='Vokabelliste'&&playN(u)>0){var a4=el('button','🔄 Neue Fragen','vc');a4.type='button';a4.onclick=function(){prepPlay(u,a4,pm2,false,true);};ac.appendChild(a4);}
    if(ac.childNodes.length)cd.appendChild(ac);cd.appendChild(pm2);cd.style.cursor='pointer';cd.onclick=function(e){if(e.target.closest&&e.target.closest('button,a,input,select,textarea,summary,.rs'))return;openLearn(f,x.c.k);};(cd.classList.contains('alldone')?dg:rg).appendChild(cd);});if(dg.childNodes.length){var dt=document.createElement('details');dt.className='rdet';dt.open=!!RDOPEN;dt.ontoggle=function(){RDOPEN=dt.open;};var sm0=document.createElement('summary');sm0.textContent='✓ Geschafft ('+dg.childNodes.length+')';dt.appendChild(sm0);dt.appendChild(dg);b.appendChild(dt);}}
   if(pc.length){b.appendChild(el('p','Ganz in Ruhe lesen. Ohne Test, ohne Zeitdruck, ohne Punkte.','muted'));chipRow(pc,function(x){openLearn(f,x.c.k);});}
  if(false&&ts.length){b.appendChild(el('h3','Dazu üben, wenn du magst','sub'));chipRow(ts,function(x){askLen(function(len){startTest({mode:'lernen',top:x.top,len:len});});});}
@@ -1383,8 +1381,6 @@ function openLearn(f,title){if(CF!==f)goFach(f);var c=findCard(f,title);if(!c)re
    if(c.vok)fb.appendChild(btn('Vokabeln aufschreiben',function(){startVok(c.vok);},'btn mute'));
    else if(c.top)fb.appendChild(btn('Jetzt dazu üben',function(){askLen(function(len){startTest({mode:'lernen',top:c.top,len:len});});}));
    else if(c.sg)fb.appendChild(btn('Jetzt dazu üben',function(){mkUeben([{sg:c.sg,key:c.key,kind:c.sg,top:'alle',lvl:PR.stufe-1}]);}));
-   if(pn>0&&u.t!=='Vokabelliste'&&u.aufg&&u.aufg.length<90){var mb=btn('➕ Mehr und schwerere Aufgaben',function(){prepPlay(u,mb,pm,true);},'btn mute');fb.appendChild(mb);}
-   if(pn>0&&u.t!=='Vokabelliste'&&u.text){var nb=btn('🔄 Neue Fragen',function(){prepPlay(u,nb,pm,false,true);},'btn mute');fb.appendChild(nb);}
    if(S!==SF){var mr=btn('📖 Mehr dazu lesen',function(){S=SF;i=0;show();},'btn mute');fb.appendChild(mr);}
    k.appendChild(fb);k.appendChild(pm);if(u&&pn>0)k.appendChild(reise(u));
    var nt=el('p',c.gen?'Diese Lernkarte hat Malefin selbst gebaut. Sie kann Fehler enthalten. Schau im Zweifel in dein Buch oder frag deine Eltern.':fb.children.length?'':'Üben gibt es zu diesem Material bald. Du kannst es jederzeit wieder lesen.','muted');nt.id='lmsg';k.appendChild(nt);}
