@@ -1983,7 +1983,7 @@ function upAssign(){var u=UP,k=kidById(u.kid),q=UQ;
   var ty=upGen(u);if(!ty){UMSG='Malefin hat noch keine Lerninhalte gebaut. Bitte die Vorschau abwarten.';upRefresh();return;}
   var bk=JSON.stringify({ai:t0.ai,aufg:t0.aufg,text:t0.text,seen:t0.seen}),a0=t0.ai||(t0.ai={wo:[],merk:'',bsp:[],st:[],kurz:[]}),n0=u.ai||{};
   function ad(d,sr){(sr||[]).forEach(function(x){if(typeof x==='string'&&d.indexOf(x)>=0)return;d.push(x);});}
-  a0.wo=a0.wo||[];a0.bsp=a0.bsp||[];a0.st=a0.st||[];a0.kurz=a0.kurz||[];ad(a0.wo,n0.wo);ad(a0.st,n0.st);ad(a0.kurz,n0.kurz);a0.bsp=a0.bsp.concat(n0.bsp||[]);if(n0.merk)a0.merk=((a0.merk||'')+' '+n0.merk).trim();
+  a0.wo=a0.wo||[];a0.bsp=a0.bsp||[];a0.st=a0.st||[];a0.kurz=a0.kurz||[];ad(a0.wo,n0.wo);ad(a0.st,n0.st);ad(a0.kurz,n0.kurz);a0.bsp=a0.bsp.concat((n0.bsp||[]).filter(function(x){return !a0.bsp.some(function(y){return y&&x&&String(y.t||'').toLowerCase()===String(x.t||'').toLowerCase()&&String(y.s||'')===String(x.s||'');});}));if(n0.merk)a0.merk=((a0.merk||'')+' '+n0.merk).trim();
   t0.aufg=(t0.aufg||[]).concat((u.aufg||[]).filter(function(x,i){return !(u.aoff&&u.aoff[i]);}));t0.text=upGen(t0);t0.seen=false;
   if(!save()){var o=JSON.parse(bk);t0.ai=o.ai;t0.aufg=o.aufg;t0.text=o.text;t0.seen=o.seen;UMSG='Der Speicher des Browsers ist voll. Bitte altes Material entfernen.';upRefresh();return;}
   UMSG='';UDONE={kid:k.name,fach:t0.f,title:t0.title,added:true};UADD=null;UKID=k.id;upDiscard();if(k===KC)rebuildLern();eRender();return;}
@@ -2080,7 +2080,11 @@ function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Aus 
  else if(u.purls.length){u.purls.forEach(function(p,i){var im=document.createElement('img');im.src=p;im.alt='Vorschau Seite '+(i+1);L.appendChild(im);});if(u.kind==='pdf')L.appendChild(el('p','Gezeigt werden die ersten Seiten.','muted'));}
  else if(u.st==='err')L.appendChild(el('p','Für diese Datei ist keine Vorschau möglich.','muted'));
  else L.appendChild(el('p','Vorschau wird geladen …','muted'));
- R.appendChild(el('h3','Lerninhalte von Malefin'));
+ var addK=u.addTo?kidById(u.kid||UKS):null,addT=addK?(addK.up||[]).filter(function(x){return x.id===u.addTo;})[0]:null;
+ if(addT){var ob=el('div','','okbox'),oc=el('div');oc.style.flex='1';oc.appendChild(el('b','Bisher in der Karte „'+addT.title+'“ (bleibt unverändert)'));var oa=addT.ai||{};
+  oc.appendChild(el('div',(oa.bsp||[]).length+' Beispiele, '+(oa.st||[]).length+' Stolpersteine, '+(addT.aufg||[]).length+' Übungsaufgaben'));
+  (oa.bsp||[]).slice(0,8).forEach(function(x){oc.appendChild(el('div','• '+(x.t||''),'muted'));});ob.appendChild(oc);L.appendChild(ob);}
+ R.appendChild(el('h3',addT?'Neu: kommt zur Karte dazu':'Lerninhalte von Malefin'));
  if(u.st==='read'){R.appendChild(workBox(upWorkTxt(u)));}
  else if(u.st==='err'){R.appendChild(el('p',u.err));}
  else if(!u.ai&&u.art!=='Vokabelliste'){R.appendChild(el('p',u.note||'Daraus konnte Malefin keine Lernkarte bauen. Bitte verwerfen und mit Stichworten neu versuchen.'));}
@@ -2126,7 +2130,9 @@ function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Aus 
   cv.appendChild(ct);c.appendChild(cv);}
  g.appendChild(L);g.appendChild(R);c.appendChild(g);
  var r=el('div','','eacts');
-if(u.st==='ready'&&u.addTo){r.appendChild(btn('Zur Karte hinzufügen',upAssign));}
+if(u.st==='ready'&&u.addTo){var nn=(u.aufg||[]).filter(function(_,i){return !(u.aoff&&u.aoff[i]);}).length,no=addT?(addT.aufg||[]).length:0;
+  c.appendChild(el('p','Die Karte bleibt dieselbe. Fortschritt und Lern-Gedächtnis von '+(addK?addK.name:'dem Kind')+' bleiben erhalten, das Bisherige wird nicht neu gebaut oder überschrieben. Es kommt nur das Neue dazu.','muted'));
+  r.appendChild(btn('Zur Karte hinzufügen'+(nn?' ('+no+' + '+nn+' = '+(no+nn)+' Übungsaufgaben)':''),upAssign));}
  else if(u.st==='ready'){
   if(!u.kid||!kidById(u.kid))u.kid=EM!=='all'&&kidById(EM)?EM:KIDS[0].id;
   c.appendChild(el('label','Titel'));var ti=document.createElement('input');ti.type='text';ti.maxLength=60;ti.value=u.title;ti.oninput=function(){u.title=ti.value;};c.appendChild(ti);
