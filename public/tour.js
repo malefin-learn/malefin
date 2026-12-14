@@ -61,7 +61,7 @@
       enter: function () { toKid('prof'); }, find: function () { return cardOf('Passwort für'); } },
     { t: 'Lernkarte erstellen', x: 'Wählen Sie Fach und Thema, laden Sie Material hoch oder fügen Sie einen fertigen Text ein. Daraus entsteht eine Lernkarte mit Erklärung, Beispielen und Übungen.',
       enter: function () { toKid('neu'); }, find: function () { return cardOf('Lernkarte erstellen'); } },
-    { t: 'Lernkarte bearbeiten', x: 'Unter „Lernkarten“ sehen Sie alle Karten Ihres Kindes. Mit „Öffnen“ ändern Sie den Text, fügen neuen Stoff hinzu oder stellen Aufgaben und Schwierigkeit ein.',
+    { t: 'Lernkarte bearbeiten', x: 'Unter „Lernkarten“ sehen Sie alle Karten Ihres Kindes. Mit „Öffnen“ ändern Sie den Text, fügen neuen Stoff hinzu oder legen die Startstufe fest oder bearbeiten die Aufgaben.',
       enter: function () { toKid('mat'); }, find: function () { return btnText('Öffnen') || cardOf('Lernkarten'); } },
     { t: 'Klassenarbeit eintragen', x: 'Tragen Sie hier Fach, Datum und Thema einer Klassenarbeit oder eines Tests ein.',
       enter: function () { toKid('term'); }, find: function () { return cardOf('Termine von'); } },
@@ -153,7 +153,7 @@
     ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarten“, erste Kachel „Neue Lernkarte“ (Button „Erstellen“). Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 7],
     ['Wie trage ich ein, was in der Schule gemacht wurde?', 'Kind öffnen, Reiter „Unterricht“. Stunde antippen und Stichpunkte eintragen. Das kann auch Ihr Kind im eigenen Stundenplan. Neue Einträge des Kindes zeigt eine 🔔 an. Zu jedem Eintrag baut Malefin auf Wunsch eine Lernkarte.', null],
     ['Mein Kind hat LRS oder Dyskalkulie. Was kann Malefin tun?', 'Kind öffnen, Reiter „Profil und Stundenplan“, Karte „Lernbesonderheiten“. Kästchen wählen, Einfache Sprache ja oder nein, Einwilligung bestätigen. Dann gibt es größere Schrift, Vorlesen, nachsichtiges Schreiben (LRS) bzw. Mengenbilder (Dyskalkulie). Das Kind sieht keine Bezeichnung.', null],
-    ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Lernkarten“, bei der Karte auf „Öffnen“ tippen. Dort ändern Sie den Text, fügen neuen Stoff hinzu oder stellen Aufgaben und Schwierigkeit ein.', 8],
+    ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Lernkarten“, bei der Karte auf „Öffnen“ tippen. Dort ändern Sie den Text, fügen neuen Stoff hinzu oder legen die Startstufe fest oder bearbeiten die Aufgaben.', 8],
     ['Wie trage ich eine Klassenarbeit ein?', 'Reiter „Termine“. Fach, Datum und Thema eintragen. Das Kind sieht den Countdown und kann dazu üben.', 9],
     ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Mini-Check. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 11],
     ['Wie lade ich das zweite Elternteil ein?', 'Im Eltern-Bereich ganz unten die Karte „Weiteres Elternteil“: Name und E-Mail eintragen, einladen. Beide sehen dieselben Kinder.', null]
