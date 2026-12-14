@@ -1376,7 +1376,6 @@ function openLearn(f,title){if(CF!==f)goFach(f);var c=findCard(f,title);if(!c)re
   if(s.fin){var fb=el('div','','kbtns'),u=c.uid?upById(c.uid):null,pn=playN(u);
    k.appendChild(el('p','Alles ist freiwillig. Es gibt keine Punkte und keinen Zeitdruck.'));
    var pm=el('p','','muted');pm.setAttribute('role','status');if(needAufg(u)){var pbn=btn('Übungen vorbereiten',function(){prepPlay(u,pbn,pm);});fb.appendChild(pbn);}
-   if(pn>0&&u.t!=='Vokabelliste'&&u.aufg&&u.aufg.length)k.appendChild(lvChooser(u));
    if(pn>0){fb.appendChild(btn('Üben starten',function(){startPlay(u.id,'ueben');}));if(pn>=3){var mcb=btn(uebDone(u)?'Mini-Check':'🔒 Mini-Check',function(){if(uebDone(u))startPlay(u.id,'check');else{mcm.textContent=LOCKMSG;}},'btn mute');if(!uebDone(u))mcb.style.opacity='.55';fb.appendChild(mcb);var mcm=el('p','','muted');mcm.setAttribute('role','status');fb.appendChild(mcm);}}
    if(c.vok)fb.appendChild(btn('Vokabeln aufschreiben',function(){startVok(c.vok);},'btn mute'));
    else if(c.top)fb.appendChild(btn('Jetzt dazu üben',function(){askLen(function(len){startTest({mode:'lernen',top:c.top,len:len});});}));
@@ -1523,7 +1522,7 @@ function plFinish(){var P=document.getElementById('play'),chk=PL.mode==='check',
  k.appendChild(scene(u.f,u.bild||FI[u.f]||'📘',110));k.appendChild(viviFace(64,'cheer',PL.cos));
  k.appendChild(el('h3',!chk?'Gut gemacht, du hast geübt.':res==='sitzt'?'Das sitzt schon.':'Das schauen wir uns nochmal an.'));k.firstChild.nextSibling.nextSibling.id='plres';
  var kl2=parseInt(KC&&KC.klasse,10)<=2;
- if(lvUp){var lb=el('div','','okbox');lb.setAttribute('role','status');var lt=el('div');lt.appendChild(el('b','🎉 Stufe '+LVT[lvUp.from]+' geschafft!'));lt.appendChild(el('div','Du übst jetzt auf Stufe '+LVT[lvUp.to]+'. Tippe unten auf „Weiter mit Stufe '+LVT[lvUp.to]+'“.'));lb.appendChild(lt);k.appendChild(lb);}
+ if(lvUp){var lb=el('div','','okbox');lb.setAttribute('role','status');var lt=el('div');lt.appendChild(el('b','🎉 Super! Du bist ab jetzt in Stufe '+LVT[lvUp.to]+'.'));lt.appendChild(el('div','Tippe unten auf „Weiter mit Stufe '+LVT[lvUp.to]+'“.'));lb.appendChild(lt);k.appendChild(lb);}
  else if(u.t!=='Vokabelliste'&&(u.aufg||[]).length)k.appendChild(el('p','Deine Stufe: '+LVT[lvOf(u)],'muted'));
  var wrongN=PL.res.filter(function(x,i){return i<n&&!x;}).length;
  if(wrongN){k.appendChild(el('p','Hier lohnt sich noch ein Blick. '+wrongN+(wrongN===1?' Aufgabe kommt':' Aufgaben kommen')+' beim nächsten Mal wieder, bis sie sitzen.'));if(!kl2){var dw=document.createElement('details'),sw=document.createElement('summary');sw.textContent='Welche Aufgaben? ('+wrongN+')';dw.appendChild(sw);var ul=el('ul');PL.tasks.forEach(function(t,i){if(!PL.res[i])ul.appendChild(el('li',plLabel(t)));});dw.appendChild(ul);k.appendChild(dw);}}
@@ -2334,7 +2333,7 @@ function upDetail(k,u,kids){var c=el('div','','card');c.appendChild(btn('← Zur
   var lvHost=el('div','','priv');lvHost.hidden=true;c.appendChild(lvHost);
   function lvDraw(msgText){lvHost.innerHTML='';var msg=el('p',msgText||'','muted'),bts=[];msg.setAttribute('role','status');
    lvHost.appendChild(el('b','Stufe von '+k.name+' bei dieser Karte: '+LVT[lvOf(u)]));
-   lvHost.appendChild(el('p','Hier legen Sie fest, auf welcher Stufe '+k.name+' startet. Mit jedem bestandenen Mini-Check geht es automatisch eine Stufe höher. '+k.name+' kann die Stufe bei der Lernkarte auch selbst wählen. In Klammern steht, wie viele Fragen es für die Stufe schon gibt. Fehlen welche, baut Malefin neue dazu. Die bisherigen Fragen und der Fortschritt bleiben erhalten.','muted'));
+   lvHost.appendChild(el('p','Hier legen Sie fest, auf welcher Stufe '+k.name+' startet. Mit jedem bestandenen Mini-Check geht es automatisch eine Stufe höher. In Klammern steht, wie viele Fragen es für die Stufe schon gibt. Fehlen welche, baut Malefin neue dazu. Die bisherigen Fragen und der Fortschritt bleiben erhalten.','muted'));
    var row=el('div','','eacts');
    [1,2,3,4].forEach(function(L){var b=btn(LVT[L]+' ('+lvCnt(u,L)+')',function(){pick(L);},lvOf(u)===L?'btn':'btn mute');bts.push(b);row.appendChild(b);});
    lvHost.appendChild(row);
