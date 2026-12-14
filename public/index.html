@@ -992,7 +992,7 @@ function delBtn(fn){var d=el('button','×');d.type='button';d.setAttribute('aria
 function fachRender(){var f=CF,b,r,l,i;if(!f)return;document.getElementById('ftitle').textContent=(FI[f]||'')+' '+f;document.getElementById('ftestbody').hidden=f!=='Mathe';document.getElementById('ftestnote').hidden=f==='Mathe';stichList(document.getElementById('fstichl'),f,99);
  b=document.getElementById('fthemen');b.innerHTML='';
  var gm=el('p','','muted');gm.setAttribute('role','status');
- var nw=neuFor(f);if(nw.length){var nb=el('div','','newbox');nb.setAttribute('role','status');nb.appendChild(el('h3',nw.some(function(u){return u.seen===false;})?'🔔 Neu für dich zugewiesen':'🔔 Das ist noch offen'));nw.forEach(function(u){var rw=el('div','','newrow'),ab=el('button',u.seen===false?'Ansehen':'Weitermachen','btn'),rs0=u.seen===false?[]:offenRest(u);ab.type='button';rw.appendChild(el('span',(u.by==='Lehrkraft'?'Von deiner Lehrkraft: ':u.by==='Malefin'?'':'Von deinen Eltern: ')+u.title+(rs0.length?' (noch offen: '+rs0.join(' und ')+')':'')));var go0=function(){var cd=(LERN[f]||[]).filter(function(c){return c.uid===u.id;})[0];if(cd)openLearn(f,cd.k);};ab.onclick=go0;rw.style.cursor='pointer';rw.onclick=function(e){if(e.target.closest&&e.target.closest('button'))return;go0();};rw.appendChild(ab);nb.appendChild(rw);});nb.appendChild(el('p','Ganz in Ruhe. Du kannst es ansehen, wenn du magst.','muted'));b.appendChild(nb);}
+ var nw=neuFor(f);if(nw.length){var nb=el('div','','newbox');nb.setAttribute('role','status');nb.appendChild(el('h3',nw.some(function(u){return u.seen===false;})?'🔔 Neu für dich zugewiesen':'🔔 Das ist noch offen'));nw.forEach(function(u){var rw=el('div','','newrow'),ab=el('button',u.seen===false?'Ansehen':'Weitermachen','btn'),rs0=u.seen===false?[]:offenRest(u);ab.type='button';rw.appendChild(el('span',(u.by==='Lehrkraft'?'Von deiner Lehrkraft: ':u.by==='Malefin'?'':'Von deinen Eltern: ')+u.title+(rs0.length?' (noch offen: '+rs0.join(' und ')+')':'')));var go0=function(){var cd=(LERN[f]||[]).filter(function(c){return c.uid===u.id;})[0],rest=u.seen===false?[]:offenRest(u);if(rest.length&&playN(u)>0){startPlay(u.id,rest[0]==='Üben'?'ueben':'check');return;}if(cd)openLearn(f,cd.k);};ab.onclick=go0;rw.style.cursor='pointer';rw.onclick=function(e){if(e.target.closest&&e.target.closest('button'))return;go0();};rw.appendChild(ab);nb.appendChild(rw);});nb.appendChild(el('p','Ganz in Ruhe. Du kannst es ansehen, wenn du magst.','muted'));b.appendChild(nb);}
  var mb=memBox(f);if(mb)b.appendChild(mb);
  var th=fachThemen(f),cs=th.filter(function(x){return x.c;}),ts=cs.filter(function(x){return x.top;}),bs=th.filter(function(x){return !x.c&&!x.dis;}),ds=th.filter(function(x){return x.dis;}),vs=cs.filter(function(x){return x.c.vok;}),g;
  function chipRow(list,fn,dis){g=el('div','','chips');list.forEach(function(x){var k=el('button',x.t,'vc');k.type='button';if(dis){k.disabled=true;k.style.opacity='.75';k.style.cursor='default';}else k.onclick=function(){fn(x);};g.appendChild(k);});b.appendChild(g);}
@@ -1371,7 +1371,7 @@ function openLearn(f,title){if(CF!==f)goFach(f);var c=findCard(f,title);if(!c)re
  SF.push(FIN);
  var kl2=parseInt(KC&&KC.klasse,10)<=2,SK=[{h:'Das Wichtigste',t:'p',b:(c.wo||[]).slice(0,kl2?2:3)},{h:'Merksatz',t:'p',b:[c.merk],m:1}];if(c.bsp.length)SK.push({h:'Beispiel: '+c.bsp[0].t,t:'ol',b:c.bsp[0].s.slice(0,kl2?3:99),bb:c.bsp[0].b});SK.push(FIN);
  var S=SF.length>SK.length?SK:SF;
- var i=0,box=el('div');L.appendChild(box);
+ var txO=false,i=0,box=el('div');L.appendChild(box);
  function show(){stopSpeak();box.innerHTML='';var s=S[i],k=el('div','','kst'+(s.m?' merk':'')),hh=el('div','','plqh');k.appendChild(scene(f,s.m?'💡':s.fin?'🎈':s.h==='Pass auf'?'👀':(s.bb||c.bild||FI[f]||'📘')));hh.appendChild(el('h3',s.h));
   if(!s.fin){var sp=el('button','🔊','sp');sp.type='button';sp.setAttribute('aria-label','Vorlesen');sp.onclick=function(){stopSpeak();speak(s.h+'. '+s.b.join(' '));};hh.appendChild(sp);}
   k.appendChild(hh);
@@ -1388,8 +1388,10 @@ function openLearn(f,title){if(CF!==f)goFach(f);var c=findCard(f,title);if(!c)re
    if(S!==SF){var mr=btn('📖 Mehr dazu lesen',function(){S=SF;i=0;show();},'btn mute');fb.appendChild(mr);}
    k.appendChild(fb);k.appendChild(pm);if(u&&pn>0)k.appendChild(reise(u));
    var nt=el('p',c.gen?'Diese Lernkarte hat Malefin selbst gebaut. Sie kann Fehler enthalten. Schau im Zweifel in dein Buch oder frag deine Eltern.':fb.children.length?'':'Üben gibt es zu diesem Material bald. Du kannst es jederzeit wieder lesen.','muted');nt.id='lmsg';k.appendChild(nt);}
-  else if(s.t==='p')s.b.forEach(function(x){k.appendChild(el('p',x));});
-  else{var ls=el(s.t);s.b.forEach(function(x){ls.appendChild(el('li',x));});k.appendChild(ls);}
+  else{var bd0=document.createElement('details'),bs0=document.createElement('summary');bd0.open=txO;bd0.ontoggle=function(){txO=bd0.open;};bs0.textContent='📖 Text lesen';bs0.style.cssText='cursor:pointer;font-weight:700;padding:8px 0';bd0.appendChild(bs0);
+   if(s.t==='p')s.b.forEach(function(x){bd0.appendChild(el('p',x));});
+   else{var ls=el(s.t);s.b.forEach(function(x){ls.appendChild(el('li',x));});bd0.appendChild(ls);}
+   k.appendChild(bd0);}
   box.appendChild(k);
   var nv=el('div','','knav'),pv=btn('Zurück',function(){i--;show();},'btn mute'),dt=el('div','','dots');
   pv.disabled=i===0;S.forEach(function(_,j){dt.appendChild(el('i','',j===i?'on':''));});dt.setAttribute('role','img');dt.setAttribute('aria-label','Karte '+(i+1)+' von '+S.length);
@@ -1542,7 +1544,7 @@ function plFinish(){var P=document.getElementById('play'),chk=PL.mode==='check',
  document.getElementById('fokus').scrollIntoView();}
 function openSum(f,title){if(CF!==f)goFach(f);var c=findCard(f,title);if(!c||!c.sum)return;if(c.uid)markSeen(c.uid);var L=document.getElementById('lern'),fo=document.getElementById('fokus');L.innerHTML='';document.getElementById('play').hidden=true;
  var hd=el('div','','lh'),cl=btn('Schließen',closeLearn,'btn mute'),k=el('div','','kst'),ol=el('ol'),fb=el('div','','kbtns'),u=c.uid?upById(c.uid):null;hd.appendChild(el('h2',c.k));hd.appendChild(cl);L.appendChild(hd);
- k.appendChild(scene(f,c.bild||FI[f]||'📘',110));k.appendChild(el('h3','📝 Das Wichtigste in Kürze'));c.sum.forEach(function(x){ol.appendChild(el('li',x));});k.appendChild(ol);
+ k.appendChild(scene(f,c.bild||FI[f]||'📘',110));k.appendChild(el('h3','📝 Das Wichtigste in Kürze'));c.sum.forEach(function(x){ol.appendChild(el('li',x));});var sd0=document.createElement('details'),ss0=document.createElement('summary');ss0.textContent='📖 Text lesen';ss0.style.cssText='cursor:pointer;font-weight:700;padding:8px 0';sd0.appendChild(ss0);sd0.appendChild(ol);k.appendChild(sd0);
  var sp=btn('🔊 Vorlesen',function(){if(SPK){stopSpeak();sp.textContent='🔊 Vorlesen';}else if(speak('Das Wichtigste in Kürze. '+c.sum.join(' ')))sp.textContent='Stopp';});sp.id='lspeak';fb.appendChild(sp);
  fb.appendChild(btn('Ganze Lernkarte',function(){openLearn(f,c.k);},'btn mute'));if(playN(u)>0)fb.appendChild(btn('Üben starten',function(){startPlay(u.id,'ueben');},'btn mute'));k.appendChild(fb);L.appendChild(k);
  document.getElementById('quiz').hidden=true;document.getElementById('lenpick').hidden=true;document.getElementById('qwrap').hidden=true;L.hidden=false;fo.hidden=false;fo.scrollIntoView();}
