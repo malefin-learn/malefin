@@ -118,6 +118,51 @@
     c.appendChild(b); c.appendChild(m); f.appendChild(c); return f;
   };
 
+
+  // ---- Abo je Kind (Stripe) ----
+  function bill() { try { return JSON.parse(sessionStorage.getItem('mf-bill') || 'null') || { on: false, kids: {} }; } catch (e) { return { on: false, kids: {} }; } }
+  function keepBill(j) { if (j && j.bill) sessionStorage.setItem('mf-bill', JSON.stringify(j.bill)); }
+  function dl(iso) { return iso ? new Date(iso).toLocaleDateString('de-DE') : ''; }
+  function billText(k) {
+    var b = bill(); if (!b.on) return ''; var e = b.kids[k.id]; if (!e) return '';
+    if (e.st === 'pending') return 'Zahlung noch offen';
+    if (e.st === 'trialing') return e.cancel ? 'Gekündigt, nutzbar bis ' + dl(e.end) : 'Kostenlose Testphase bis ' + dl(e.trial || e.end);
+    if (e.st === 'active') return e.cancel ? 'Gekündigt, nutzbar bis ' + dl(e.end) : 'Abo aktiv, nächste Zahlung am ' + dl(e.end);
+    if (e.st === 'past_due') return 'Zahlung fehlgeschlagen, bitte Zahlungsart prüfen';
+    return 'Abo beendet';
+  }
+  window.mfBillLine = function (k) { var t = billText(k); return t ? el('div', t, 'muted') : document.createDocumentFragment(); };
+  window.mfBillGo = function (kidId, msg, tries) {
+    tries = tries || 0;
+    if (msg) msg.textContent = 'Einen Moment, Sie werden zur Zahlung weitergeleitet ...';
+    api('billStart', { kidId: kidId }).then(function (j) {
+      if (j.url) { location.href = j.url; return; }
+      if (j.wait && tries < 15) { setTimeout(function () { window.mfBillGo(kidId, msg, tries + 1); }, 1500); return; }
+      if (j.free || j.already) { if (msg) msg.textContent = ''; refreshBill(true); return; }
+      if (msg) msg.textContent = j.error || 'Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es im Profil des Kindes noch einmal.';
+    }).catch(function () { if (msg) msg.textContent = 'Keine Verbindung.'; });
+  };
+  window.mfBillOn = function () { return bill().on; };
+  window.mfBillCard = function (k) {
+    var f = document.createDocumentFragment(), b = bill(), e = b.kids[k.id];
+    if (!b.on || !e) return f;
+    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Abo von ' + k.name)); c.firstChild.style.marginTop = '0';
+    c.appendChild(el('p', billText(k) + '.', 'muted'));
+    c.appendChild(el('p', '10,00 € pro Monat. Die ersten 5 Tage sind kostenlos. Sie können jederzeit kündigen, der laufende Monat wird noch bezahlt.', 'muted'));
+    var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
+    var r = el('div', '', 'eacts');
+    if (e.st === 'pending') r.appendChild(btn('Zahlung abschließen', function () { window.mfBillGo(k.id, m); }));
+    else if (e.st === 'past_due') r.appendChild(btn('Zahlungsart prüfen', function () { m.textContent = 'Bitte prüfen Sie die Zahlungsart in der E-Mail von Stripe. Bei Fragen: kontakt@malefin.de.'; }, 'btn mute'));
+    else if (e.st === 'trialing' || e.st === 'active') {
+      if (e.cancel) r.appendChild(btn('Kündigung zurücknehmen', function () { api('billResume', { kidId: k.id }).then(function (j) { keepBill(j); if (window.eRender) eRender(); }); }, 'btn mute'));
+      else { var kb = btn('Abo kündigen', function () {}, 'btn mute'); window.arm(kb, function () { api('billCancel', { kidId: k.id }).then(function (j) { if (j.error) { m.textContent = j.error; return; } keepBill(j); if (window.eRender) eRender(); }).catch(function () { m.textContent = 'Keine Verbindung.'; }); }); r.appendChild(kb); }
+    }
+    c.appendChild(r); c.appendChild(m); f.appendChild(c); return f;
+  };
+  function refreshBill(force) {
+    if (role !== 'eltern') return;
+    api('billSync', { force: Boolean(force) }).then(function (j) { if (j.status === 200) { keepBill(j); try { if (window.eRender && $('eltern') && !$('eltern').hidden && !window.EDIT) eRender(); } catch (e) {} } }).catch(function () {});
+  }
   function pwSet() { return JSON.parse(sessionStorage.getItem('mf-pwset') || '[]'); }
   function keepPwSet(j) { if (j.pwSet) sessionStorage.setItem('mf-pwset', JSON.stringify(j.pwSet)); }
   window.mfPwLine = function (k) {
@@ -147,7 +192,7 @@
     if (p) sessionStorage.setItem('mf-pw', p);
     if (j.plan) sessionStorage.setItem('mf-plan', JSON.stringify(j.plan)); else sessionStorage.removeItem('mf-plan');
     sessionStorage.setItem('mf-owner', j.owner === false ? '0' : '1');
-    keepPwSet(j); incoming(j.state); location.reload();
+    keepPwSet(j); keepBill(j); incoming(j.state); location.reload();
   }
   window.mfEnter = enter;
 
@@ -200,6 +245,7 @@
   $('mfcode').hidden = true; $('mfmail').hidden = true; $('mfpw').hidden = true; $('mfother').hidden = true; $('mfmode').hidden = true;
   $('role').value = role === 'eltern' ? 'Elternteil' : 'Schüler/in';
   window.login();
+  if (role === 'eltern') { var back = /[?&]bill=/.test(location.search); setTimeout(function () { refreshBill(back); }, 1200); if (back) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 
   // Neu laden nur auf einer Startansicht, damit keine Uebung unterbrochen wird
   function idle() {
@@ -216,7 +262,7 @@
     api('getState', { since: version }).then(function (j) {
       if (j.status === 401) return leave();
       if (j.status !== 200) return;
-      keepPwSet(j);
+      keepPwSet(j); keepBill(j);
       var remoteNew = j.version !== version;
       // Neue Version, aber fuer dieses Geraet nichts geaendert: nicht neu laden
       if (remoteNew && !changed && j.state && mfStable(j.state) === mfStable(base)) {
