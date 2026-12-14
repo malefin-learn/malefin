@@ -80,8 +80,8 @@ async function familyFor(user) {
     const meta = user.user_metadata || {};
     const rnd = () => sha(randomBytes(24).toString('hex'));
     const promo = meta.promo ? await promoRedeem(meta.promo) : null;
-    if (!promo) { const e = new Error('nopromo'); e.nopromo = true; throw e; }
-    usedPromo = promo.code;
+    if (!promo && !billOn()) { const e = new Error('nopromo'); e.nopromo = true; throw e; }
+    usedPromo = promo ? promo.code : null;
     try {
       [fam] = await db('families', 'POST', { ...(promo ? { promo_code: promo.code, free_until: promo.free_until, max_kids: promo.max_kids } : {}), name: String(meta.name || user.email).slice(0, 60), parent_hash: rnd(), child_hash: rnd(), owner_id: user.id, owner_email: user.email, consent_at: meta.consent_at || null });
     } catch (e) { fam = await find(); if (!fam) throw e; }
@@ -345,7 +345,7 @@ export default async function handler(req, res) {
           if (String(inv.email).toLowerCase() !== email) return fail(400, 'Diese Einladung gilt für eine andere E-Mail-Adresse.');
         }
         const promoIn = action === 'regStart' && !inviteIn ? String(data.promo || '').trim().toUpperCase().slice(0, 40) : '';
-        if (action === 'regStart' && !inviteIn && !promoIn) return fail(400, 'Für die Registrierung brauchst du einen Gutscheincode. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.');
+        if (action === 'regStart' && !inviteIn && !promoIn && !billOn()) return fail(400, 'Für die Registrierung brauchst du einen Gutscheincode. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.');
         if (promoIn) { const pr = await promoLookup(promoIn); if (!pr.row) return fail(400, pr.err); }
         if (action === 'regStart' && await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
         const r = action === 'regStart'
