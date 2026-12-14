@@ -637,11 +637,27 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       if (kidId && !state?.kids.length) return fail(401, 'Dieses Profil gibt es nicht mehr');
       return res.status(200).json({ role, version: row.state_version, state, ...extra });
     }
-    if (['billStart', 'billSync', 'billCancel', 'billResume', 'billCode'].includes(action)) {
+    if (['billStart', 'billSync', 'billCancel', 'billResume', 'billCode', 'billCodeCheck'].includes(action)) {
       if (role !== 'eltern') return fail(403, 'Nur für Eltern');
       if (!billOn()) return res.status(200).json({ off: true, bill: billView(null) });
       const kid = String(data.kidId || '');
       const row0 = await load();
+      if (action === 'billCodeCheck') {
+        const codeIn = String(data.code || '').trim().toUpperCase().slice(0, 40);
+        if (!codeIn) return fail(400, 'Bitte geben Sie einen Gutscheincode ein.');
+        if (blocked('c:' + family.id)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
+        const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,max_kids`);
+        if (fr?.promo_code && fr.promo_code === codeIn) {
+          const n = Object.values(row0?.state?._bill?.kids || {}).filter((e) => e.st === 'promo' && e.code === codeIn).length;
+          if (fr.free_until < today()) return fail(400, 'Dieser Gutscheincode ist nicht mehr gültig.');
+          if (!fr.max_kids) return fail(400, 'Dieser Gutscheincode gilt nicht für weitere Kinder.');
+          if (n >= fr.max_kids) return fail(400, `Mit diesem Gutscheincode sind bis zu ${fr.max_kids} Kinder kostenlos.`);
+        } else {
+          const pr = await promoLookup(codeIn);
+          if (!pr.row) { failed('c:' + family.id); return fail(400, pr.err); }
+        }
+        return res.status(200).json({ ok: true });
+      }
       if (action === 'billStart') {
         if (!row0?.state?.kids?.some((k) => k.id === kid)) return res.status(200).json({ wait: true });
         const entry = row0.state._bill?.kids?.[kid];
