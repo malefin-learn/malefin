@@ -1524,16 +1524,18 @@ function plFinish(){var P=document.getElementById('play'),chk=PL.mode==='check',
  P.innerHTML='';var k=el('div','','kst'),h=el('div','','plh');h.appendChild(viviFace(44));
  k.appendChild(scene(u.f,u.bild||FI[u.f]||'📘',110));k.appendChild(viviFace(64,'cheer',PL.cos));
  k.appendChild(el('h3',!chk?'Gut gemacht, du hast geübt.':res==='sitzt'?'Das sitzt schon.':'Das schauen wir uns nochmal an.'));k.firstChild.nextSibling.nextSibling.id='plres';
- if(lvUp){var lm=el('p','🎉 Stufe '+LVT[lvUp.from]+' geschafft! Ab jetzt übst du auf Stufe '+LVT[lvUp.to]+'.');lm.style.fontWeight='700';k.appendChild(lm);}
+ var kl2=parseInt(KC&&KC.klasse,10)<=2;
+ if(lvUp){var lb=el('div','','okbox');lb.setAttribute('role','status');var lt=el('div');lt.appendChild(el('b','🎉 Stufe '+LVT[lvUp.from]+' geschafft!'));lt.appendChild(el('div','Du übst jetzt auf Stufe '+LVT[lvUp.to]+'. Tippe unten auf „Weiter mit Stufe '+LVT[lvUp.to]+'“.'));lb.appendChild(lt);k.appendChild(lb);}
+ else if(u.t!=='Vokabelliste'&&(u.aufg||[]).length)k.appendChild(el('p','Deine Stufe: '+LVT[lvOf(u)],'muted'));
  var wrongN=PL.res.filter(function(x,i){return i<n&&!x;}).length;
- if(wrongN){k.appendChild(el('p','Hier lohnt sich noch ein Blick. Diese Aufgaben kommen beim nächsten Mal wieder, bis sie sitzen:'));var ul=el('ul');PL.tasks.forEach(function(t,i){if(!PL.res[i])ul.appendChild(el('li',plLabel(t)));});k.appendChild(ul);}
- else k.appendChild(el('p',chk?'Prima. Du kannst es jederzeit nochmal ansehen.':'Du kannst es jederzeit nochmal machen. Alles ist freiwillig.'));
- if(wrr&&wrr.fix.length){k.appendChild(el('p','Das hat jetzt geklappt. Das hattest du letztes Mal noch nicht:'));var ul2=el('ul');wrr.fix.forEach(function(x){ul2.appendChild(el('li',plLabel(x.t)+(x.gone?' (sitzt jetzt)':' (einmal noch richtig, dann sitzt es)')));});k.appendChild(ul2);}
+ if(wrongN){k.appendChild(el('p','Hier lohnt sich noch ein Blick. '+wrongN+(wrongN===1?' Aufgabe kommt':' Aufgaben kommen')+' beim nächsten Mal wieder, bis sie sitzen.'));if(!kl2){var dw=document.createElement('details'),sw=document.createElement('summary');sw.textContent='Welche Aufgaben? ('+wrongN+')';dw.appendChild(sw);var ul=el('ul');PL.tasks.forEach(function(t,i){if(!PL.res[i])ul.appendChild(el('li',plLabel(t)));});dw.appendChild(ul);k.appendChild(dw);}}
+ else if(!lvUp)k.appendChild(el('p',chk?'Prima. Du kannst es jederzeit nochmal ansehen.':'Du kannst es jederzeit nochmal machen. Alles ist freiwillig.'));
+ if(wrr&&wrr.fix.length){k.appendChild(el('p','Super: '+wrr.fix.length+(wrr.fix.length===1?' Aufgabe klappt':' Aufgaben klappen')+' jetzt, die vorher noch schwer waren.'));if(!kl2){var dx=document.createElement('details'),sx=document.createElement('summary');sx.textContent='Welche Aufgaben? ('+wrr.fix.length+')';dx.appendChild(sx);var ul2=el('ul');wrr.fix.forEach(function(x){ul2.appendChild(el('li',plLabel(x.t)+(x.gone?' (sitzt jetzt)':' (einmal noch richtig, dann sitzt es)')));});dx.appendChild(ul2);k.appendChild(dx);}}
  var gain=null;if(!chk){KC.sm=KC.sm||[];if(!KC.sm.some(function(x){return x.uid===u.id;})){gain={uid:u.id,ts:new Date().toISOString(),f:u.f,t:u.title,b:u.bild||FI[u.f]||'📘',fact:(u.ai&&u.ai.merk)||''};KC.sm.push(gain);save();}}
  if(gain){k.appendChild(el('p','Neu in deiner Sammlung:','muted'));k.appendChild(sCard(gain,1));}
- k.appendChild(reise(u));
+ if(!lvUp)k.appendChild(reise(u));
  var fb=el('div','','kbtns'),c=(LERN[u.f]||[]).filter(function(x){return x.uid===u.id;})[0];
- fb.appendChild(btn('Nochmal üben',function(){startPlay(u.id,'ueben');}));
+ fb.appendChild(btn(lvUp?'Weiter mit Stufe '+LVT[lvUp.to]:'Nochmal üben',function(){startPlay(u.id,'ueben');}));
  if(playN(u)>=3)fb.appendChild(btn(chk?'Mini-Check nochmal':'Mini-Check',function(){startPlay(u.id,'check');},'btn mute'));
  if(c)fb.appendChild(btn('Zur Lernkarte',function(){openLearn(u.f,c.k);},'btn mute'));
  fb.appendChild(btn('Zurück zum Fach',closePlay,'btn mute'));k.appendChild(fb);P.appendChild(k);
