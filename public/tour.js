@@ -150,7 +150,7 @@
     ['Wie lege ich ein Kind an?', 'Im Eltern-Bereich auf „+ Kind hinzufügen“ tippen, Vorname oder Spitzname, Klasse und Fächer wählen, speichern.', 1],
     ['Wie lege ich den Stundenplan an?', 'Kind öffnen, Reiter „Profil und Stundenplan“, „Kind und Stundenplan bearbeiten“, dann „Änderungen am Stundenplan vornehmen“.', 3],
     ['Wie bekommt mein Kind ein Passwort?', 'Im Reiter „Profil und Stundenplan“ ein Passwort mit mindestens 8 Zeichen vergeben. Damit meldet sich das Kind selbst an.', 6],
-    ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarten“, erste Kachel „Neue Lernkarte erstellen“. Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 7],
+    ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarten“, erste Kachel „Neue Lernkarte“ (Button „Erstellen“). Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 7],
     ['Wie trage ich ein, was in der Schule gemacht wurde?', 'Kind öffnen, Reiter „Unterricht“. Stunde antippen und Stichpunkte eintragen. Das kann auch Ihr Kind im eigenen Stundenplan. Neue Einträge des Kindes zeigt eine 🔔 an. Zu jedem Eintrag baut Malefin auf Wunsch eine Lernkarte.', null],
     ['Mein Kind hat LRS oder Dyskalkulie. Was kann Malefin tun?', 'Kind öffnen, Reiter „Profil und Stundenplan“, Karte „Lernbesonderheiten“. Kästchen wählen, Einfache Sprache ja oder nein, Einwilligung bestätigen. Dann gibt es größere Schrift, Vorlesen, nachsichtiges Schreiben (LRS) bzw. Mengenbilder (Dyskalkulie). Das Kind sieht keine Bezeichnung.', null],
     ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Lernkarten“, bei der Karte auf „Öffnen“ tippen. Dort ändern Sie den Text, fügen neuen Stoff hinzu oder stellen Aufgaben und Schwierigkeit ein.', 8],
