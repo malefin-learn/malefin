@@ -95,3 +95,5 @@ html{scroll-behavior:smooth}
 
 .sp-top .sp-pr{display:inline}.sp-pv{font-size:22px;font-weight:800;color:#0b1730;margin:2px 0 6px!important}#sp-preise .sp-bento>div{text-align:center;border:1px solid #f1e2bd;box-shadow:0 6px 18px rgba(11,23,48,.06)}#sp-preise .sp-bento h3{margin:6px 0}
 .sp-nad{display:flex;gap:14px;align-items:center;justify-content:center;text-align:left;max-width:640px;margin:18px auto 0;padding:16px 20px;border-radius:20px;background:#0b1730;color:#fff}.sp-nad span{font-size:34px}.sp-nad b{font-size:19px;color:#f0c660}.sp-nad p{margin:4px 0 0;color:#e6eaf3;font-size:15px}
+
+#login-wrap section:focus,#login-wrap section:focus-visible,#login-wrap [tabindex='-1']:focus,#login-wrap [tabindex='-1']:focus-visible{outline:none!important;box-shadow:none}
