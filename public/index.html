@@ -2316,7 +2316,15 @@ function upDetail(k,u,kids){var c=el('div','','card');c.appendChild(btn('← Zur
    lvHost.appendChild(el('p','Hier legen Sie fest, auf welcher Stufe '+k.name+' startet. Mit jedem bestandenen Mini-Check geht es automatisch eine Stufe höher. '+k.name+' kann die Stufe bei der Lernkarte auch selbst wählen. In Klammern steht, wie viele Fragen es für die Stufe schon gibt. Fehlen welche, baut Malefin neue dazu. Die bisherigen Fragen und der Fortschritt bleiben erhalten.','muted'));
    var row=el('div','','eacts');
    [1,2,3,4].forEach(function(L){var b=btn(LVT[L]+' ('+lvCnt(u,L)+')',function(){pick(L);},lvOf(u)===L?'btn':'btn mute');bts.push(b);row.appendChild(b);});
-   lvHost.appendChild(row);lvHost.appendChild(msg);
+   lvHost.appendChild(row);
+   var low=[1,2,3,4].filter(function(L){return lvCnt(u,L)<12;});
+   if(low.length){var fb=btn('Alle Stufen auffüllen ('+low.map(function(L){return LVT[L];}).join(', ')+')',function(){fill(low.slice(),0);},'btn mute');fb.style.marginTop='8px';fb.title='Malefin baut für jede Stufe, auf der es noch wenige Fragen gibt (unter 12), neue Fragen dazu. So hat jede Stufe genug Fragen zum Üben. Die bisherigen Fragen und der Fortschritt bleiben unverändert. Das dauert etwa eine Minute pro Stufe und nutzt die KI.';fb.setAttribute('aria-label','Alle Stufen auffüllen. Malefin baut für Stufen mit wenigen Fragen neue dazu. Bisheriges bleibt unverändert.');bts.push(fb);lvHost.appendChild(fb);}
+   else lvHost.appendChild(el('p','Alle Stufen haben genug Fragen.','muted'));
+   lvHost.appendChild(msg);
+   function fill(list,i){bts.forEach(function(b){b.disabled=true;});
+    if(i>=list.length){if(k===KC)rebuildLern();lvDraw('Fertig. Alle Stufen haben jetzt genug Fragen. Die alten sind unverändert.');return;}
+    msg.textContent='Malefin baut Fragen für die Stufe '+LVT[list[i]]+' ('+(i+1)+' von '+list.length+'). Das dauert etwa eine Minute pro Stufe. Die bisherigen bleiben.';
+    lvBuild(u,list[i]).then(function(){fill(list,i+1);}).catch(function(e){if(k===KC)rebuildLern();lvDraw(e&&e.message==='nosample'?'Neue Fragen kann Malefin nur bauen, wenn die KI eingeschaltet ist.':'Das hat gerade nicht ganz geklappt. Was schon gebaut ist, bleibt erhalten. Versuchen Sie es später nochmal.');});}
    function pick(L){var old=u.lv;u.lv=L;if(!save()){u.lv=old;msg.textContent='Der Speicher des Browsers ist voll. Nichts wurde geändert.';return;}if(k.rs&&k.rs.uid===u.id)k.rs=null;
     if(lvCnt(u,L)>=8){lvDraw('Gespeichert. '+k.name+' startet bei dieser Karte auf der Stufe '+LVT[L]+'.');return;}
     bts.forEach(function(b){b.disabled=true;});msg.textContent='Gespeichert. Malefin baut jetzt passende Fragen für die Stufe '+LVT[L]+'. Das dauert etwa eine Minute. Die bisherigen bleiben.';
