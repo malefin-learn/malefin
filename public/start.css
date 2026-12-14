@@ -92,3 +92,5 @@ html{scroll-behavior:smooth}
 @media(min-width:620px){.sp-steps.sp-four{grid-template-columns:repeat(2,1fr)}.sp-three{grid-template-columns:repeat(3,1fr)}.sp-three>div{padding:18px 20px 18px 66px}.sp-bento.sp-four{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1000px){.sp-steps.sp-four{grid-template-columns:repeat(4,1fr)}.sp-bento.sp-four{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:760px){#sp-kurz .sp-shots{grid-template-columns:1fr}}
+
+.sp-top .sp-pr{display:inline}.sp-pv{font-size:22px;font-weight:800;color:#0b1730;margin:2px 0 6px!important}#sp-preise .sp-bento>div{text-align:center;border:1px solid #f1e2bd;box-shadow:0 6px 18px rgba(11,23,48,.06)}#sp-preise .sp-bento h3{margin:6px 0}
