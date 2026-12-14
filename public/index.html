@@ -1621,7 +1621,7 @@ function pStatus(p,r,tb,cols){var td=el('td',''),lab=(p.play==='check'?'Mini-Che
   dr=el('tr','','pd');var dc=el('td','');dc.colSpan=cols;dc.appendChild(pDetail(p));dr.appendChild(dc);tb.insertBefore(dr,r.nextSibling);b.textContent='Details ▴';b.setAttribute('aria-expanded','true');};}
 function pDetail(p){var w=el('div','','pdw');
  if(!p.d||!p.d.length){w.appendChild(el('p','Für diese Übung wurden damals noch keine einzelnen Antworten gespeichert. Bei neuen Übungen sehen Sie hier jede Aufgabe.','muted'));return w;}
- w.appendChild(el('p','✓ = beim ersten Mal richtig, ✗ = nicht beim ersten Mal richtig. Alle '+p.d.length+' Aufgaben wurden bearbeitet.','muted'));
+ var okN=p.d.filter(function(t){return t.ok;}).length;w.appendChild(el('p','Alle '+p.d.length+' Aufgaben wurden bis zum Ende durchgearbeitet. '+okN+' davon waren gleich beim ersten Versuch richtig (✓), bei '+(p.d.length-okN)+' hat es nicht gleich geklappt (✗). So viele sind es in der Zeile oben: '+okN+' von '+p.d.length+'.','muted'));
  var ul=el('ul','','pdl');p.d.forEach(function(t,i){var li=el('li','');li.appendChild(el('b',(t.ok?'✓ ':'✗ ')+(i+1)+'. '+t.q));
   if(t.a&&t.a.length)li.appendChild(el('div','Antwort: '+t.a.join(' → '),'muted'));else if(!t.ok)li.appendChild(el('div','Antwort nicht aufgezeichnet','muted'));
   if(!t.ok||!(t.a&&t.a.length))li.appendChild(el('div','Richtig: '+t.r,'muted'));ul.appendChild(li);});w.appendChild(ul);return w;}
