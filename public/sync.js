@@ -221,6 +221,15 @@
     var cn = btn('Abbrechen', close, 'btn mute'); cn.style.marginTop = '10px'; bx.appendChild(cn);
     ov.appendChild(bx); document.body.appendChild(ov); try { inp.focus(); } catch (e) {}
   };
+  // Eine früher bezahlte Zahlung vor dem Formular prüfen, sonst wieder zur Auswahl
+  window.mfBillVerify = function (done) {
+    var sl = window.mfBillSlot;
+    api('billSlotCheck', { cs: sl.cs }).then(function (j) {
+      if (j.status === 200 && j.ok) { done(); return; }
+      try { localStorage.removeItem('mf-slotcs'); } catch (e) {}
+      window.mfBillSlot = null; window.mfBillPre(done);
+    }).catch(function () { try { localStorage.removeItem('mf-slotcs'); } catch (e) {} window.mfBillSlot = null; window.mfBillPre(done); });
+  };
   // Nach dem Anlegen: Wahl von vorhin auf das neue Kind anwenden
   window.mfBillApply = function (k, tries) {
     var sl = window.mfBillSlot; tries = tries || 0;

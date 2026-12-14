@@ -251,7 +251,7 @@ async function billSyncEntry(e) {
 }
 async function slotSession(family, row0, cs) {
   if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(String(cs || ''))) return null;
-  const c = await stripe('GET', `checkout/sessions/${cs}`);
+  let c; try { c = await stripe('GET', `checkout/sessions/${cs}`); } catch (e) { return null; }
   if (c.client_reference_id !== family.id || c.status !== 'complete' || !c.subscription) return null;
   const sub = typeof c.subscription === 'string' ? c.subscription : c.subscription.id;
   if (Object.values(row0?.state?._bill?.kids || {}).some((e) => e.sub === sub)) return { used: true };
