@@ -1333,11 +1333,11 @@ function scene(f,emo,h){var c=FC[f]||'#b0801c',d=el('div','','scene'),sp=el('spa
 function sCard(x,neu){var d=el('div','','scard'+(neu?' neu':''));d.appendChild(el('div',x.b||'📘','se'));d.appendChild(el('b',x.t));if(x.fact)d.appendChild(el('span',clipT(x.fact,110)));return d;}
 var HOP=null;
 var LOCKMSG='Erst das Üben abschließen. Dann wartet der Mini-Check auf dich.';
-function plLv(p){return p.lv||1;}
-function uebDone(u){return (KC.pl||[]).some(function(p){return p.uid===u.id&&p.play==='uebung'&&!p.pv&&plLv(p)===lvOf(u);});}
-function chkDone(u){return (KC.pl||[]).some(function(p){return p.uid===u.id&&p.play==='check'&&!p.pv&&plLv(p)===lvOf(u);});}
+function plLv(p,u){return p.lv===undefined?lvOf(u):p.lv;}
+function uebDone(u){return (KC.pl||[]).some(function(p){return p.uid===u.id&&p.play==='uebung'&&!p.pv&&plLv(p,u)===lvOf(u);});}
+function chkDone(u){return (KC.pl||[]).some(function(p){return p.uid===u.id&&p.play==='check'&&!p.pv&&plLv(p,u)===lvOf(u);});}
 function uebResume(u){return !!(KC.rs&&KC.rs.uid===u.id&&KC.rs.mode==='ueben');}
-function reise(u,key){var pl=KC.pl||[],nU=pl.filter(function(p){return p.uid===u.id&&p.play==='uebung';}).length,nC=pl.filter(function(p){return p.uid===u.id&&p.play==='check';}).length,lastC=pl.filter(function(p){return p.uid===u.id&&p.play==='check';})[0],st=[['📖','Lesen',u.seen!==false,0],['🎯','Üben',uebDone(u),nU],['✅','Mini-Check',!!(lastC&&lastC.res==='sitzt'&&plLv(lastC)===lvOf(u)),nC]],cur=-1,hp=(HOP&&HOP.uid===u.id&&Date.now()-HOP.ts<60000)?HOP.i:-1,w=el('div','','reise'),lm=el('p','','muted');w.setAttribute('role','list');lm.setAttribute('role','status');
+function reise(u,key){var pl=KC.pl||[],nU=pl.filter(function(p){return p.uid===u.id&&p.play==='uebung';}).length,nC=pl.filter(function(p){return p.uid===u.id&&p.play==='check';}).length,lastC=pl.filter(function(p){return p.uid===u.id&&p.play==='check';})[0],st=[['📖','Lesen',u.seen!==false,0],['🎯','Üben',uebDone(u),nU],['✅','Mini-Check',!!(lastC&&lastC.res==='sitzt'&&plLv(lastC,u)===lvOf(u)),nC]],cur=-1,hp=(HOP&&HOP.uid===u.id&&Date.now()-HOP.ts<60000)?HOP.i:-1,w=el('div','','reise'),lm=el('p','','muted');w.setAttribute('role','list');lm.setAttribute('role','status');
  st.forEach(function(x,i){if(cur<0&&!x[2])cur=i;});
  st.forEach(function(x,i){var r=el('div','','rs'+(x[2]?' done':i===cur?' now':'')),v=el('div','','rv');r.setAttribute('role','listitem');if(i===cur)v.appendChild(viviFace(30,null,viviCos(u)));if(i===hp){var vh=el('span','','vhop');vh.appendChild(viviFace(30,'cheer',viviCos(u)));v.appendChild(vh);setTimeout(function(){HOP=null;},3000);}r.appendChild(v);var rc=el('div',x[0],'rc');if(x[3]>1){var bg=el('span',String(x[3]),'rb');bg.setAttribute('aria-label',x[3]+' mal gemacht');rc.appendChild(bg);}r.appendChild(rc);r.appendChild(el('div',(x[2]?'✓ ':'')+x[1]));
   var rs0=KC.rs&&KC.rs.uid===u.id&&((i===1&&KC.rs.mode==='ueben')||(i===2&&KC.rs.mode==='check'));
