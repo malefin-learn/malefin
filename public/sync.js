@@ -49,7 +49,7 @@
   window.mfPlanCard = function () {
     var f = document.createDocumentFragment(), pl = window.mfPlan();
     if (!pl) return f;
-    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Dein Aktionscode'));
+    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Dein Gutscheincode'));
     var d = pl.until ? new Date(pl.until + 'T12:00:00').toLocaleDateString('de-DE') : '';
     c.appendChild(el('p', pl.code + ': kostenlos bis ' + d + ' für bis zu ' + pl.maxKids + ' Kinder.', 'muted'));
     f.appendChild(c); return f;

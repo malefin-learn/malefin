@@ -49,9 +49,10 @@
       n = field(f, 'rname', 'Dein Name', 'text', { autocomplete: 'name', maxlength: 60 });
       m = field(f, 'rmail', 'Deine E-Mail-Adresse', 'email', { autocomplete: 'email', maxlength: 120 });
       n.value = d.name || ''; m.value = d.mail || '';
-      pr = field(f, 'rpromo', 'Aktionscode (freiwillig)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
+      pr = field(f, 'rpromo', 'Gutscheincode (Pflichtfeld)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
       pr.value = d.promo || '';
-      pr.required = false;
+      pr.required = !d.invite;
+      var ph = add(f, 'p', 'Hast du noch keinen Code? Dann melde dich bei kontakt@malefin.de.', 'muted'); ph.id = 'rpromohint'; if (d.invite) { ph.hidden = true; }
       if (d.invite) { m.readOnly = true; pr.hidden = true; pr.previousSibling.hidden = true; }
       var l = add(f, 'label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
       c = add(l, 'input'); c.type = 'checkbox'; c.required = true; c.id = 'rok'; c.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
@@ -66,6 +67,7 @@
       button(f, 'Zurück zur Anmeldung', 'btn mute', back);
     }, function () {
       d.name = n.value.trim(); d.mail = m.value.trim(); d.promo = pr.value.trim();
+      if (!d.invite && !d.promo) { msg.textContent = 'Bitte gib deinen Gutscheincode ein. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.'; return; }
       msg.textContent = 'Einen Moment ...'; go.disabled = true;
       post('regStart', { name: d.name, email: d.mail, consent: c.checked, adult: a18.checked, promo: d.promo, invite: d.invite || '' }).then(function (j) {
         if (j.status !== 200) { msg.textContent = j.error || 'Das hat nicht geklappt.'; go.disabled = false; return; }

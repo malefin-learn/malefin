@@ -36,12 +36,12 @@ async function auth(path, { method = 'POST', body, token, admin } = {}) {
 const today = () => new Date().toISOString().slice(0, 10);
 async function promoLookup(raw) {
   const code = String(raw || '').trim().toUpperCase();
-  if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return { err: 'Diesen Aktionscode kennen wir nicht.' };
+  if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return { err: 'Diesen Gutscheincode kennen wir nicht.' };
   let row;
-  try { [row] = await db(`promo_codes?code=eq.${code}&select=*`); } catch (e) { console.error('promo', e.message); return { err: 'Der Aktionscode kann gerade nicht geprüft werden. Bitte versuche es später noch einmal.' }; }
-  if (!row) return { err: 'Diesen Aktionscode kennen wir nicht.' };
-  if (!row.active || row.free_until < today()) return { err: 'Dieser Aktionscode ist nicht mehr gültig.' };
-  if (row.used >= row.max_uses) return { err: 'Dieser Aktionscode wurde schon zu oft eingelöst.' };
+  try { [row] = await db(`promo_codes?code=eq.${code}&select=*`); } catch (e) { console.error('promo', e.message); return { err: 'Der Gutscheincode kann gerade nicht geprüft werden. Bitte versuche es später noch einmal.' }; }
+  if (!row) return { err: 'Diesen Gutscheincode kennen wir nicht.' };
+  if (!row.active || row.free_until < today()) return { err: 'Dieser Gutscheincode ist nicht mehr gültig.' };
+  if (row.used >= row.max_uses) return { err: 'Dieser Gutscheincode wurde schon zu oft eingelöst.' };
   return { row };
 }
 async function promoRedeem(code) {
@@ -80,7 +80,8 @@ async function familyFor(user) {
     const meta = user.user_metadata || {};
     const rnd = () => sha(randomBytes(24).toString('hex'));
     const promo = meta.promo ? await promoRedeem(meta.promo) : null;
-    if (promo) usedPromo = promo.code;
+    if (!promo) { const e = new Error('nopromo'); e.nopromo = true; throw e; }
+    usedPromo = promo.code;
     try {
       [fam] = await db('families', 'POST', { ...(promo ? { promo_code: promo.code, free_until: promo.free_until, max_kids: promo.max_kids } : {}), name: String(meta.name || user.email).slice(0, 60), parent_hash: rnd(), child_hash: rnd(), owner_id: user.id, owner_email: user.email, consent_at: meta.consent_at || null });
     } catch (e) { fam = await find(); if (!fam) throw e; }
@@ -281,6 +282,7 @@ export default async function handler(req, res) {
           if (String(inv.email).toLowerCase() !== email) return fail(400, 'Diese Einladung gilt für eine andere E-Mail-Adresse.');
         }
         const promoIn = action === 'regStart' && !inviteIn ? String(data.promo || '').trim().toUpperCase().slice(0, 40) : '';
+        if (action === 'regStart' && !inviteIn && !promoIn) return fail(400, 'Für die Registrierung brauchst du einen Gutscheincode. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.');
         if (promoIn) { const pr = await promoLookup(promoIn); if (!pr.row) return fail(400, pr.err); }
         if (action === 'regStart' && await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
         const r = action === 'regStart'
@@ -304,7 +306,7 @@ export default async function handler(req, res) {
         if (await banned(u.json.email)) { await auth(`admin/users/${u.json.id}`, { method: 'DELETE', admin: true }).catch(() => {}); return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.'); }
         let fam;
         try { fam = await familyFor(u.json); }
-        catch (e) { if (e.invite) { await auth(`admin/users/${u.json.id}`, { method: 'DELETE', admin: true }).catch(() => {}); return fail(400, 'Diese Einladung gilt nicht mehr. Bitte lass dir eine neue schicken.'); } throw e; }
+        catch (e) { if (e.nopromo) { await auth(`admin/users/${u.json.id}`, { method: 'DELETE', admin: true }).catch(() => {}); return fail(400, 'Für die Registrierung brauchst du einen Gutscheincode. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.'); } if (e.invite) { await auth(`admin/users/${u.json.id}`, { method: 'DELETE', admin: true }).catch(() => {}); return fail(400, 'Diese Einladung gilt nicht mehr. Bitte lass dir eine neue schicken.'); } throw e; }
         if (fam.blocked) return fail(403, 'Dieses Konto ist gesperrt. Bitte schreibe an kontakt@malefin.de.');
         if (fam.created) {
           const who = u.json.user_metadata?.name || '(ohne Namen)';
@@ -320,7 +322,7 @@ export default async function handler(req, res) {
       if (!t.ok || !t.json?.user?.id) { failed('l:' + email); return fail(401, 'E-Mail oder Passwort stimmt nicht.'); }
       if (await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
       let fam;
-      try { fam = await familyFor(t.json.user); } catch (e) { if (e.invite) return fail(400, 'Diese Einladung gilt nicht mehr. Bitte lass dir eine neue schicken.'); throw e; }
+      try { fam = await familyFor(t.json.user); } catch (e) { if (e.nopromo) return fail(403, 'Für dieses Konto gibt es noch keinen Zugang. Bitte schreibe an kontakt@malefin.de.'); if (e.invite) return fail(400, 'Diese Einladung gilt nicht mehr. Bitte lass dir eine neue schicken.'); throw e; }
       if (fam.blocked) return fail(403, 'Dieses Konto ist gesperrt. Bitte schreibe an kontakt@malefin.de.');
       return res.status(200).json(await parentStart(fam.id, await newSession(fam.id, t.json.user.id), fam.owner));
     }
@@ -584,7 +586,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         // Stundenplan und Faecher pflegen nur die Eltern
         next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher, sp: k.sp } : k)) };
       } else {
-        if (family.max_kids && state.kids.length > family.max_kids && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, `Mit deinem Aktionscode sind bis zu ${family.max_kids} Kinder möglich.`);
+        if (family.max_kids && state.kids.length > family.max_kids && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, `Mit deinem Gutscheincode sind bis zu ${family.max_kids} Kinder möglich.`);
         const keep = Object.entries(row.state?._pw || {}).filter(([id]) => state.kids.some((k) => k.id === id));
         next = { ...state, _pw: Object.fromEntries(keep) };
       }
