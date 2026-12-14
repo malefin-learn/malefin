@@ -1614,14 +1614,14 @@ function stufeOf(t){if(t.vok)return '–';if(t.mode==='ueben'){var l=(t.spec||[]
 function statOf(t){if(t.mode==='ueben')return t.qs.some(ansQ)?'Geübt':'Begonnen';return t.closed?'Abgeschlossen':t.done?'Ausgewertet':'Begonnen';}
 
 function pStatus(p,r,tb,cols){var td=el('td',''),lab=(p.play==='check'?'Mini-Check abgeschlossen · '+(p.res==='sitzt'?'Das sitzt schon':'nochmal anschauen'):'Geübt');
- if(p.n)lab+=' · '+p.ok+' von '+p.n+' Aufgaben beim ersten Mal richtig';
+ if(p.n)lab+=' · '+p.ok+' von '+p.n+' Aufgaben gleich richtig';
  td.appendChild(document.createTextNode(lab+' '));r.appendChild(td);
  var b=el('button','Details ▾','lk');b.type='button';b.setAttribute('aria-expanded','false');td.appendChild(b);
  var dr=null;b.onclick=function(){if(dr){tb.removeChild(dr);dr=null;b.textContent='Details ▾';b.setAttribute('aria-expanded','false');return;}
   dr=el('tr','','pd');var dc=el('td','');dc.colSpan=cols;dc.appendChild(pDetail(p));dr.appendChild(dc);tb.insertBefore(dr,r.nextSibling);b.textContent='Details ▴';b.setAttribute('aria-expanded','true');};}
 function pDetail(p){var w=el('div','','pdw');
  if(!p.d||!p.d.length){w.appendChild(el('p','Für diese Übung wurden damals noch keine einzelnen Antworten gespeichert. Bei neuen Übungen sehen Sie hier jede Aufgabe.','muted'));return w;}
- var okN=p.d.filter(function(t){return t.ok;}).length;w.appendChild(el('p','Alle '+p.d.length+' Aufgaben wurden bis zum Ende durchgearbeitet. '+okN+' davon waren gleich beim ersten Versuch richtig (✓), bei '+(p.d.length-okN)+' hat es nicht gleich geklappt (✗). So viele sind es in der Zeile oben: '+okN+' von '+p.d.length+'.','muted'));
+ w.appendChild(el('p','✓ = gleich richtig. ✗ = nicht gleich richtig: erst falsch geantwortet oder „Ich weiß es nicht“. Das Kind hat jede Aufgabe trotzdem bis zum Ende gemacht.','muted'));
  var ul=el('ul','','pdl');p.d.forEach(function(t,i){var li=el('li','');li.appendChild(el('b',(t.ok?'✓ ':'✗ ')+(i+1)+'. '+t.q));
   if(t.a&&t.a.length)li.appendChild(el('div','Antwort: '+t.a.join(' → '),'muted'));else if(!t.ok)li.appendChild(el('div','Antwort nicht aufgezeichnet','muted'));
   if(!t.ok||!(t.a&&t.a.length))li.appendChild(el('div','Richtig: '+t.r,'muted'));ul.appendChild(li);});w.appendChild(ul);return w;}
@@ -1755,7 +1755,7 @@ function wochenCard(k){var c=el('div','','card');c.appendChild(el('h2','Diese Wo
  (k.pl||[]).forEach(function(p){if(p.pv||new Date(p.ts).getTime()<since)return;var f=p.fach||'Mathe';if(!by[f]){by[f]={u:0,c:0,n:0,ok:0,alt:0};fs.push(f);}var g=by[f];if(p.play==='check')g.c++;else g.u++;if(p.n){g.n+=p.n;g.ok+=p.ok||0;}else g.alt++;});
  if(!fs.length){c.appendChild(el('p','In den letzten 7 Tagen wurde noch nichts geübt. Das ist völlig in Ordnung. Alles ist freiwillig.','muted'));return c;}
  fs.forEach(function(f){var g=by[f],pt=[];if(g.u)pt.push(g.u+(g.u===1?' Übung':' Übungen'));if(g.c)pt.push(g.c+(g.c===1?' Mini-Check':' Mini-Checks'));
-  var line=(FI[f]||'')+' '+f+': '+pt.join(', ');if(g.n)line+=' · '+g.ok+' von '+g.n+' Aufgaben beim ersten Mal richtig';if(g.alt)line+=' ('+g.alt+' ältere ohne Auswertung)';
+  var line=(FI[f]||'')+' '+f+': '+pt.join(', ');if(g.n)line+=' · '+g.ok+' von '+g.n+' Aufgaben gleich richtig';if(g.alt)line+=' ('+g.alt+' ältere ohne Auswertung)';
   var wk=(k.wr||[]).filter(function(e){return e.f===f;}).length;if(wk)line+=' · noch unsicher: '+wk+(wk===1?' Aufgabe':' Aufgaben');
   c.appendChild(el('p',line));});
  c.appendChild(el('p','Es gibt keine Noten und keine Punkte. Diese Übersicht ist nur für Sie.','muted'));return c;}
