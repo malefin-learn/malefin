@@ -217,7 +217,7 @@ summary.lk{display:inline-block;margin:6px 0 0}
 .pslot{min-height:52px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:20px;color:var(--muted)}
 .pslot.fill{border-style:solid;border-color:var(--easy);color:var(--text);background:color-mix(in srgb,var(--easy) 12%,#fff)}.pslot.fill.neu{border-color:var(--gold);background:var(--hi)}
 .bubble{display:flex;gap:10px;align-items:center;background:var(--hi);border:1px solid var(--gold);border-radius:16px;padding:10px 14px;font-size:18px}
-.atask{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.atask.off span{text-decoration:line-through;color:var(--muted)}
+.atask{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.atask.off span{text-decoration:line-through;color:var(--muted)}.atask.neu{background:color-mix(in srgb,var(--accent) 16%,#fff);border-left:4px solid var(--accent);padding-left:8px}.atask .nb{font-size:12px;font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;margin-right:6px}
 @media(max-width:520px){.pa button.ans,.pz button.ans{font-size:18px}.kst p,.kst li{font-size:19px}}
 .lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:760px){.lgrid{grid-template-columns:minmax(0,1fr)}}
 .lp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.lp h3{margin:0;font-size:15px}.lp p{margin:6px 0}.lp ul,.lp ol{margin:6px 0 0 18px;padding:0}.lp li{margin:3px 0}
@@ -2083,7 +2083,9 @@ function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Aus 
  var addK=u.addTo?kidById(u.kid||UKS):null,addT=addK?(addK.up||[]).filter(function(x){return x.id===u.addTo;})[0]:null;
  if(addT){var ob=el('div','','okbox'),oc=el('div');oc.style.flex='1';oc.appendChild(el('b','Bisher in der Karte „'+addT.title+'“ (bleibt unverändert)'));var oa=addT.ai||{};
   oc.appendChild(el('div',(oa.bsp||[]).length+' Beispiele, '+(oa.st||[]).length+' Stolpersteine, '+(addT.aufg||[]).length+' Übungsaufgaben'));
-  (oa.bsp||[]).slice(0,8).forEach(function(x){oc.appendChild(el('div','• '+(x.t||''),'muted'));});ob.appendChild(oc);L.appendChild(ob);}
+  (oa.bsp||[]).slice(0,8).forEach(function(x){oc.appendChild(el('div','• '+(x.t||''),'muted'));});
+  if((addT.aufg||[]).length){var qh=el('b','Bisherige Fragen ('+addT.aufg.length+')');qh.style.display='block';qh.style.marginTop='10px';oc.appendChild(qh);addT.aufg.forEach(function(t){var rw=el('div','','atask');rw.appendChild(el('span',plLabel(t)));oc.appendChild(rw);});}
+  ob.appendChild(oc);L.appendChild(ob);}
  R.appendChild(el('h3',addT?'Neu: kommt zur Karte dazu':'Lerninhalte von Malefin'));
  if(u.st==='read'){R.appendChild(workBox(upWorkTxt(u)));}
  else if(u.st==='err'){R.appendChild(el('p',u.err));}
@@ -2101,7 +2103,7 @@ function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2','Aus 
   if(cd.vok)R.appendChild(el('p','Dazu erstellt Malefin automatisch Übungen und einen Mini-Check aus den Wörtern.','muted'));
   else if(u.aufg&&u.aufg.length){var ah=el('h3','Übungsaufgaben ('+u.aufg.filter(function(_,i){return !u.aoff[i];}).length+' von '+u.aufg.length+')');ah.style.marginTop='14px';R.appendChild(ah);
    R.appendChild(el('p','So üben die Kinder. Streichen Sie Aufgaben, die nicht passen.','muted'));
-   u.aufg.forEach(function(t,i){var off=!!u.aoff[i],row=el('div','','atask'+(off?' off':'')),tx=el('span',plLabel(t)),tg=el('button',off?'Wieder aufnehmen':'Streichen','lk');tx.style.flex='1';tg.type='button';tg.onclick=function(){u.aoff[i]=!off;upRefresh();};row.appendChild(tx);row.appendChild(tg);R.appendChild(row);});}
+   u.aufg.forEach(function(t,i){var off=!!u.aoff[i],row=el('div','','atask'+(off?' off':'')+(addT?' neu':'')),tx=el('span',plLabel(t)),tg=el('button',off?'Wieder aufnehmen':'Streichen','lk');tx.style.flex='1';tg.type='button';tg.onclick=function(){u.aoff[i]=!off;upRefresh();};if(addT){var nb=el('span','NEU','nb');row.insertBefore(nb,row.firstChild);}row.appendChild(tx);row.appendChild(tg);R.appendChild(row);});}
   else R.appendChild(el('p','Zu diesem Material gibt es keine Übungsaufgaben. Die Kinder können es lesen.','muted'));
   if(u.ai&&!cd.vok){var mb2=el('div');R.appendChild(mb2);mixEd(mb2,UMIXC);var mr=el('div','','eacts');mr.style.margin='6px 0 0';mr.appendChild(btn('Mit diesen Einstellungen Aufgaben neu bauen',function(){upRegen('');},'btn mute'));R.appendChild(mr);}
   R.appendChild(el('p','Das ist ein Entwurf von Malefin. Bitte prüfen Sie ihn. Sie können oben direkt korrigieren oder hier eine Änderung wünschen.','muted'));
