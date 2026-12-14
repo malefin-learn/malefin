@@ -335,7 +335,7 @@
       if (parent ? !c : !(n && p)) return;
       api('getState', parent ? {} : { name: n }, c, p).then(function (j) { res(j, c, p); }).catch(fail);
     };
-    show(localStorage.getItem('mf-mode') === 'eltern' ? (/[?&]familiencode\b/.test(location.search) ? (localStorage.getItem('mf-pm') || 'mail') : 'mail') : 'kid');
+    show(localStorage.getItem('mf-mode') === 'kind' ? 'kid' : (/[?&]familiencode\b/.test(location.search) ? (localStorage.getItem('mf-pm') || 'mail') : 'mail'));
     $('mfgo').onclick = go;
     $('mfother').onclick = function () { show(mode === 'kid' ? (fcOk() ? localStorage.getItem('mf-pm') || 'mail' : 'mail') : 'kid'); };
     $('mfmode').onclick = function () { show(mode === 'code' ? 'mail' : 'code'); };
