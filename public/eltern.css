@@ -61,3 +61,13 @@
 .demob .plh{display:flex;align-items:center;gap:10px}
 .demow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #eltern .aex{display:block}
+
+.bopt{border:1px solid #e6dfcf;border-radius:16px;padding:16px;background:#fff;margin-top:14px}
+.bopt b{display:block;font-size:17px;color:#0b1730}
+.bopt p{margin:6px 0 12px;font-size:15px;line-height:1.45}
+.bopt label{display:block;font-size:14px;margin:6px 0 4px}
+.bopt input{width:100%;box-sizing:border-box}
+.bopt .btn{width:100%}
+.bor{display:flex;align-items:center;gap:12px;margin:12px 0 0;color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.bor:before,.bor:after{content:'';flex:1;height:1px;background:#e6dfcf}
+.demob h2{font-size:21px;line-height:1.25}

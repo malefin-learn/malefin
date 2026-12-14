@@ -139,7 +139,7 @@
     api('billStart', { kidId: kidId }).then(function (j) {
       if (j.url) { location.href = j.url; return; }
       if (j.wait && tries < 15) { setTimeout(function () { window.mfBillGo(kidId, msg, tries + 1); }, 1500); return; }
-      if (j.free || j.already) { if (msg) msg.textContent = ''; refreshBill(true); return; }
+      if (j.free || j.already) { if (msg) msg.textContent = j.free ? 'Für dieses Kind ist keine Zahlung nötig.' : 'Für dieses Kind läuft schon ein Abo.'; refreshBill(true); return; }
       if (msg) msg.textContent = j.error || 'Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es im Profil des Kindes noch einmal.';
     }).catch(function () { if (msg) msg.textContent = 'Keine Verbindung.'; });
   };
@@ -161,12 +161,12 @@
     document.addEventListener('keydown', kd);
     bx.appendChild(el('h2', 'Wie möchten Sie ' + k.name + ' freischalten?')); bx.firstChild.style.marginTop = '0';
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
-    var pay = el('div', '', 'kst'); pay.style.marginTop = '12px';
+    var pay = el('div', '', 'bopt');
     pay.appendChild(el('b', 'Kostenpflichtig'));
     pay.appendChild(el('p', '10,00 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar.', 'muted'));
     pay.appendChild(btn('Weiter zur Zahlung', function () { close(); window.mfBillGo(k.id, document.getElementById('emsg')); }));
-    bx.appendChild(pay);
-    var gc = el('div', '', 'kst'); gc.style.marginTop = '12px';
+    bx.appendChild(pay); bx.appendChild(el('div', 'oder', 'bor'));
+    var gc = el('div', '', 'bopt');
     gc.appendChild(el('b', 'Gutscheincode'));
     var lab = el('label', 'Ihr Gutscheincode'); lab.setAttribute('for', 'bgc'); gc.appendChild(lab);
     var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'bgc'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; gc.appendChild(inp);
@@ -199,12 +199,12 @@
     document.addEventListener('keydown', kd);
     bx.appendChild(el('h2', 'Wie möchten Sie das Kind freischalten?')); bx.firstChild.style.marginTop = '0';
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
-    var pay = el('div', '', 'kst'); pay.style.marginTop = '12px';
+    var pay = el('div', '', 'bopt');
     pay.appendChild(el('b', 'Kostenpflichtig'));
     pay.appendChild(el('p', '10,00 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar. Die Zahlung richten Sie direkt nach dem Anlegen des Kindes ein.', 'muted'));
     pay.appendChild(btn('Kostenpflichtig weiter', function () { window.mfBillSlot = { mode: 'pay' }; close(); done(); }));
-    bx.appendChild(pay);
-    var gc = el('div', '', 'kst'); gc.style.marginTop = '12px';
+    bx.appendChild(pay); bx.appendChild(el('div', 'oder', 'bor'));
+    var gc = el('div', '', 'bopt');
     gc.appendChild(el('b', 'Gutscheincode'));
     var lab = el('label', 'Ihr Gutscheincode'); lab.setAttribute('for', 'bgc'); gc.appendChild(lab);
     var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'bgc'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; gc.appendChild(inp);
