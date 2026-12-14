@@ -189,6 +189,7 @@
     if (!bill().on) return false;
     var pl = window.mfPlan && window.mfPlan(), today = new Date().toISOString().slice(0, 10);
     var free = pl && pl.until && pl.until >= today && n < (pl.maxKids || 0);
+    if (!free) { var cs = ''; try { cs = localStorage.getItem('mf-slotcs') || ''; } catch (e) {} if (cs) { window.mfBillSlot = { mode: 'slot', cs: cs }; return false; } }
     return !free;
   };
   window.mfBillPre = function (done) {
@@ -201,8 +202,8 @@
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
     var pay = el('div', '', 'bopt');
     pay.appendChild(el('b', 'Kostenpflichtig'));
-    pay.appendChild(el('p', '10,00 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar. Die Zahlung richten Sie direkt nach dem Anlegen des Kindes ein.', 'muted'));
-    pay.appendChild(btn('Kostenpflichtig weiter', function () { window.mfBillSlot = { mode: 'pay' }; close(); done(); }));
+    pay.appendChild(el('p', '10,00 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar. Sie zahlen zuerst bei Stripe und legen danach das Kind an.', 'muted'));
+    pay.appendChild(btn('Jetzt zahlen und Kind anlegen', function () { m.textContent = 'Einen Moment, Sie werden zur Zahlung weitergeleitet ...'; api('billSlotStart', {}).then(function (j) { if (j.url) { location.href = j.url; return; } m.textContent = j.error || 'Die Zahlung konnte nicht gestartet werden.'; }).catch(function () { m.textContent = 'Keine Verbindung.'; }); }));
     bx.appendChild(pay); bx.appendChild(el('div', 'oder', 'bor'));
     var gc = el('div', '', 'bopt');
     gc.appendChild(el('b', 'Gutscheincode'));
@@ -224,7 +225,16 @@
   window.mfBillApply = function (k, tries) {
     var sl = window.mfBillSlot; tries = tries || 0;
     if (!sl) { window.mfBillAsk(k); return; }
-    if (sl.mode === 'pay') { window.mfBillSlot = null; window.mfBillGo(k.id, document.getElementById('emsg')); return; }
+    if (sl.mode === 'slot') {
+      api('billSlotUse', { kidId: k.id, cs: sl.cs }).then(function (j) {
+        if (j.wait && tries < 15) { setTimeout(function () { window.mfBillApply(k, tries + 1); }, 1500); return; }
+        window.mfBillSlot = null;
+        if (j.status === 200 && j.bill) { try { localStorage.removeItem('mf-slotcs'); } catch (e) {} keepBill(j); try { if (window.eRender) eRender(); } catch (e) {} return; }
+        try { localStorage.removeItem('mf-slotcs'); } catch (e) {}
+        window.mfBillChoose(k);
+      }).catch(function () { window.mfBillSlot = null; window.mfBillChoose(k); });
+      return;
+    }
     api('billCode', { kidId: k.id, code: sl.code }).then(function (j) {
       if (j.wait && tries < 15) { setTimeout(function () { window.mfBillApply(k, tries + 1); }, 1500); return; }
       window.mfBillSlot = null;
@@ -335,7 +345,22 @@
   $('mfcode').hidden = true; $('mfmail').hidden = true; $('mfpw').hidden = true; $('mfother').hidden = true; $('mfmode').hidden = true;
   $('role').value = role === 'eltern' ? 'Elternteil' : 'Schüler/in';
   window.login();
-  if (role === 'eltern') { var back = /[?&]bill=/.test(location.search); setTimeout(function () { refreshBill(back); }, 1200); if (back) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
+  if (role === 'eltern' && /[?&]bill=slot/.test(location.search)) {
+    var mcs = (location.search.match(/[?&]cs=([A-Za-z0-9_]+)/) || [])[1] || '';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    var tryOpen = function (n) {
+      if (!window.eRender || !window.KIDS) { if (n < 20) setTimeout(function () { tryOpen(n + 1); }, 500); return; }
+      api('billSlotCheck', { cs: mcs }).then(function (j) {
+        if (j.status === 200 && j.ok) {
+          try { localStorage.setItem('mf-slotcs', mcs); } catch (e) {}
+          window.mfBillSlot = { mode: 'slot', cs: mcs };
+          try { window.EDIT = 'new'; window.EMSG = 'Die Zahlung hat geklappt. Legen Sie jetzt das Kind an.'; eRender(); } catch (e) {}
+        } else { try { window.EMSG = j.used ? 'Diese Zahlung ist schon für ein Kind verwendet.' : 'Die Zahlung wurde nicht abgeschlossen.'; eRender(); } catch (e) {} }
+      }).catch(function () {});
+    };
+    setTimeout(function () { tryOpen(0); }, 1500);
+  }
+  if (role === 'eltern') { var back = /[?&]bill=(ok|cancel)/.test(location.search); setTimeout(function () { refreshBill(back); }, 1200); if (back) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 
   // Neu laden nur auf einer Startansicht, damit keine Uebung unterbrochen wird
   function idle() {

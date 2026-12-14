@@ -249,6 +249,14 @@ async function billSyncEntry(e) {
   }
   e.t = Date.now();
 }
+async function slotSession(family, row0, cs) {
+  if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(String(cs || ''))) return null;
+  const c = await stripe('GET', `checkout/sessions/${cs}`);
+  if (c.client_reference_id !== family.id || c.status !== 'complete' || !c.subscription) return null;
+  const sub = typeof c.subscription === 'string' ? c.subscription : c.subscription.id;
+  if (Object.values(row0?.state?._bill?.kids || {}).some((e) => e.sub === sub)) return { used: true };
+  return { sub };
+}
 async function billCancelSub(e) {
   if (!billOn() || !e?.sub) return;
   try { if (e.st === 'trialing') await stripe('DELETE', `subscriptions/${e.sub}`); else await stripe('POST', `subscriptions/${e.sub}`, { cancel_at_period_end: 'true' }); }
@@ -637,7 +645,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       if (kidId && !state?.kids.length) return fail(401, 'Dieses Profil gibt es nicht mehr');
       return res.status(200).json({ role, version: row.state_version, state, ...extra });
     }
-    if (['billStart', 'billSync', 'billCancel', 'billResume', 'billCode', 'billCodeCheck'].includes(action)) {
+    if (['billStart', 'billSync', 'billCancel', 'billResume', 'billCode', 'billCodeCheck', 'billSlotStart', 'billSlotCheck', 'billSlotUse'].includes(action)) {
       if (role !== 'eltern') return fail(403, 'Nur für Eltern');
       if (!billOn()) return res.status(200).json({ off: true, bill: billView(null) });
       const kid = String(data.kidId || '');
@@ -657,6 +665,29 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
           if (!pr.row) { failed('c:' + family.id); return fail(400, pr.err); }
         }
         return res.status(200).json({ ok: true });
+      }
+      if (action === 'billSlotStart') {
+        const home = SITES.includes(req.headers?.origin) ? req.headers.origin : SITES[0];
+        const cust = row0?.state?._bill?.cust;
+        const c = await stripe('POST', 'checkout/sessions', {
+          mode: 'subscription', ...(cust ? { customer: cust } : { customer_email: family.owner_email || undefined }), client_reference_id: family.id, locale: 'de', payment_method_collection: 'always',
+          line_items: { 0: { price: process.env.STRIPE_PRICE_ID.trim(), quantity: 1 } },
+          subscription_data: { trial_period_days: 5, metadata: { family: family.id } },
+          success_url: `${home}/?bill=slot&cs={CHECKOUT_SESSION_ID}`, cancel_url: `${home}/?bill=cancel`,
+            custom_text: { submit: { message: 'Die ersten 5 Tage sind kostenlos. Danach kostet das Abo 10,00 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).' } },
+        });
+        return res.status(200).json({ url: c.url });
+      }
+      if (action === 'billSlotCheck') {
+        const r = await slotSession(family, row0, data.cs);
+        return res.status(200).json({ ok: Boolean(r?.sub), used: Boolean(r?.used) });
+      }
+      if (action === 'billSlotUse') {
+        if (!row0?.state?.kids?.some((k) => k.id === kid)) return res.status(200).json({ wait: true });
+        const r = await slotSession(family, row0, data.cs);
+        if (!r?.sub) return fail(400, 'Die Zahlung wurde nicht gefunden oder ist schon für ein anderes Kind verwendet.');
+        const out = await billPatch(family.id, async (bill) => { bill.kids[kid] = { sub: r.sub, chk: String(data.cs), st: 'trialing' }; await billSyncEntry(bill.kids[kid]); });
+        return res.status(200).json({ bill: billView({ _bill: out?.bill }) });
       }
       if (action === 'billStart') {
         if (!row0?.state?.kids?.some((k) => k.id === kid)) return res.status(200).json({ wait: true });
