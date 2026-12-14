@@ -2274,7 +2274,7 @@ function upMixVok(k,u){var b=el('div','','upbox'),m={dir:(u.vm&&u.vm.dir)||'beid
  var r2=el('div','','eacts');r2.appendChild(btn('Speichern',function(){if(m.a+m.z+m.f<1){msg.textContent='Bitte mindestens eine Aufgabe wählen.';return;}var old=u.vm;u.vm={dir:m.dir,a:m.a,z:m.z,f:m.f};if(!save()){u.vm=old;msg.textContent='Der Speicher des Browsers ist voll. Nichts wurde geändert.';return;}if(k.rs&&k.rs.uid===u.id)k.rs=null;UMIX=null;UEMSG='Gespeichert. Die nächste Übung von '+k.name+' folgt diesen Einstellungen.';eRender();}));
  r2.appendChild(btn('Abbrechen',function(){UMIX=null;eRender();},'btn mute'));b.appendChild(r2);b.appendChild(msg);return b;}
 function upMix(k,u){if(u.t==='Vokabelliste')return upMixVok(k,u);var b=el('div','','upbox'),m=mixOf(u),have={a:0,z:0,r:0,f:0},sel={};(u.aufg||[]).forEach(function(t){have[fmtOf(t)]++;});
- b.appendChild(btn('← Zurück zur Lernkarte',function(){UMIX=null;eRender();},'btn mute'));b.appendChild(el('h3','Übungen einstellen: '+u.title));
+ b.appendChild(btn('← Zurück zur Lernkarte',function(){UMIX=null;eRender();},'btn mute'));b.appendChild(el('h3','Aufgaben bearbeiten: '+u.title));
  b.appendChild(el('p','Legen Sie fest, wie viele Aufgaben '+k.name+' pro Übung bekommt und in welcher Form. Die Aufgaben werden nach Schwierigkeit sortiert, sodass sie sich steigern.','muted'));
  var info=el('p','','muted');b.appendChild(info);
  function row(key,t,h,dm){var w=el('div','','eacts');w.style.alignItems='center';w.style.margin='6px 0';var l=el('label',t),s2=document.createElement('select'),i;l.style.flex='1';for(i=0;i<=12;i++)s2.add(new Option(String(i),String(i)));s2.value=String(m[key]);s2.setAttribute('aria-label',t);s2.onchange=function(){m[key]=parseInt(s2.value,10);upd();};w.appendChild(l);w.appendChild(s2);b.appendChild(w);if(h){var e2=el('div','','muted aex');demoBtns(e2,dm);b.appendChild(e2);}sel[key]=s2;}
@@ -2312,7 +2312,7 @@ function upDetail(k,u,kids){var c=el('div','','card');c.appendChild(btn('← Zur
     if(lvCnt(u,L)>=8){lvDraw('Gespeichert. '+k.name+' startet bei dieser Karte auf der Stufe '+LVT[L]+'.');return;}
     bts.forEach(function(b){b.disabled=true;});msg.textContent='Gespeichert. Malefin baut jetzt passende Fragen für die Stufe '+LVT[L]+'. Das dauert etwa eine Minute. Die bisherigen bleiben.';
     lvBuild(u,L).then(function(){if(k===KC)rebuildLern();lvDraw('Fertig. Es gibt jetzt '+lvCnt(u,L)+' Fragen auf der Stufe '+LVT[L]+'. Die alten sind unverändert.');}).catch(function(e){bts.forEach(function(b){b.disabled=false;});msg.textContent=e&&e.message==='nosample'?'Die Stufe ist gespeichert. Neue Fragen kann Malefin nur bauen, wenn die KI eingeschaltet ist.':'Die Stufe ist gespeichert. Neue Fragen konnten gerade nicht gebaut werden. Versuchen Sie es später nochmal.';});}}
-  opt('🎚️','Aufgaben und Schwierigkeit','Wie viele Aufgaben und in welcher Form.',function(){UMIX=u.id;eRender();});}
+  opt('🎚️','Aufgaben bearbeiten','Wie viele Aufgaben pro Übung und in welcher Form.',function(){UMIX=u.id;eRender();});}
  else c.appendChild(el('p','Diese Karte gehört zu Malefin und ist für alle gleich. Sie können sie ansehen, aber nicht ändern.','muted'));
  var d=btn('Entfernen',function(){});arm(d,function(){k.up.splice(k.up.indexOf(u),1);save();if(k===KC)rebuildLern();UOPEN=null;UMSG='Die Lernkarte wurde entfernt.';eRender();});d.className='btn mute';d.style.marginTop='14px';c.appendChild(d);
  return c;}
