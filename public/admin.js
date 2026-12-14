@@ -75,7 +75,7 @@
       });
       var pf = el('div'); pf.id = 'pf'; pf.appendChild(el('h3', 'Code anlegen oder ändern'));
       function fld(id, lbl, type, val) { var l = el('label', lbl); l.setAttribute('for', id); var i = el('input'); i.id = id; i.type = type; i.value = val == null ? '' : val; pf.appendChild(l); pf.appendChild(i); return i; }
-      var fc = fld('pc', 'Code', 'text', ''), fl = fld('pl', 'Bezeichnung (nur für euch)', 'text', ''), fu = fld('pu', 'Kostenlos bis (Datum)', 'date', ''), fk = fld('pk', 'Maximale Kinderzahl', 'number', 2), fm = fld('pm', 'Wie oft einlösbar', 'number', 10);
+      var fc = fld('pc', 'Code', 'text', ''), fl = fld('pl', 'Bezeichnung (nur für euch)', 'text', ''), fu = fld('pu', 'Kostenlos bis (Datum)', 'date', ''), fk = fld('pk', 'Kostenlose Kinder (0 = nur Registrierung, Kinder kostenpflichtig)', 'number', 2), fm = fld('pm', 'Wie oft einlösbar', 'number', 10);
       var la = el('label'); la.style.cssText = 'display:flex;gap:8px;align-items:center;font-weight:400'; var fa = document.createElement('input'); fa.type = 'checkbox'; fa.checked = true; fa.style.cssText = 'width:auto;margin:0'; la.appendChild(fa); la.appendChild(document.createTextNode('Code ist aktiv')); pf.appendChild(la);
       var pm = el('p', '', 'muted'); var ps = el('button', 'Speichern', 'go'); ps.type = 'button'; ps.style.marginTop = '8px';
       function fill(p) { fc.value = p.code; fl.value = p.label || ''; fu.value = p.free_until; fk.value = p.max_kids; fm.value = p.max_uses; fa.checked = p.active; pf.scrollIntoView({ block: 'center' }); }

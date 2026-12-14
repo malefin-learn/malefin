@@ -219,6 +219,7 @@ async function newSession(familyId, userId) {
 // ---- Stripe: ein Abo je Kind (nur aktiv, wenn STRIPE_SECRET_KEY und STRIPE_PRICE_ID gesetzt sind) ----
 const billOn = () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID);
 const BILL_OK = ['trialing', 'active', 'past_due'];
+const billEntryOk = (e) => e.st === 'promo' ? String(e.end || '').slice(0, 10) >= today() : BILL_OK.includes(e.st) && !(e.cancel && e.end && Date.parse(e.end) < Date.now());
 function formEnc(o, p = '') {
   const out = [];
   for (const [k, v] of Object.entries(o)) {
@@ -262,7 +263,7 @@ async function kidOk(familyId, bill, id) {
   if (e.sub && e.end && Date.parse(e.end) + 3600e3 < Date.now() && Date.now() - (e.t || 0) > 600_000) {
     try { const r = await billPatch(familyId, async (b) => { if (b.kids[id]) await billSyncEntry(b.kids[id]); }); e = r?.bill?.kids?.[id] || e; } catch (err) { console.error('billfresh', err.message); }
   }
-  return BILL_OK.includes(e.st) && !(e.cancel && e.end && Date.parse(e.end) < Date.now());
+  return billEntryOk(e);
 }
 // Aendert nur den Abo-Teil des Familienstands und schreibt nur bei echten Aenderungen
 async function billPatch(familyId, fn) {
@@ -486,7 +487,7 @@ export default async function handler(req, res) {
         const mk = Number(data.max_kids); const mu = Number(data.max_uses);
         if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return fail(400, 'Der Code darf nur Buchstaben, Zahlen, - und _ enthalten (3 bis 40 Zeichen).');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(until) || Number.isNaN(Date.parse(until))) return fail(400, 'Bitte ein gültiges Datum angeben.');
-        if (!Number.isInteger(mk) || mk < 1 || mk > 20 || !Number.isInteger(mu) || mu < 1 || mu > 100000) return fail(400, 'Bitte gültige Zahlen für Kinder und Einlösungen angeben.');
+        if (!Number.isInteger(mk) || mk < 0 || mk > 20 || !Number.isInteger(mu) || mu < 1 || mu > 100000) return fail(400, 'Bitte gültige Zahlen für Kinder und Einlösungen angeben.');
         const vals = { label: String(data.label || '').slice(0, 80), free_until: until, max_kids: mk, max_uses: mu, active: data.active !== false };
         const [old] = await db(`promo_codes?code=eq.${code}&select=code`);
         if (old) await db(`promo_codes?code=eq.${code}`, 'PATCH', vals); else await db('promo_codes', 'POST', { code, ...vals });
@@ -638,7 +639,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       if (kidId && !state?.kids.length) return fail(401, 'Dieses Profil gibt es nicht mehr');
       return res.status(200).json({ role, version: row.state_version, state, ...extra });
     }
-    if (['billStart', 'billSync', 'billCancel', 'billResume'].includes(action)) {
+    if (['billStart', 'billSync', 'billCancel', 'billResume', 'billCode'].includes(action)) {
       if (role !== 'eltern') return fail(403, 'Nur für Eltern');
       if (!billOn()) return res.status(200).json({ off: true, bill: billView(null) });
       const kid = String(data.kidId || '');
@@ -647,6 +648,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         if (!row0?.state?.kids?.some((k) => k.id === kid)) return res.status(200).json({ wait: true });
         const entry = row0.state._bill?.kids?.[kid];
         if (!entry) return res.status(200).json({ free: true });
+        if (data.probe) return res.status(200).json({ pending: !billEntryOk(entry), bill: billView(row0.state) });
         if (entry.sub && BILL_OK.includes(entry.st)) return res.status(200).json({ already: true, bill: billView(row0.state) });
         const home = SITES.includes(req.headers?.origin) ? req.headers.origin : SITES[0];
         let url = null;
@@ -663,6 +665,32 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
           e.chk = c.id; url = c.url;
         });
         return res.status(200).json({ url });
+      }
+      if (action === 'billCode') {
+        if (!row0?.state?.kids?.some((k) => k.id === kid)) return res.status(200).json({ wait: true });
+        const entry = row0.state._bill?.kids?.[kid];
+        if (!entry) return res.status(200).json({ free: true });
+        if (entry.sub && BILL_OK.includes(entry.st)) return fail(400, 'Für dieses Kind läuft schon ein Abo.');
+        const codeIn = String(data.code || '').trim().toUpperCase().slice(0, 40);
+        if (!codeIn) return fail(400, 'Bitte gib einen Gutscheincode ein.');
+        if (blocked('c:' + family.id)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
+        const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,max_kids`);
+        let promoEnd = null, used = null;
+        if (fr?.promo_code && fr.promo_code === codeIn) {
+          const n = Object.values(row0.state._bill?.kids || {}).filter((e) => e.st === 'promo' && e.code === codeIn).length;
+          if (fr.free_until < today()) return fail(400, 'Dieser Gutscheincode ist nicht mehr gültig.');
+          if (!fr.max_kids) return fail(400, 'Dieser Gutscheincode gilt nicht für weitere Kinder.');
+          if (fr.max_kids && n >= fr.max_kids) return fail(400, `Mit diesem Gutscheincode sind bis zu ${fr.max_kids} Kinder kostenlos.`);
+          promoEnd = fr.free_until; used = codeIn;
+        } else {
+          const pr = await promoLookup(codeIn);
+          if (!pr.row) { failed('c:' + family.id); return fail(400, pr.err); }
+          const red = await promoRedeem(codeIn);
+          if (!red) return fail(400, 'Dieser Gutscheincode ist nicht mehr verfügbar.');
+          promoEnd = red.free_until; used = codeIn;
+        }
+        const r = await billPatch(family.id, async (bill) => { if (bill.kids[kid]) bill.kids[kid] = { st: 'promo', end: promoEnd, code: used }; });
+        return res.status(200).json({ bill: billView({ _bill: r?.bill }) });
       }
       const r = await billPatch(family.id, async (bill) => {
         if (action === 'billSync') {
@@ -688,7 +716,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         // Stundenplan und Faecher pflegen nur die Eltern
         next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher, sp: k.sp } : k)) };
       } else {
-        if (family.max_kids && state.kids.length > family.max_kids && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, `Mit deinem Gutscheincode sind bis zu ${family.max_kids} Kinder möglich.`);
+        if (!billOn() && family.max_kids && state.kids.length > family.max_kids && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, `Mit deinem Gutscheincode sind bis zu ${family.max_kids} Kinder möglich.`);
         const keep = Object.entries(row.state?._pw || {}).filter(([id]) => state.kids.some((k) => k.id === id));
         const { _pw: _a, _bill: _b, ...clean } = state;
         let bill = row.state?._bill;
@@ -697,8 +725,9 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
           const fresh = clean.kids.filter((k) => !old.has(k.id) && !(k.id === 'k1' && k.name === 'Mein Kind')).map((k) => k.id);
           bill = { ...(bill || {}), kids: { ...(bill?.kids || {}) } };
           if (fresh.length) {
-            const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until`);
-            if (!(fr?.promo_code && fr.free_until >= today())) fresh.forEach((id) => { bill.kids[id] = { st: 'pending' }; });
+            const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,max_kids`);
+            const cap = fr?.promo_code && fr.free_until >= today() ? fr.max_kids || 0 : 0;
+            fresh.forEach((id) => { if (!(clean.kids.findIndex((k) => k.id === id) < cap)) bill.kids[id] = { st: 'pending' }; });
           }
           for (const id of [...old].filter((id) => !clean.kids.some((k) => k.id === id))) if (bill.kids[id]) { gone.push(bill.kids[id]); delete bill.kids[id]; }
         }
