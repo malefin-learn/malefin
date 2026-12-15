@@ -938,7 +938,7 @@ function dTerm(){var d=document.getElementById('dterm');if(!d)return;d.innerHTML
   inf.appendChild(el('div',(e.t==='arbeit'?'Klassenarbeit':'Test')+' am '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.: '+e.x,''));inf.lastChild.style.fontWeight='700';inf.appendChild(cd);spans.push([cd,e]);
   if(e.by==='eltern')inf.appendChild(el('div','Eingetragen von deinen Eltern','muted'));
   r.appendChild(si);r.appendChild(inf);var ac=el('div','','kbtns');ac.style.margin='0';
-  evCards(e,KC).forEach(function(u){var cd=(LERN[u.f]||[]).filter(function(c){return c.uid===u.id;})[0];if(!cd)return;var cb=el('button','📖 Lernkarte: '+u.title,'btn');cb.type='button';cb.onclick=function(){goFach(u.f);openLearn(u.f,cd.k);};ac.appendChild(cb);});
+  evCards(e,KC).forEach(function(u){var cd=(LERN[u.f]||[]).filter(function(c){return c.uid===u.id;})[0];if(!cd)return;var cb=el('button','📖 Zur Lernkarte','btn');cb.type='button';cb.title=u.title;cb.setAttribute('aria-label','Zur Lernkarte: '+u.title);cb.onclick=function(){goFach(u.f);openLearn(u.f,cd.k);};ac.appendChild(cb);});
   if(fa){var gb=el('button','Zum Fach','btn mute');gb.type='button';gb.onclick=function(){goFach(fa);};ac.appendChild(gb);}
   r.appendChild(ac);bx.appendChild(r);});
  bx.appendChild(el('p','Ein bisschen üben jeden Tag hilft. Alles ist freiwillig.','muted'));d.appendChild(bx);
@@ -964,7 +964,7 @@ function cardPick(k,getF,parent,init){var box=el('div'),sel={};(init||[]).forEac
   if(!l.length){box.appendChild(el('p','Zu diesem Fach gibt es noch keine Lernkarte.','muted'));return;}
   l.forEach(function(u){var w=el('label','','chip'),c=document.createElement('input');c.type='checkbox';c.checked=!!sel[u.id];c.onchange=function(){if(c.checked)sel[u.id]=1;else delete sel[u.id];};w.appendChild(c);w.appendChild(el('span',u.title));w.style.display='flex';w.style.margin='4px 0';box.appendChild(w);});}
  draw();return {redraw:draw,get:function(){return Object.keys(sel);}};}
-function evLinks(e,host){var w=el('div','','kbtns');w.style.margin='6px 0 0';evCards(e,KC).forEach(function(u){var cd=(LERN[u.f]||[]).filter(function(c){return c.uid===u.id;})[0];if(!cd)return;var cb=el('button','📖 Lernkarte: '+u.title,'btn');cb.type='button';cb.onclick=function(){goFach(u.f);openLearn(u.f,cd.k);};w.appendChild(cb);});if(w.children.length)host.appendChild(w);}
+function evLinks(e,host){var w=el('div','','kbtns');w.style.margin='6px 0 0';evCards(e,KC).forEach(function(u){var cd=(LERN[u.f]||[]).filter(function(c){return c.uid===u.id;})[0];if(!cd)return;var cb=el('button','📖 Zur Lernkarte','btn');cb.type='button';cb.title=u.title;cb.setAttribute('aria-label','Zur Lernkarte: '+u.title);cb.onclick=function(){goFach(u.f);openLearn(u.f,cd.k);};w.appendChild(cb);});if(w.children.length)host.appendChild(w);}
 function evCards(e,k){return (e.c||[]).map(function(id){return (k.up||[]).filter(function(u){return u.id===id;})[0];}).filter(Boolean);}
 function termCard(k){var c=el('div','','card'),msg=el('p','','muted');msg.setAttribute('role','status');c.appendChild(el('h2','Termine von '+k.name));c.firstChild.style.marginTop='0';
  c.appendChild(el('p','Tragen Sie hier Klassenarbeiten und Tests ein. '+k.name+' sieht sie im Dashboard mit Countdown und Sirene und kann gleich dazu üben.','muted'));
