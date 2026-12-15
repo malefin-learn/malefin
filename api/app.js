@@ -161,9 +161,8 @@ Technische Protokolle und Sicherungskopien unseres Hosting-Anbieters können noc
 ${banned ? '\nHinweis: Wir speichern deine E-Mail-Adresse weiterhin auf einer Sperrliste, damit mit ihr kein neues Konto angelegt werden kann (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Auf Wunsch prüfen wir das gern. Schreibe uns dazu an kontakt@malefin.de.\n\n' : ''}
 Du hast Fragen oder möchtest etwas klären? Schreibe uns an kontakt@malefin.de oder an datenschutz@malefin.de.
 
-Dein Malefin-Team
-Vivien Haburg und Vincent Haburg
-Grimaustraße 30, 12439 Berlin
+Herzlich
+Vivien und Vincent von Malefin 💛
 https://www.malefin.de
 
 Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
@@ -186,9 +185,8 @@ ${whole ? '' : 'Das Hauptkonto, die Kinder und deren Lerndaten bleiben bei der F
 ${banned ? '\nHinweis: Wir speichern deine E-Mail-Adresse weiterhin auf einer Sperrliste, damit mit ihr kein neues Konto angelegt werden kann (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Auf Wunsch entfernen wir sie wieder.\n' : ''}
 Du hast Fragen oder möchtest etwas klären? Schreibe uns an kontakt@malefin.de oder an datenschutz@malefin.de.
 
-Dein Malefin-Team
-Vivien Haburg und Vincent Haburg
-Grimaustraße 30, 12439 Berlin
+Herzlich
+Vivien und Vincent von Malefin 💛
 https://www.malefin.de
 
 Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
@@ -600,7 +598,8 @@ ${link}
 
 Der Link gilt 7 Tage und nur für diese E-Mail-Adresse (${toMail}). Wenn du die Einladung nicht erwartet hast, kannst du diese Nachricht einfach ignorieren.
 
-Dein Malefin-Team
+Herzlich
+Vivien und Vincent von Malefin 💛
 https://www.malefin.de
 
 Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
