@@ -489,7 +489,7 @@ function logout(){if(CF)backFach();PREVIEW=false;pvShow();lkFill();document.getE
 function items(d){var a=evs.filter(function(e){return e.d===d;}).map(function(e){return {t:e.t,x:e.x};});
  hw.forEach(function(h){if(h.d===d&&!h.ok)a.push({t:'hw',x:h.f+': '+h.x});});return a;}
 function cal(){var up=evs.filter(function(e){return e.d>=TODAY;}).sort(function(a,b){return a.d<b.d?-1:1;});
- document.getElementById('next').innerHTML=!up.length?'<p class="muted">Keine Termine eingetragen.</p>':up.map(function(e){return '<div class="ev"><time>'+fmt(e.d)+'</time><span class="tag" style="background:'+COL[e.t]+'">'+(e.t==='arbeit'?'Klassenarbeit':'Test')+'</span>'+e.x+'</div>';}).join('');if(up.length&&KC)[].slice.call(document.querySelectorAll('#next .ev')).forEach(function(d,i){if(up[i])evLinks(up[i],d);});}
+ document.getElementById('next').innerHTML=!up.length?'<p class="muted">Keine Termine eingetragen.</p>':up.map(function(e){return '<div class="ev"><time>'+fmt(e.d)+'</time><span class="tag" style="background:'+COL[e.t]+'">'+(e.t==='arbeit'?'Klassenarbeit':'Test')+'</span>'+e.x+'</div>';}).join('');}
 function hwRender(){hw.sort(function(a,b){return a.d<b.d?-1:1;});
  document.getElementById('hwl').innerHTML=hw.map(function(h,i){return '<div class="hw'+(h.ok?' done':'')+'"><input type="checkbox" '+(h.ok?'checked':'')+' onchange="hwTog('+i+')"><span><b>'+h.f+'</b> · bis '+fmt(h.d)+'<br>'+h.x+'</span></div>';}).join('');}
 function hwTog(i){hw[i].ok=!hw[i].ok;hwRender();cal();save();}
@@ -938,7 +938,7 @@ function dTerm(){var d=document.getElementById('dterm');if(!d)return;d.innerHTML
   inf.appendChild(el('div',(e.t==='arbeit'?'Klassenarbeit':'Test')+' am '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.: '+e.x,''));inf.lastChild.style.fontWeight='700';inf.appendChild(cd);spans.push([cd,e]);
   if(e.by==='eltern')inf.appendChild(el('div','Eingetragen von deinen Eltern','muted'));
   r.appendChild(si);r.appendChild(inf);var ac=el('div','','kbtns');ac.style.margin='0';
-  evCards(e,KC).forEach(function(u){var cd=(LERN[u.f]||[]).filter(function(c){return c.uid===u.id;})[0];if(!cd)return;var cb=el('button','📖 Zur Lernkarte','btn');cb.type='button';cb.title=u.title;cb.setAttribute('aria-label','Zur Lernkarte: '+u.title);cb.onclick=function(){goFach(u.f);openLearn(u.f,cd.k);};ac.appendChild(cb);});
+  
   if(fa){var gb=el('button','Zum Fach','btn mute');gb.type='button';gb.onclick=function(){goFach(fa);};ac.appendChild(gb);}
   r.appendChild(ac);bx.appendChild(r);});
  bx.appendChild(el('p','Ein bisschen üben jeden Tag hilft. Alles ist freiwillig.','muted'));d.appendChild(bx);
