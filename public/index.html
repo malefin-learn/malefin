@@ -548,7 +548,7 @@ function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textConten
 var FERIEN=[['2026-07-09','2026-08-22','Sommerferien'],['2026-10-19','2026-10-31','Herbstferien'],['2026-12-23','2027-01-02','Weihnachtsferien'],['2027-02-01','2027-02-06','Winterferien'],['2027-03-22','2027-04-02','Osterferien'],['2027-07-01','2027-08-14','Sommerferien']];
 var FREIT={'2027-05-07':'Schulfreier Tag','2027-05-18':'Schulfreier Tag','2027-05-19':'Schulfreier Tag'};
 var FEIER={'2026-10-03':'Tag der Deutschen Einheit','2026-12-25':'1. Weihnachtstag','2026-12-26':'2. Weihnachtstag','2027-01-01':'Neujahr','2027-03-08':'Frauentag','2027-03-26':'Karfreitag','2027-03-29':'Ostermontag','2027-05-01':'Tag der Arbeit','2027-05-06':'Christi Himmelfahrt','2027-05-17':'Pfingstmontag'};
-var FI={Mathe:'🔢',Deutsch:'📖',Sachkunde:'🌳',Englisch:'💬',Kunst:'🎨',Sport:'⚽',Musik:'🎵',Religion:'🕊️',GeWi:'🌍',NaWi:'🔬','Französisch':'🥐','L-E-R':'🤝',WAT:'🛠️'},FC={Mathe:'#5B8DEF',Deutsch:'#e2b560',Sachkunde:'#1D9E75',Englisch:'#D4537E',Kunst:'#E0674C',Sport:'#378ADD',Musik:'#BA7517',Religion:'#9fb0cf',GeWi:'#8a6d3b',NaWi:'#2a9d8f','Französisch':'#6a5acd','L-E-R':'#c0762a',WAT:'#607d8b'},KZ={Mathe:'M',Deutsch:'D',Sachkunde:'SU',Englisch:'E',Kunst:'KU',Sport:'S',Musik:'MU',Religion:'R',GeWi:'GW',NaWi:'NW','Französisch':'F','L-E-R':'LER',WAT:'WAT'},WK0=null,POP=null,WMIN='2026-08-24',WMAX='2027-08-09';
+var FI={Mathe:'🔢',Deutsch:'📖',Sachkunde:'🌳',Englisch:'💬',Kunst:'🎨',Sport:'⚽',Musik:'🎵',Religion:'🕊️',GeWi:'🌍',NaWi:'🔬','Französisch':'🥐','L-E-R':'🤝',WAT:'🛠️',Werken:'🔨',Ethik:'🤝'},FC={Mathe:'#5B8DEF',Deutsch:'#e2b560',Sachkunde:'#1D9E75',Englisch:'#D4537E',Kunst:'#E0674C',Sport:'#378ADD',Musik:'#BA7517',Religion:'#9fb0cf',GeWi:'#8a6d3b',NaWi:'#2a9d8f','Französisch':'#6a5acd','L-E-R':'#c0762a',WAT:'#607d8b'},KZ={Mathe:'M',Deutsch:'D',Sachkunde:'SU',Englisch:'E',Kunst:'KU',Sport:'S',Musik:'MU',Religion:'R',GeWi:'GW',NaWi:'NW','Französisch':'F','L-E-R':'LER',WAT:'WAT'},WK0=null,POP=null,WMIN='2026-08-24',WMAX='2027-08-09';
 function p2(n){return (n<10?'0':'')+n;}
 function isoOf(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
 function dOf(i){return new Date(i+'T12:00:00');}
@@ -1267,6 +1267,8 @@ Deutsch:[['Laute unterscheiden und Reime','Gesprächsregeln','Szenisches Spiel',
 Mathe:[['Zahlen bis 20 darstellen','Zahlzerlegungen bis 10','Plus und Minus bis 10','Gleichheitszeichen verstehen','Rechengeschichten','Geld, Zeit und Länge','Uhrzeiten ablesen','Größen schätzen und messen'],['Zahlen bis 1 000 000 und Stellenwerte','Die vier Grundrechenarten schriftlich','Kopfrechnen, halbschriftlich und schriftlich','Rechengesetze und Teilbarkeit','Ergebnisse auf Sinn prüfen','Größen und Einheiten','Raum und Form','Daten, Zufall und Kombinatorik']],
 Deutsch:[['Zuhören und sprechen','Verbundene Schrift','Laute und Buchstaben','Grundwortschatz und Rechtschreibstrategien','Kurze Texte schreiben','Kurze Texte lesen und verstehen','Wortfamilien und Wortfelder','Nomen und Großschreibung'],['Gespräche führen','Szenisch spielen','Richtig schreiben','Texte planen, schreiben und überarbeiten','Lesefähigkeiten und Leseerfahrungen','Texte erschließen und präsentieren','Sprachliche Strukturen und Begriffe','Sprachen vergleichen']]}
 };
+/* Zusätzliche Fächer der Grundschule je Bundesland (nur wo belegt). Berlin und Brandenburg bleiben unverändert. */
+var LANDFACH={'Sachsen':['Werken','Ethik'],'Rheinland-Pfalz':['Französisch'],'Saarland':['Französisch']};
 function lpLand(land,f,kl){return !!(land&&RLPL[land]&&RLPL[land][f]&&kl<=4);}
 function rlpNorm(t){return String(t).toLowerCase().replace(/[^a-zäöüß ]/g,' ').replace(/\s+/g,' ').trim();}
 function rlpFor(f,kl,land){var b=kl<=2?0:kl<=4?1:2;if(lpLand(land,f,kl)&&RLPL[land][f][b])return RLPL[land][f][b].slice();var r=RLP[f],base=r?(r[b]||[]):[],x=RLPX[f]&&RLPX[f][b]||[],have=base.map(rlpNorm);return base.concat(x.filter(function(t){return have.indexOf(rlpNorm(t))<0;}));}
@@ -1853,7 +1855,8 @@ function kidForm(){var k=EDIT==='new'?null:kidById(EDIT),c=el('div','','card'),i
  var SFORM=['Grundschule','Gymnasium','Gesamt-, Gemeinschafts-, Sekundar-, Oberschule oder Stadtteilschule','Realschule, Regelschule oder Mittelschule','Hauptschule'];
  var sfl=el('label','Schulform (ab Klasse 5)'),sf=document.createElement('select');sf.id='ksf';sf.add(new Option('Bitte wählen',''));SFORM.forEach(function(l){sf.add(new Option(l,l));});sf.value=k&&k.schule?k.schule:'';
  function sfShow(){var kl=+kk.value,need=kl>=5&&!(kl<=6&&(bl.value==='Berlin'||bl.value==='Brandenburg'));sfl.style.display=sf.style.display=need?'':'none';}
- kk.onchange=sfShow;bl.onchange=sfShow;c.appendChild(sfl);c.appendChild(sf);sfShow();
+ function lfAdd(){(LANDFACH[bl.value]||[]).forEach(function(f){addSubj(f);if(![].slice.call(ch.querySelectorAll('input')).some(function(i){return i.value===f;}))chip(f,false);});}
+ kk.onchange=sfShow;bl.onchange=function(){sfShow();lfAdd();};c.appendChild(sfl);c.appendChild(sf);sfShow();
  c.appendChild(el('label','Fächer'));var ch=el('div','','chips');ch.style.margin='6px 0 12px';function chip(f,on){var l=el('label','','chip'),x=document.createElement('input');x.type='checkbox';x.value=f;x.checked=on;l.appendChild(x);l.appendChild(el('span',(FI[f]||'')+' '+f));ch.appendChild(l);}
  (k?k.faecher:SUBJ).forEach(function(f){chip(f,k?true:['Mathe','Deutsch'].indexOf(f)>=0);});c.appendChild(ch);
  var ex=el('div');
