@@ -68,7 +68,7 @@
     { t: 'Was dann passiert', x: 'Ihr Kind sieht den Termin mit Countdown und kann gleich dazu üben. Es bleibt freiwillig, ohne Druck.',
       enter: function () { toKid('term'); }, find: function () { return btnText('Termine'); } },
     { t: 'So sieht es beim Kind aus', x: 'Das Kind meldet sich mit seinem Namen und Passwort an und sieht seine Fächer, Vivi und die Lernkarten, die Sie zugewiesen haben. Die Kinderansicht sehen Sie als Elternteil nicht, daher hier ein Beispielbild.', img: '/img/lernkarte.webp', mid: true },
-    { t: 'Meine Reise', x: 'Zu jedem Thema geht das Kind Schritt für Schritt: Lesen, Üben, Mini-Check. In Ruhe, ohne Punkte, Rankings oder Vergleiche.', img: '/img/meine-reise.webp', mid: true },
+    { t: 'Meine Reise', x: 'Zu jedem Thema geht das Kind Schritt für Schritt: Lesen, Üben, Test. In Ruhe, ohne Punkte, Rankings oder Vergleiche.', img: '/img/meine-reise.webp', mid: true },
     { t: 'Das Lern-Gedächtnis', x: 'Malefin merkt sich, was schon klappt und was noch wackelt, und bringt es später in Ruhe wieder. So bleibt gelernter Stoff hängen.', mid: true },
     { t: 'Geschafft', x: 'Das war alles. Bei Fragen finden Sie hier „Wichtigste Fragen“. Dort können Sie die Tour auch jederzeit neu starten.',
       enter: function () { setState('all', 'ueb', null); }, find: function () { return $('faqbtn'); } }
@@ -155,7 +155,7 @@
     ['Mein Kind hat LRS oder Dyskalkulie. Was kann Malefin tun?', 'Kind öffnen, Reiter „Profil und Stundenplan“, Karte „Lernbesonderheiten“. Kästchen wählen, Einfache Sprache ja oder nein, Einwilligung bestätigen. Dann gibt es größere Schrift, Vorlesen, nachsichtiges Schreiben (LRS) bzw. Mengenbilder (Dyskalkulie). Das Kind sieht keine Bezeichnung.', null],
     ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Lernkarten“, bei der Karte auf „Öffnen“ tippen. Dort ändern Sie den Text, fügen neuen Stoff hinzu oder legen die Startstufe fest oder bearbeiten die Aufgaben.', 8],
     ['Wie trage ich eine Klassenarbeit ein?', 'Reiter „Termine“. Fach, Datum und Thema eintragen. Das Kind sieht den Countdown und kann dazu üben.', 9],
-    ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Mini-Check. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 11],
+    ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Test. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 11],
     ['Wie lade ich das zweite Elternteil ein?', 'Im Eltern-Bereich ganz unten die Karte „Weiteres Elternteil“: Name und E-Mail eintragen, einladen. Beide sehen dieselben Kinder.', null]
   ];
   function faq() {

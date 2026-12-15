@@ -34,7 +34,7 @@
     }
     hbars('Kinder nach Klasse', j.kinder.klassen); hbars('Beliebteste Fächer', j.kinder.faecher);
     b.appendChild(el('h3', 'Lernen'));
-    var g3 = el('div', '', 'kpis'); [[j.lernen.karten, 'Lernkarten gebaut'], [j.lernen.schritte, 'Übungen und Mini-Checks'], [j.lernen.schritte7, 'davon in 7 Tagen']].forEach(function (x) { g3.appendChild(kpi(x[0], x[1])); }); b.appendChild(g3);
+    var g3 = el('div', '', 'kpis'); [[j.lernen.karten, 'Lernkarten gebaut'], [j.lernen.schritte, 'Übungen und Tests'], [j.lernen.schritte7, 'davon in 7 Tagen']].forEach(function (x) { g3.appendChild(kpi(x[0], x[1])); }); b.appendChild(g3);
     b.appendChild(el('h3', 'Aktionen und Sicherheit'));
     var g4 = el('div', '', 'kpis'); [[k.mitCode, 'Konten mit Aktionscode'], [k.ohneCode, 'Konten ohne Code'], [j.aktionen.eingeloest, 'Code-Einlösungen gesamt'], [j.sperrliste, 'Adressen auf der Sperrliste']].forEach(function (x) { g4.appendChild(kpi(x[0], x[1])); }); b.appendChild(g4);
     if (j.familiencodeFamilien) b.appendChild(el('p', (j.familiencodeFamilien === 1 ? '1 Testfamilie nutzt' : j.familiencodeFamilien + ' Testfamilien nutzen') + ' noch den Familiencode (nicht mitgezählt).', 'muted'));
