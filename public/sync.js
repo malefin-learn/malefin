@@ -273,12 +273,15 @@
     api('billSync', { force: Boolean(force) }).then(function (j) { if (j.status === 200) { keepBill(j); try { if (window.eRender && $('eltern') && !$('eltern').hidden && !window.EDIT) eRender(); } catch (e) {} } }).catch(function () {});
   }
   function pwSet() { return JSON.parse(sessionStorage.getItem('mf-pwset') || '[]'); }
-  function keepPwSet(j) { if (j.pwSet) sessionStorage.setItem('mf-pwset', JSON.stringify(j.pwSet)); }
+  function keepPwSet(j) { if (j.pwSet) sessionStorage.setItem('mf-pwset', JSON.stringify(j.pwSet)); if (j.pwLocked) sessionStorage.setItem('mf-pwlock', JSON.stringify(j.pwLocked)); }
+  function pwLocked() { try { return JSON.parse(sessionStorage.getItem('mf-pwlock') || '[]'); } catch (e) { return []; } }
   window.mfPwLine = function (k) {
+    if (pwLocked().indexOf(k.id) >= 0) { var w = el('div', 'Gesperrt: Das Passwort wurde dreimal falsch eingegeben. Bitte unter Profil ein neues Passwort vergeben.', 'muted'); w.style.color = '#b3261e'; w.style.fontWeight = '600'; return w; }
     return el('div', pwSet().indexOf(k.id) >= 0 ? 'Zugang: Passwort vergeben' : 'Noch kein Passwort (unter Profil vergeben)', 'muted');
   };
   window.mfPw = function (k) {
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Passwort für ' + k.name));
+    if (pwLocked().indexOf(k.id) >= 0) { var lk = el('p', 'Dieses Profil ist gesperrt, weil das Passwort dreimal falsch eingegeben wurde. Vergib bitte ein neues Passwort. Danach kann ' + k.name + ' sich wieder anmelden.', 'muted'); lk.style.color = '#b3261e'; lk.style.fontWeight = '600'; c.appendChild(lk); }
     c.appendChild(el('p', (pwSet().indexOf(k.id) >= 0 ? 'Es ist schon ein Passwort vergeben. Hier kannst du ein neues setzen.' : 'Noch nicht freigeschaltet.') + ' Mindestens 8 Zeichen, Groß- und Kleinschreibung ist egal.', 'muted'));
     var t = document.createElement('input'); t.type = 'text'; t.maxLength = 40; t.id = 'kpw'; t.autocomplete = 'off'; t.setAttribute('autocapitalize', 'off'); c.appendChild(t);
     var m = el('p', '', 'muted');
@@ -286,7 +289,7 @@
       m.textContent = 'Einen Moment ...';
       api('setPassword', { kidId: k.id, password: t.value }).then(function (j) {
         if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
-        keepPwSet({ pwSet: pwSet().filter(function (x) { return x !== k.id; }).concat(k.id) });
+        keepPwSet({ pwSet: pwSet().filter(function (x) { return x !== k.id; }).concat(k.id), pwLocked: pwLocked().filter(function (x) { return x !== k.id; }) });
         t.value = ''; m.textContent = 'Gespeichert. ' + k.name + ' meldet sich jetzt mit dem Namen "' + k.name + '" und diesem Passwort an.';
       }).catch(function () { m.textContent = 'Keine Verbindung.'; });
     }));
@@ -384,7 +387,7 @@
     var mine = shared(localStorage.getItem('malefin-kids'));
     var changed = mine !== undefined && mfStable(mine) !== mfStable(base);
     api('getState', { since: version }).then(function (j) {
-      if (j.status === 401) return leave();
+      if (j.status === 401 || j.status === 423) return leave();
       if (j.status !== 200) return;
       keepPwSet(j); keepBill(j);
       var remoteNew = j.version !== version;
@@ -416,4 +419,31 @@
     });
   }
   setInterval(sync, 4000);
+
+  // Kinder werden nach 10 Minuten ohne Aktivitaet abgemeldet (wichtig bei geteilten Geraeten).
+  // Aktivitaet sind Tippen, Tasten, Scrollen, Maus und Sprachausgabe. Eine Minute vorher kommt eine Rueckfrage.
+  if (role === 'kind' && code) {
+    var IDLE_MS = 10 * 60 * 1000, WARN_MS = 60 * 1000, last = Date.now(), bar = null;
+    var touch = function () { last = Date.now(); if (bar) { bar.remove(); bar = null; } };
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'touchmove', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { if (!bar) last = Date.now(); }, { capture: true, passive: true }); });
+    var out = function () {
+      sync();
+      var n = 0, iv = setInterval(function () { if (!busy || ++n > 12) { clearInterval(iv); leave(); } }, 300);
+    };
+    var tick = function () {
+      try { if (window.speechSynthesis && window.speechSynthesis.speaking) { if (!bar) last = Date.now(); } } catch (e) {}
+      var idleFor = Date.now() - last;
+      if (idleFor >= IDLE_MS) return out();
+      if (idleFor >= IDLE_MS - WARN_MS && !bar) {
+        bar = document.createElement('div');
+        bar.setAttribute('role', 'alertdialog');
+        bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#14264d;color:#fffdf8;border-radius:18px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:17px;line-height:1.4';
+        var tx = document.createElement('span'); tx.style.flex = '1 1 240px'; tx.textContent = 'Bist du noch da? Gleich melden wir dich ab, damit niemand anderes an dein Profil kommt.'; bar.appendChild(tx);
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Ja, ich bin da'; b.style.cssText = 'background:#f0c96a;color:#14264d;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:17px;cursor:pointer';
+        b.onclick = function () { touch(); }; bar.appendChild(b); document.body.appendChild(bar);
+      }
+    };
+    setInterval(tick, 10000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  }
 })();
