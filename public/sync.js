@@ -280,6 +280,20 @@
     if (pwLocked().indexOf(k.id) >= 0) { var w = el('div', 'Gesperrt: Das Passwort wurde dreimal falsch eingegeben. Bitte unter Profil ein neues Passwort vergeben.', 'muted'); w.style.color = '#b3261e'; w.style.fontWeight = '600'; return w; }
     return el('div', pwSet().indexOf(k.id) >= 0 ? 'Zugang: Passwort vergeben' : 'Noch kein Passwort (unter Profil vergeben)', 'muted');
   };
+  // Passwort gleich beim Anlegen eines Kindes setzen (das Profil muss dafuer erst auf dem Server sein, daher Wiederholungen)
+  window.mfKidPw = function (kidId, pw, cb) {
+    var tries = 0;
+    (function go() {
+      api('setPassword', { kidId: kidId, password: pw }).then(function (j) {
+        if (j.status === 200) {
+          keepPwSet({ pwSet: pwSet().filter(function (x) { return x !== kidId; }).concat(kidId), pwLocked: pwLocked().filter(function (x) { return x !== kidId; }) });
+          cb(true); return;
+        }
+        if (j.status === 409 && ++tries < 12) { setTimeout(go, 1500); return; }
+        cb(false, j.error || 'Das hat nicht geklappt.');
+      }).catch(function () { cb(false, 'Keine Verbindung.'); });
+    })();
+  };
   window.mfPw = function (k) {
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Passwort für ' + k.name));
     if (pwLocked().indexOf(k.id) >= 0) { var lk = el('p', 'Dieses Profil ist gesperrt, weil das Passwort dreimal falsch eingegeben wurde. Vergib bitte ein neues Passwort. Danach kann ' + k.name + ' sich wieder anmelden.', 'muted'); lk.style.color = '#b3261e'; lk.style.fontWeight = '600'; c.appendChild(lk); }
