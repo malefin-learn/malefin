@@ -8,6 +8,8 @@
       .then(function (r) { return r.json().then(function (j) { j.status = r.status; return j; }); });
   }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  var FQ = '', FS = 'alle';
+  function ago(iso) { if (!iso) return 'noch nie'; var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); if (m < 2) return 'gerade eben'; if (m < 60) return 'vor ' + m + ' Min.'; var h = Math.round(m / 60); if (h < 24) return 'vor ' + h + (h === 1 ? ' Stunde' : ' Stunden'); var d = Math.round(h / 24); return 'vor ' + d + (d === 1 ? ' Tag' : ' Tagen'); }
   function fmt(x) { return x ? new Date(x).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : 'noch nie'; }
   function fday(x) { return x ? new Date(x + 'T12:00:00').toLocaleDateString('de-DE') : '-'; }
   function showLogin(msg) { $('login').hidden = false; $('list').hidden = true; $('out').hidden = true; $('lm').textContent = msg || ''; }
@@ -60,6 +62,11 @@
       if (j.status !== 200) { sessionStorage.removeItem(KEY); return showLogin(j.error || 'Das hat nicht geklappt.'); }
       $('login').hidden = true; $('list').hidden = false; $('out').hidden = false;
       var rows = $('rows'); rows.textContent = '';
+      var tb = el('div', '', 'tbar'), si = el('input'); si.type = 'search'; si.placeholder = 'Suchen nach Name oder E-Mail'; si.setAttribute('aria-label', 'Konten suchen'); si.value = FQ; tb.appendChild(si);
+      var chips = el('div', '', 'fchips'); [['alle', 'Alle'], ['aktiv', 'Aktiv'], ['gesperrt', 'Gesperrt'], ['code', 'Mit Aktionscode']].forEach(function (c) { var b = el('button', c[1], 'fc' + (FS === c[0] ? ' on' : '')); b.type = 'button'; b.onclick = function () { FS = c[0]; chips.querySelectorAll('.fc').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); filt(); }; chips.appendChild(b); });
+      tb.appendChild(chips); var cnt = el('span', '', 'muted'); tb.appendChild(cnt); rows.appendChild(tb);
+      function filt() { FQ = si.value.trim().toLowerCase(); var n = 0; rows.querySelectorAll('.card2').forEach(function (b) { var ok = (!FQ || b.dataset.q.indexOf(FQ) >= 0) && (FS === 'alle' || (FS === 'code' ? b.dataset.code === '1' : b.dataset.st === FS)); b.hidden = !ok; if (ok) n++; }); cnt.textContent = n + ' angezeigt'; }
+      si.oninput = filt; setTimeout(filt, 0);
       var off = j.accounts.filter(function (a) { return a.blocked; }).length;
       $('sum').textContent = j.accounts.length + ' Konten' + (off ? ', davon ' + off + ' gesperrt' : '') + '.';
       var pb = $('promos'); pb.textContent = '';
@@ -93,20 +100,36 @@
       ab.onclick = function () { if (!inp.value.trim()) return; ab.disabled = true; post('adminBan', { email: inp.value.trim() }).then(function (r) { if (r.status !== 200) alert(r.error || 'Das hat nicht geklappt.'); load(); }); };
       f.appendChild(inp); f.appendChild(ab); bl.appendChild(f);
       j.accounts.forEach(function (a) {
-        var box = el('div', '', 'box acc');
-        var head = el('div'); head.appendChild(el('strong', a.name || '(ohne Namen)')); head.appendChild(document.createTextNode(' '));
-        head.appendChild(el('span', a.blocked ? 'gesperrt' : 'aktiv', 'tag' + (a.blocked ? ' off' : '')));
-        box.appendChild(head); box.appendChild(el('div', a.code_family ? 'Familiencode-Zugang (ohne E-Mail-Konto)' : a.owner_email));
-        if (a.promo_code) box.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · kostenlos bis ' + fday(a.free_until) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
-        box.appendChild(el('div', 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last), 'muted'));
-        var kd = a.kinder || [];
-        var tot = kd.reduce(function (s, k) { return s + k.gesamt; }, 0);
-        box.appendChild(el('div', kd.length + (kd.length === 1 ? ' Kind' : ' Kinder') + ' · ' + tot + (tot === 1 ? ' erstellte Lernkarte' : ' erstellte Lernkarten') + ' (nur Anzahl, keine Themen)', 'muted'));
-        kd.forEach(function (k) {
-          var fs = Object.keys(k.karten).map(function (f) { return f + ' ' + k.karten[f]; }).join(', ');
-          var kl = el('div', 'Kind ' + k.nr + (k.klasse ? ' (Klasse ' + k.klasse + ')' : '') + ': ' + (k.gesamt ? k.gesamt + ' Lernkarten, ' + fs : 'noch keine Lernkarten'), 'muted');
-          kl.style.marginLeft = '14px'; box.appendChild(kl);
-        });
+        var box = el('div', '', 'box acc card2');
+        var kd = a.kinder || [], tot = kd.reduce(function (s, k) { return s + k.gesamt; }, 0);
+        box.dataset.q = ((a.name || '') + ' ' + (a.owner_email || '')).toLowerCase(); box.dataset.st = a.blocked ? 'gesperrt' : 'aktiv'; box.dataset.code = a.promo_code ? '1' : '';
+        var head = el('div', '', 'ahead'); head.tabIndex = 0; head.setAttribute('role', 'button'); head.setAttribute('aria-expanded', 'false');
+        var av = el('div', ((a.name || a.owner_email || '?').trim().charAt(0) || '?').toUpperCase(), 'avatar'); head.appendChild(av);
+        var mid = el('div', '', 'amid'); var nm = el('div'); nm.appendChild(el('strong', a.name || '(ohne Namen)')); nm.appendChild(document.createTextNode(' '));
+        nm.appendChild(el('span', a.blocked ? 'gesperrt' : 'aktiv', 'tag' + (a.blocked ? ' off' : '')));
+        if (a.promo_code) { nm.appendChild(document.createTextNode(' ')); nm.appendChild(el('span', a.promo_code, 'tag code')); }
+        mid.appendChild(nm); mid.appendChild(el('div', a.code_family ? 'Familiencode-Zugang (ohne E-Mail-Konto)' : a.owner_email, 'muted'));
+        mid.appendChild(el('div', 'Zuletzt aktiv: ' + ago(a.last), 'muted')); head.appendChild(mid);
+        var kp = el('div', '', 'akpi');
+        kp.appendChild(kpi(kd.length, kd.length === 1 ? 'Kind' : 'Kinder')); kp.appendChild(kpi(tot, tot === 1 ? 'Lernkarte' : 'Lernkarten'));
+        head.appendChild(kp); head.appendChild(el('span', '▾', 'chev')); box.appendChild(head);
+        if (kd.length) {
+          var kw = el('div', '', 'kids'), mx = Math.max.apply(null, kd.map(function (k) { return k.gesamt; }).concat([1]));
+          kd.forEach(function (k) {
+            var kr = el('div', '', 'kid'); kr.appendChild(el('span', 'Kind ' + k.nr + (k.klasse ? ' · Kl. ' + k.klasse : ''), 'kn'));
+            var bar = el('span', '', 'kbar'), fill = el('i'); fill.style.width = Math.round(100 * k.gesamt / mx) + '%'; bar.appendChild(fill); kr.appendChild(bar);
+            var ch = el('span', '', 'kch'); var fs = Object.keys(k.karten).sort(function (x, y) { return k.karten[y] - k.karten[x]; });
+            if (!fs.length) ch.appendChild(el('span', 'noch keine Lernkarten', 'muted'));
+            fs.forEach(function (f) { var c = el('span', '', 'fch'); c.appendChild(document.createTextNode(f + ' ')); c.appendChild(el('b', String(k.karten[f]))); ch.appendChild(c); });
+            kr.appendChild(ch); kw.appendChild(kr);
+          }); box.appendChild(kw);
+        }
+        var det = el('div', '', 'accbody'); det.hidden = true; box.appendChild(det);
+        var info = el('div', '', 'muted'); info.textContent = 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last); det.appendChild(info);
+        if (a.promo_code) det.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · kostenlos bis ' + fday(a.free_until) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
+        det.appendChild(el('div', 'Angezeigt wird nur die Anzahl der Lernkarten je Kind und Fach, keine Themen und keine Namen.', 'muted'));
+        function tg() { det.hidden = !det.hidden; box.classList.toggle('open', !det.hidden); head.setAttribute('aria-expanded', String(!det.hidden)); }
+        head.onclick = tg; head.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } };
         (a.members || []).forEach(function (m) {
           var mb = el('div', '', 'box'); mb.style.cssText = 'margin:8px 0 0 14px;background:#fffdf7';
           var mh = el('div'); mh.appendChild(el('strong', 'Unterkonto: ' + (m.name || '(ohne Namen)'))); mh.appendChild(document.createTextNode(' '));
@@ -131,9 +154,9 @@
             go.onclick = function () { go.disabled = true; post('adminMemberDelete', { id: m.user_id, ban: cb.checked }).then(function (r) { if (r.status !== 200) alert(r.error || 'Das hat nicht geklappt.'); load(); }); };
             mr.appendChild(f); i.focus();
           };
-          mr.appendChild(db2); box.appendChild(mb);
+          mr.appendChild(db2); det.appendChild(mb);
         });
-        var row = el('div', '', 'row'); box.appendChild(row);
+        var row = el('div', '', 'row'); det.appendChild(row);
         if (a.code_family) { rows.appendChild(box); return; }
         if (a.id === j.self) { row.appendChild(el('span', 'Das ist dein eigenes Konto.', 'muted')); rows.appendChild(box); return; }
         var b = el('button', a.blocked ? 'Entsperren' : 'Sperren'); b.type = 'button';
