@@ -71,3 +71,9 @@
 .bor{display:flex;align-items:center;gap:12px;margin:12px 0 0;color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .bor:before,.bor:after{content:'';flex:1;height:1px;background:#e6dfcf}
 .demob h2{font-size:21px;line-height:1.25}
+
+/* Weiteres Elternteil und Elternprofil Einstellungen nebeneinander */
+.eduo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.eduo>.card{margin:0}
+.eduo:empty{display:none}
+@media (max-width:760px){.eduo{grid-template-columns:1fr}}
