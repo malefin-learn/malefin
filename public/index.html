@@ -928,7 +928,7 @@ function dashNew(){var d=document.getElementById('dnew');if(!d)return;d.innerHTM
 /* Termine: Eltern tragen Klassenarbeiten ein, das Kind sieht Countdown und Sirene */
 var TTIMER=null;
 function evMs(e){return new Date(e.d+'T08:00:00').getTime();}
-function cdText(e){var ms=evMs(e)-Date.now(),dd=Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);if(dd<=0)return 'Heute ist es so weit. Du schaffst das.';if(dd===1)return 'Morgen ist es so weit.';if(ms<=0)return 'Noch '+dd+' Tage';var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return 'Noch '+d+' Tage, '+h+' Std, '+m+' Min';}
+function cdText(e){var ms=evMs(e)-Date.now(),dd=Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);if(dd<=0)return 'Heute ist es so weit. Du schaffst das.';if(dd===1)return 'Morgen ist es so weit.';if(ms<=0)return 'Noch '+dd+(dd===1?' Tag':' Tage');var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return 'Noch '+d+(d===1?' Tag, ':' Tage, ')+h+' Std, '+m+' Min';}
 function dTerm(){var d=document.getElementById('dterm');if(!d)return;d.innerHTML='';if(TTIMER){clearInterval(TTIMER);TTIMER=null;}if(!KC)return;
  var lim=function(e){var dd=Math.round((new Date(e.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);return dd>=0&&dd<=(e.t==='arbeit'?30:14);};
  var up=(KC.evs||[]).filter(function(e){return e.d>=TODAY&&lim(e);}).sort(function(a,b){return a.d<b.d?-1:1;}).slice(0,3);if(!up.length)return;
