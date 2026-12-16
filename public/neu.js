@@ -77,7 +77,7 @@
   function stepMail() {
     step(2, 'Bitte bestätige deine E-Mail', function (f) {
       add(f, 'p', 'Wir haben dir einen Link an ' + d.mail + ' geschickt. Tippe in der E-Mail auf den Link, dann geht es hier weiter.');
-      add(f, 'p', 'Nichts angekommen? Schau auch im Spam-Ordner nach. Die Mail kann ein bis zwei Minuten brauchen.', 'muted');
+      var sp = add(f, 'p', 'Schau auch im Spam-Ordner (Junk) nach. Dort landet die Mail manchmal. Sie kann ein bis zwei Minuten brauchen.'); sp.style.fontWeight = '700';
       var msg = add(f, 'p', '', 'muted'); msg.setAttribute('role', 'status');
       var again = button(f, 'Link noch einmal schicken', 'btn mute', function () {
         again.disabled = true; msg.textContent = 'Einen Moment ...';
