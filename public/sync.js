@@ -130,14 +130,27 @@
     cur.appendChild(am); cur.appendChild(ar);
     if (!bl.on) am.textContent = 'Aktuell läuft kein kostenpflichtiges Abo.';
     else {
+      var open = [];
       (typeof KIDS !== 'undefined' ? KIDS : []).forEach(function (k) {
-        var e = bl.kids[k.id]; if (!e || (e.st !== 'trialing' && e.st !== 'active')) return; n++;
-        if (e.cancel) { ar.appendChild(el('span', k.name + ': ' + billText(k) + '.', 'muted')); return; }
-        var b = btn('Abo von ' + k.name + ' kündigen', function () {}, 'btn mute');
-        window.arm(b, function () { api('billCancel', { kidId: k.id }).then(function (j) { if (j.error) { am.textContent = j.error; return; } keepBill(j); if (window.eRender) eRender(); }).catch(function () { am.textContent = 'Keine Verbindung.'; }); });
-        ar.appendChild(b);
+        var e = bl.kids[k.id]; if (!e || (e.st !== 'trialing' && e.st !== 'active')) return;
+        if (e.cancel) ar.appendChild(el('p', k.name + ': ' + billText(k) + '.', 'muted')); else open.push(k);
       });
-      am.textContent = n ? 'Sie können jederzeit kündigen. Der laufende Zeitraum bleibt nutzbar.' : 'Aktuell läuft kein kostenpflichtiges Abo.';
+      n = open.length;
+      if (n) {
+        var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Für welches Kind soll das Abo gekündigt werden?');
+        open.forEach(function (k) { var o = document.createElement('option'); o.value = k.id; o.textContent = k.name; sel.appendChild(o); });
+        var holder = el('span', '', ''), pick = function () {
+          holder.textContent = '';
+          var k = open.filter(function (x) { return x.id === sel.value; })[0];
+          var b = btn('Abo von ' + k.name + ' kündigen', function () {}, 'btn mute');
+          window.arm(b, function () { api('billCancel', { kidId: k.id }).then(function (j) { if (j.error) { am.textContent = j.error; return; } keepBill(j); if (window.eRender) eRender(); }).catch(function () { am.textContent = 'Keine Verbindung.'; }); });
+          holder.appendChild(b);
+        };
+        sel.onchange = pick; pick();
+        if (open.length > 1) { cur.appendChild(el('p', 'Für welches Kind soll das Abo gekündigt werden?', 'muted')); cur.appendChild(sel); }
+        cur.appendChild(holder);
+      }
+      am.textContent = n ? 'Sie können jederzeit kündigen. Der laufende Monat bleibt nutzbar.' : 'Aktuell läuft kein kostenpflichtiges Abo.';
     }
     // 3. Gesamtes Profil loeschen
     sec('Gesamtes Profil löschen');
