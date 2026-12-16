@@ -1280,13 +1280,15 @@ var LAENDER=['Baden-Württemberg','Bayern','Berlin','Brandenburg','Bremen','Hamb
 /* Länder mit eigenen Themendaten. Brandenburg nutzt dieselben wie Berlin. Weitere Länder kommen, sobald deren Rahmenlehrpläne eingepflegt sind. */
 var LPDATA={'Berlin':'be','Brandenburg':'be'};
 function lpTxt(k,f){var l=k&&k.land;return(f&&lpLand(l,f,k.klasse))?'Lehrplan des Landes '+l:'Berliner Rahmenlehrplan';}
-function ttCard(k){var c=el('div','','card'),t=document.createElement('table'),msg=el('p','','muted'),sc=el('div','','scroll');msg.setAttribute('role','status');c.appendChild(el('h2','Stundenplan von '+k.name));c.firstChild.style.marginTop='0';
- c.appendChild(el('p','Wählen Sie für jede Stunde das Fach. Jeder Tag endet nach seiner letzten Stunde. Die Änderung erscheint sofort im Dashboard von '+k.name+'.','muted'));
+function ttCard(k,dr){var c=el('div','','card'),t=document.createElement('table'),msg=el('p','','muted'),sc=el('div','','scroll');msg.setAttribute('role','status');c.appendChild(el('h2',dr?'Stundenplan':'Stundenplan von '+k.name));c.firstChild.style.marginTop='0';
+ if(dr)c.style.cssText='box-shadow:none;border:0;padding:0;background:none;margin:18px 0 0';
+ c.appendChild(el('p',dr?'Tragen Sie hier gleich den Stundenplan ein. Wählen Sie für jede Stunde das Fach. Das ist freiwillig und lässt sich später im Profil ändern. Tragen Sie nichts ein, macht Malefin einen Vorschlag aus den Fächern.':'Wählen Sie für jede Stunde das Fach. Jeder Tag endet nach seiner letzten Stunde. Die Änderung erscheint sofort im Dashboard von '+k.name+'.','muted'));
  function len(d){for(var p=8;p>=0;p--)if(k.tt[d][p])return p+1;return 0;}
- var n=DAYS.map(len);
+ function nl(d){var l=len(d);return dr?Math.max(l,6):l;}
+ var n=DAYS.map(nl);
  t.className='tv ttm d0';var dt=el('div','','daytabs');DAYS.forEach(function(d,x){var b=btn(d,function(){t.className='tv ttm d'+x;[].forEach.call(dt.children,function(o,j){o.className='vc'+(j===x?' act':'');});},'vc'+(x?'':' act'));dt.appendChild(b);});c.appendChild(dt);
  function cell(d,x,i){var td=el('td');if(i>=n[x])return td;var sl=document.createElement('select'),cur=k.tt[d][i];sl.setAttribute('aria-label',d+', '+(i+1)+'. Stunde');sl.add(new Option('frei',''));k.faecher.forEach(function(f){sl.add(new Option((FI[f]||'')+' '+f,f));});if(cur&&k.faecher.indexOf(cur)<0)sl.add(new Option(cur,cur));sl.value=cur||'';
-  sl.onchange=function(){k.tt[d][i]=sl.value;msg.textContent=save()?'Gespeichert. '+d+', '+(i+1)+'. Stunde.':'Der Speicher des Browsers ist voll.';if(!sl.value&&i===n[x]-1){n[x]=len(d);draw();}if(k===KC){ttView();fachBadges();}};td.appendChild(sl);return td;}
+  sl.onchange=function(){k.tt[d][i]=sl.value;if(dr)msg.textContent='Noch nicht gespeichert. Erst mit „Speichern“ unten wird alles übernommen.';else msg.textContent=save()?'Gespeichert. '+d+', '+(i+1)+'. Stunde.':'Der Speicher des Browsers ist voll.';if(!sl.value&&i===n[x]-1){n[x]=nl(d);draw();}if(!dr&&k===KC){ttView();fachBadges();}};td.appendChild(sl);return td;}
  function draw(){t.innerHTML='';var hr=el('tr'),max=Math.max.apply(null,n),i;hr.appendChild(el('th','Stunde'));DAYS.forEach(function(d){hr.appendChild(el('th',d));});t.appendChild(hr);
   for(i=0;i<max;i++)(function(i){var r=el('tr');r.appendChild(el('td',(i+1)+'.'));DAYS.forEach(function(d,x){r.appendChild(cell(d,x,i));if(i>=n[x])r.classList.add('off'+x);});t.appendChild(r);})(i);
   var last=el('tr');last.appendChild(el('td',''));DAYS.forEach(function(d,x){var td=el('td');if(n[x]<9){var b=btn('+ Stunde',function(){n[x]++;draw();},'vc');b.setAttribute('aria-label','Weitere Stunde am '+d);td.appendChild(b);}last.appendChild(td);});t.appendChild(last);}
@@ -1870,21 +1872,31 @@ function kidForm(){var k=EDIT==='new'?null:kidById(EDIT),c=el('div','','card'),i
  var SFORM=['Grundschule','Gymnasium','Gesamt-, Gemeinschafts-, Sekundar-, Oberschule oder Stadtteilschule','Realschule, Regelschule oder Mittelschule','Hauptschule'];
  var sfl=el('label','Schulform (ab Klasse 5)'),sf=document.createElement('select');sf.id='ksf';sf.add(new Option('Bitte wählen',''));SFORM.forEach(function(l){sf.add(new Option(l,l));});sf.value=k&&k.schule?k.schule:'';
  function sfShow(){var kl=+kk.value,need=kl>=5&&!(kl<=6&&(bl.value==='Berlin'||bl.value==='Brandenburg'));sfl.style.display=sf.style.display=need?'':'none';}
- function lfAdd(){(LANDFACH[bl.value]||[]).forEach(function(f){addSubj(f);if(![].slice.call(ch.querySelectorAll('input')).some(function(i){return i.value===f;}))chip(f,false);});}
+ function lfAdd(){(LANDFACH[bl.value]||[]).forEach(function(f){addSubj(f);if(![].slice.call(ch.querySelectorAll('input')).some(function(i){return i.value===f;}))chip(f,false);});fillExtra();}
  kk.onchange=sfShow;bl.onchange=function(){sfShow();lfAdd();};c.appendChild(sfl);c.appendChild(sf);sfShow();
  c.appendChild(el('label','Fächer'));var ch=el('div','','chips');ch.style.margin='6px 0 12px';function chip(f,on){var l=el('label','','chip'),x=document.createElement('input');x.type='checkbox';x.value=f;x.checked=on;l.appendChild(x);l.appendChild(el('span',(FI[f]||'')+' '+f));ch.appendChild(l);}
  (k?k.faecher:SUBJ).forEach(function(f){chip(f,k?true:['Mathe','Deutsch'].indexOf(f)>=0);});c.appendChild(ch);
  var ex=el('div');
- ex.appendChild(el('label','Weiteres Fach, das hier fehlt'));var nf=document.createElement('input');nf.type='text';nf.maxLength=20;nf.id='nf';ex.appendChild(nf);
- ex.appendChild(btn('Fach hinzufügen',function(){var f=addSubj(nf.value);if(!f)return;var x=[].slice.call(ch.querySelectorAll('input')).filter(function(i){return i.value===f;})[0];if(x)x.checked=true;else chip(f,true);nf.value='';},'btn mute'));
+ ex.appendChild(el('label','Weiteres Fach, das hier fehlt'));
+ var EXTRAF=['AG','Biologie','Chemie','Chor','Darstellendes Spiel','Erdkunde','Ethik','Förderunterricht','Geschichte','Hauswirtschaft','Informatik','Italienisch','Klassenrat','Latein','Lernzeit','Mittagspause','Orchester','Pause','Philosophie','Physik','Politik','Projekt','Russisch','Schach','Spanisch','Technik','Textiles Gestalten','Werken','Wirtschaft'];
+ var nfs=document.createElement('select');nfs.id='nfs';nfs.setAttribute('aria-label','Weiteres Fach wählen');
+ var nf=document.createElement('input');nf.type='text';nf.maxLength=20;nf.id='nf';nf.hidden=true;nf.setAttribute('aria-label','Name des Fachs');
+ function fillExtra(){nfs.innerHTML='';nfs.add(new Option('Fach auswählen …',''));EXTRAF.filter(function(f){return !SUBJ.some(function(y){return y.toLowerCase()===f.toLowerCase();});}).forEach(function(f){nfs.add(new Option(emojiFor(f)+' '+f,f));});nfs.add(new Option('Anderes Fach, selbst eintragen …','__x'));}
+ function addF(v){var f=addSubj(v);if(!f)return false;var x=[].slice.call(ch.querySelectorAll('input')).filter(function(i){return i.value===f;})[0];if(x)x.checked=true;else chip(f,true);fillExtra();ttRe();return true;}
+ var nfb=btn('Fach hinzufügen',function(){if(addF(nf.value)){nf.value='';nf.hidden=nfb.hidden=true;}},'btn mute');nfb.hidden=true;
+ nfs.onchange=function(){var v=nfs.value;if(v==='__x'){nf.hidden=nfb.hidden=false;nf.focus();return;}nf.hidden=nfb.hidden=true;if(v)addF(v);};
+ fillExtra();ex.appendChild(nfs);ex.appendChild(nf);ex.appendChild(nfb);
  if(k){ex.hidden=true;var mf=btn('+ Fach ergänzen',function(){SUBJ.forEach(function(f){if(k.faecher.indexOf(f)<0)chip(f,false);});ex.hidden=false;mf.hidden=true;},'btn mute');c.appendChild(mf);}
  c.appendChild(ex);
+ var dk=null,tw0=null;
+ function ttRe(){if(!dk)return;dk.faecher=[].slice.call(ch.querySelectorAll('input:checked')).map(function(x){return x.value;});syncTT(dk);tw0.innerHTML='';tw0.appendChild(ttCard(dk,true));}
+ if(!k){dk={name:'',faecher:[],tt:{}};DAYS.forEach(function(d){dk.tt[d]=['','','','','',''];});tw0=el('div');c.appendChild(tw0);ch.addEventListener('change',ttRe);ttRe();}
  c.appendChild(el('p','Bitte nur einen Vornamen oder Spitznamen eintragen. Keine Nachnamen und keine weiteren persönlichen Angaben.','priv'));
  var m=el('p','','muted');m.setAttribute('role','alert');m.style.margin='0 0 10px';
  var r=el('div','','eacts');r.appendChild(btn('Speichern',function(){var nm=n.value.trim(),fs=[].slice.call(ch.querySelectorAll('input:checked')).map(function(x){return x.value;});
   if(!nm){m.textContent='Bitte einen Namen eintragen.';return;}if(!k&&!bl.value){m.textContent='Bitte das Bundesland wählen.';return;}if(sf.style.display!=='none'&&!sf.value){m.textContent='Bitte die Schulform wählen.';return;}if(!fs.length){m.textContent='Bitte mindestens ein Fach wählen.';return;}
   var kl=+kk.value;if(k){var old=k.klasse;k.name=nm.slice(0,30);k.klasse=kl;if(bl.value)k.land=bl.value;k.schule=sf.style.display==='none'?'':sf.value;if(old!==kl)k.alter=Math.min(16,kl+5);k.faecher=fs;syncTT(k);if(k===KC){profFill();ttView();fachBadges();}if(!save())EMSG='Gespeichert, aber der Speicher des Browsers ist fast voll.';else EMSG='Die Änderungen für '+k.name+' sind gespeichert.';EM=k.id;}
-  else{var nk=normKid({name:nm,klasse:kl,faecher:fs,land:bl.value,schule:sf.style.display==='none'?'':sf.value});var phk=KIDS.length===1&&isPh(KIDS[0])?KIDS[0]:null;KIDS.push(nk);if(phk){KIDS.splice(KIDS.indexOf(phk),1);useKid(nk);}EM=nk.id;EMSG='Das Profil für '+nk.name+' ist angelegt. Der Stundenplan ist ein Vorschlag aus den Fächern. Er lässt sich im Profil des Kindes ändern.';save();if(window.mfBillOn&&mfBillOn()){setTimeout(function(){mfBillApply(nk);},300);}}
+  else{if(dk){dk.faecher=fs;syncTT(dk);}var dkF=!!dk&&DAYS.some(function(d){return dk.tt[d].some(Boolean);});var nk=normKid({name:nm,klasse:kl,faecher:fs,land:bl.value,schule:sf.style.display==='none'?'':sf.value,tt:dkF?dk.tt:undefined});var phk=KIDS.length===1&&isPh(KIDS[0])?KIDS[0]:null;KIDS.push(nk);if(phk){KIDS.splice(KIDS.indexOf(phk),1);useKid(nk);}EM=nk.id;EMSG='Das Profil für '+nk.name+' ist angelegt. '+(dkF?'Der Stundenplan ist gespeichert. Sie können ihn im Profil des Kindes ändern.':'Der Stundenplan ist ein Vorschlag aus den Fächern. Er lässt sich im Profil des Kindes ändern.');save();if(window.mfBillOn&&mfBillOn()){setTimeout(function(){mfBillApply(nk);},300);}}
   EDIT=null;lkFill();eRender();}));r.appendChild(btn('Abbrechen',function(){EDIT=null;eRender();},'btn mute'));
   if(k){var tw=el('div'),tb=btn('Änderungen am Stundenplan vornehmen',function(){if(tw.firstChild){tw.innerHTML='';tb.textContent='Änderungen am Stundenplan vornehmen';tb.setAttribute('aria-expanded','false');}else{tw.appendChild(ttCard(k));tb.textContent='Stundenplan wieder einklappen';tb.setAttribute('aria-expanded','true');}},'btn mute');tb.setAttribute('aria-expanded','false');r.appendChild(tb);c.appendChild(m);c.appendChild(r);c.appendChild(tw);return c;}
   c.appendChild(m);c.appendChild(r);return c;}
