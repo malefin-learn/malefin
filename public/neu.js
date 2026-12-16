@@ -92,6 +92,8 @@
         }).catch(function () { msg.textContent = 'Keine Verbindung.'; again.disabled = false; });
       });
       if (!d.invite) button(f, 'E-Mail-Adresse ändern', 'btn mute', stepData);
+      var hb = add(f, 'p', 'Öffnest du den Link auf dem Handy, legst du dort dein Passwort fest. Danach meldest du dich hier mit E-Mail und Passwort an.', 'muted'); hb.style.marginTop = '14px';
+      button(f, 'Zurück zur Anmeldung', 'btn mute', back);
     }, function () {});
   }
   function stepPassword(token, reset) {
