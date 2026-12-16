@@ -80,6 +80,7 @@ async function familyFor(user) {
     const meta = user.user_metadata || {};
     const rnd = () => sha(randomBytes(24).toString('hex'));
     const promo = meta.promo ? await promoRedeem(meta.promo) : null;
+    if (!promo && TEST_MODE) { const e = new Error('nopromo'); e.nopromo = true; throw e; }
     usedPromo = promo ? promo.code : null;
     try {
       [fam] = await db('families', 'POST', { ...(promo ? { promo_code: promo.code, free_until: promo.free_until, max_kids: promo.max_kids } : {}), name: String(meta.name || user.email).slice(0, 60), parent_hash: rnd(), child_hash: rnd(), owner_id: user.id, owner_email: user.email, consent_at: meta.consent_at || null });
@@ -214,7 +215,12 @@ async function newSession(familyId, userId) {
 }
 
 // ---- Stripe: ein Abo je Kind (nur aktiv, wenn STRIPE_SECRET_KEY und STRIPE_PRICE_ID gesetzt sind) ----
-const billOn = () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID);
+// TESTMODUS (Schalter): true = Registrierung nur mit Gutscheincode, hoechstens 2 Kinder, keine Zahlung.
+// false = voller Betrieb mit Stripe. Die Stripe-Anbindung, die Umgebungsvariablen und alle Abo-Daten bleiben unveraendert.
+// Rueckkehr zum Stand mit Zahlung: TEST_MODE auf false setzen (oder Git-Tag stand-mit-zahlung-2026-12-16).
+const TEST_MODE = true;
+const TEST_MAX_KIDS = 2;
+const billOn = () => !TEST_MODE && Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID);
 const BILL_OK = ['trialing', 'active', 'past_due'];
 const billEntryOk = (e) => e.st === 'promo' ? String(e.end || '').slice(0, 10) >= today() : BILL_OK.includes(e.st) && !(e.cancel && e.end && Date.parse(e.end) < Date.now());
 function formEnc(o, p = '') {
@@ -232,7 +238,7 @@ async function stripe(method, path, params) {
   if (!r.ok) throw new Error(`stripe ${r.status} ${String(j.error?.message || '').slice(0, 200)}`);
   return j;
 }
-const billView = (state) => ({ on: billOn(), kids: Object.fromEntries(Object.entries(state?._bill?.kids || {}).map(([id, e]) => [id, { st: e.st, end: e.end || null, trial: e.trial || null, cancel: Boolean(e.cancel) }])) });
+const billView = (state) => ({ on: billOn(), test: TEST_MODE, cap: TEST_MODE ? TEST_MAX_KIDS : 0, kids: Object.fromEntries(Object.entries(state?._bill?.kids || {}).map(([id, e]) => [id, { st: e.st, end: e.end || null, trial: e.trial || null, cancel: Boolean(e.cancel) }])) });
 async function billSyncEntry(e) {
   if (!e.sub && e.chk) {
     const c = await stripe('GET', `checkout/sessions/${e.chk}`);
@@ -286,7 +292,7 @@ async function billPatch(familyId, fn) {
 async function parentStart(familyId, session, owner) {
   const [row] = await db(`families?id=eq.${familyId}&select=state,state_version,promo_code,free_until,max_kids`);
   const { _pw, _bill, ...shared } = row.state || {};
-  const plan = row.promo_code ? { code: row.promo_code, until: row.free_until, maxKids: row.max_kids } : null;
+  const plan = row.promo_code ? { code: row.promo_code, until: row.free_until, maxKids: TEST_MODE ? Math.min(TEST_MAX_KIDS, row.max_kids || TEST_MAX_KIDS) : row.max_kids } : null;
   return { role: 'eltern', session, version: row.state_version, state: row.state ? shared : undefined, pwSet: Object.keys(_pw || {}), pwLocked: Object.keys(_pw || {}).filter((id) => _pw[id]?.locked), plan, bill: billView(row.state), owner: owner !== false };
 }
 
@@ -380,6 +386,7 @@ export default async function handler(req, res) {
   try {
     if (req.method !== 'POST') return fail(405, 'Nur POST');
     const { code, pw, action, data = {} } = req.body || {};
+    if (action === 'cfg') return res.status(200).json({ test: TEST_MODE, cap: TEST_MODE ? TEST_MAX_KIDS : 0 });
     if (['regStart', 'regFinish', 'login', 'forgot'].includes(action)) {
       const email = String(data.email || '').trim().toLowerCase().slice(0, 200);
       const home = SITES.includes(req.headers?.origin) ? req.headers.origin : SITES[0];
@@ -398,6 +405,7 @@ export default async function handler(req, res) {
           if (String(inv.email).toLowerCase() !== email) return fail(400, 'Diese Einladung gilt für eine andere E-Mail-Adresse.');
         }
         const promoIn = action === 'regStart' && !inviteIn ? String(data.promo || '').trim().toUpperCase().slice(0, 40) : '';
+        if (TEST_MODE && action === 'regStart' && !inviteIn && !promoIn) return fail(400, 'Wir sind im Testmodus. Die Registrierung ist nur mit Gutscheincode möglich. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.');
         if (promoIn) { const pr = await promoLookup(promoIn); if (!pr.row) return fail(400, pr.err); }
         if (action === 'regStart' && await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
         const r = action === 'regStart'
@@ -824,7 +832,8 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         // Stundenplan und Faecher pflegen nur die Eltern
         next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher, sp: k.sp } : k)) };
       } else {
-        if (!billOn() && family.max_kids && state.kids.length > family.max_kids && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, `Mit deinem Gutscheincode sind bis zu ${family.max_kids} Kinder möglich.`);
+        const kidCap = TEST_MODE ? Math.min(TEST_MAX_KIDS, family.max_kids || TEST_MAX_KIDS) : (!billOn() && family.max_kids) || 0;
+        if (kidCap && state.kids.length > kidCap && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, TEST_MODE ? `Im Testmodus sind bis zu ${kidCap} Kinder möglich.` : `Mit deinem Gutscheincode sind bis zu ${kidCap} Kinder möglich.`);
         const keep = Object.entries(row.state?._pw || {}).filter(([id]) => state.kids.some((k) => k.id === id));
         const { _pw: _a, _bill: _b, ...clean } = state;
         let bill = row.state?._bill;

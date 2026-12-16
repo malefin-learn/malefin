@@ -42,6 +42,10 @@
   function show() { loginCard.hidden = true; box.hidden = false; box.scrollIntoView({ block: 'center' }); }
   function back() { box.hidden = true; loginCard.hidden = false; }
 
+  // Testmodus: Der Server sagt, ob die Registrierung nur mit Gutscheincode moeglich ist
+  var cfg = { test: false };
+  window.mfCfgReady = fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cfg', data: {} }) })
+    .then(function (r) { return r.json(); }).then(function (j) { cfg = j || cfg; var b = document.getElementById('testbanner'); if (b) b.hidden = !cfg.test; }).catch(function () {});
   function stepData() {
     var n, m, pr, msg, c, a18, go;
     step(1, d.invite ? 'Einladung annehmen' : 'Registrierung für Eltern', function (f) {
@@ -49,10 +53,10 @@
       n = field(f, 'rname', 'Dein Name', 'text', { autocomplete: 'name', maxlength: 60 });
       m = field(f, 'rmail', 'Deine E-Mail-Adresse', 'email', { autocomplete: 'email', maxlength: 120 });
       n.value = d.name || ''; m.value = d.mail || '';
-      pr = field(f, 'rpromo', 'Gutscheincode (falls vorhanden)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
+      pr = field(f, 'rpromo', cfg.test ? 'Gutscheincode (Pflichtfeld)' : 'Gutscheincode (falls vorhanden)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
       pr.value = d.promo || '';
-      pr.required = false;
-      var ph = add(f, 'p', 'Du hast keinen Code? Dann kannst du dich trotzdem registrieren. Kinder legst du später an und schaltest sie dann kostenpflichtig frei oder mit einem Gutscheincode.', 'muted'); ph.id = 'rpromohint'; if (d.invite) { ph.hidden = true; }
+      pr.required = Boolean(cfg.test && !d.invite);
+      var ph = add(f, 'p', cfg.test ? 'Im Testmodus geht die Registrierung nur mit Gutscheincode. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.' : 'Du hast keinen Code? Dann kannst du dich trotzdem registrieren. Kinder legst du später an und schaltest sie dann kostenpflichtig frei oder mit einem Gutscheincode.', 'muted'); ph.id = 'rpromohint'; if (d.invite) { ph.hidden = true; }
       if (d.invite) { m.readOnly = true; pr.hidden = true; pr.previousSibling.hidden = true; }
       var l = add(f, 'label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
       c = add(l, 'input'); c.type = 'checkbox'; c.required = true; c.id = 'rok'; c.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
@@ -67,6 +71,7 @@
       button(f, 'Zurück zur Anmeldung', 'btn mute', back);
     }, function () {
       d.name = n.value.trim(); d.mail = m.value.trim(); d.promo = pr.value.trim();
+      if (cfg.test && !d.invite && !d.promo) { msg.textContent = 'Wir sind im Testmodus. Bitte gib deinen Gutscheincode ein. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.'; return; }
       msg.textContent = 'Einen Moment ...'; go.disabled = true;
       post('regStart', { name: d.name, email: d.mail, consent: c.checked, adult: a18.checked, promo: d.promo, invite: d.invite || '' }).then(function (j) {
         if (j.status !== 200) { msg.textContent = j.error || 'Das hat nicht geklappt.'; go.disabled = false; return; }

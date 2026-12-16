@@ -252,6 +252,7 @@
     }).catch(function () { window.mfBillSlot = null; window.mfBillChoose(k); });
   };
   window.mfBillOn = function () { return bill().on; };
+  window.mfTestCap = function () { var b = bill(); return b.test ? (b.cap || 0) : 0; };
   window.mfBillCard = function (k) {
     var f = document.createDocumentFragment(), b = bill(), e = b.kids[k.id];
     if (!b.on || !e) return f;

@@ -98,3 +98,6 @@ html{scroll-behavior:smooth}
 
 #login-wrap section:focus,#login-wrap section:focus-visible,#login-wrap [tabindex='-1']:focus,#login-wrap [tabindex='-1']:focus-visible{outline:none!important;box-shadow:none}
 .sp-nad{background:linear-gradient(135deg,#fff6dc,#ffe9ad)!important;color:#0b1730!important;border:1px solid #f0d58a;box-shadow:0 8px 22px rgba(224,160,40,.18)}.sp-nad b{color:#0b1730!important}.sp-nad p{color:#3a4560!important}
+
+.testbanner{background:#0b1730;color:#fdf1d6;text-align:center;font-weight:600;font-size:15px;line-height:1.4;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.testbanner[hidden]{display:none}
