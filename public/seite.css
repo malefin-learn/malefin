@@ -6,7 +6,7 @@ h1,h2{font-family:SpHead,system-ui,sans-serif;line-height:1.2}
 a{color:#8a620f;overflow-wrap:anywhere}
 .sp-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#fffdf8;box-shadow:0 1px 8px rgba(11,23,48,.07)}
 .sp-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:10px 20px}
-.sp-bar img{display:block;height:44px;width:auto;max-width:54vw;object-fit:contain;mix-blend-mode:multiply}
+.sp-bar img{display:block;height:54px;width:auto;max-width:54vw;object-fit:contain;mix-blend-mode:multiply}
 .sp-top nav{display:flex;gap:22px;align-items:center}.sp-top nav a{color:#0b1730;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .sp-top nav .sp-cta-sm{background:#0b1730;color:#fff;border-radius:999px;padding:7px 18px}.sp-top nav .sp-opt{display:none}
 .hero{position:relative;text-align:center;padding:30px 20px 70px;background:linear-gradient(180deg,#fffdf8,#fdf1d6);overflow:hidden;isolation:isolate}
