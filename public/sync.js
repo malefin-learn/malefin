@@ -159,7 +159,7 @@
     // 4. Support
     sec('Kontakt zum Support');
     cur.appendChild(el('p', 'Fragen, Probleme oder Wünsche? Wir helfen gern.', 'muted'));
-    var a = document.createElement('a'); a.href = 'mailto:kontakt@malefin.de?subject=Malefin%20Support'; a.className = 'btn mute'; a.textContent = 'Support per E-Mail kontaktieren'; a.style.display = 'inline-block'; a.style.textDecoration = 'none';
+    var a = document.createElement('a'); a.href = 'mailto:kontakt@malefin.de?subject=Malefin%20Support'; a.className = 'btn'; a.textContent = 'Support per E-Mail kontaktieren'; a.style.display = 'inline-block'; a.style.textDecoration = 'none';
     cur.appendChild(a);
     f.appendChild(c); return f;
   };
