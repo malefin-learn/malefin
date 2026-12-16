@@ -122,9 +122,10 @@
             if (!fs.length) ch.appendChild(el('span', 'noch keine Lernkarten', 'muted'));
             fs.forEach(function (f) { var c = el('span', '', 'fch'); c.appendChild(document.createTextNode(f + ' ')); c.appendChild(el('b', String(k.karten[f]))); ch.appendChild(c); });
             kr.appendChild(ch); kw.appendChild(kr);
-          }); box.appendChild(kw);
+          }); box.__kw = kw;
         }
         var det = el('div', '', 'accbody'); det.hidden = true; box.appendChild(det);
+        if (box.__kw) det.appendChild(box.__kw);
         var info = el('div', '', 'muted'); info.textContent = 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last); det.appendChild(info);
         if (a.promo_code) det.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · kostenlos bis ' + fday(a.free_until) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
         det.appendChild(el('div', 'Angezeigt wird nur die Anzahl der Lernkarten je Kind und Fach, keine Themen und keine Namen.', 'muted'));
