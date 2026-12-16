@@ -102,11 +102,16 @@
     if (!code || sessionStorage.getItem('mf-role') !== 'eltern') return f;
     var owner = sessionStorage.getItem('mf-owner') !== '0';
     var c = el('div', '', 'card'); c.id = 'mfset'; c.appendChild(el('h2', 'Elternprofil Einstellungen'));
-    function sec(title) { var h = el('h3', title); h.style.margin = '18px 0 4px'; c.appendChild(h); }
+    var cur = c;
+    function sec(title) {
+      var d = document.createElement('details'); d.style.cssText = 'border-top:1px solid #e8e2d4;padding:10px 0';
+      var sm = document.createElement('summary'); sm.style.cssText = 'cursor:pointer;font-weight:700;font-size:1.05em;list-style:revert';
+      sm.textContent = title; d.appendChild(sm); c.appendChild(d); cur = d;
+    }
     function row() { var r = el('div', '', 'eacts'); r.style.margin = '6px 0'; return r; }
     // 1. Elternteil entfernen
     sec('Weiteres Elternteil entfernen');
-    var pm = el('p', 'Wird geladen ...', 'muted'), pr = row(); c.appendChild(pm); c.appendChild(pr);
+    var pm = el('p', 'Wird geladen ...', 'muted'), pr = row(); cur.appendChild(pm); cur.appendChild(pr);
     if (!owner) pm.textContent = 'Das kann nur das Elternteil, das die Familie angelegt hat.';
     else api('parentsList', {}).then(function (j) {
       if (j.status !== 200) { pm.textContent = ''; return; }
@@ -122,7 +127,7 @@
     // 2. Abo kuendigen
     sec('Abo kündigen');
     var bl = bill(), am = el('p', '', 'muted'), ar = row(), n = 0;
-    c.appendChild(am); c.appendChild(ar);
+    cur.appendChild(am); cur.appendChild(ar);
     if (!bl.on) am.textContent = 'Aktuell läuft kein kostenpflichtiges Abo.';
     else {
       (typeof KIDS !== 'undefined' ? KIDS : []).forEach(function (k) {
@@ -136,12 +141,12 @@
     }
     // 3. Gesamtes Profil loeschen
     sec('Gesamtes Profil löschen');
-    if (!owner || code.indexOf('s-') !== 0) c.appendChild(el('p', 'Das kann nur das Elternteil, das die Familie angelegt hat.', 'muted'));
+    if (!owner || code.indexOf('s-') !== 0) cur.appendChild(el('p', 'Das kann nur das Elternteil, das die Familie angelegt hat.', 'muted'));
     else {
-      c.appendChild(el('p', 'Löscht Ihr Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Laufende Abos enden damit, es wird nichts mehr abgebucht. Der bereits bezahlte laufende Monat wird nicht erstattet. Zur Bestätigung tippen Sie LÖSCHEN.', 'muted'));
-      var t = document.createElement('input'); t.type = 'text'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Zur Bestätigung LÖSCHEN eintippen'); c.appendChild(t);
+      cur.appendChild(el('p', 'Löscht Ihr Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Laufende Abos enden damit, es wird nichts mehr abgebucht. Der bereits bezahlte laufende Monat wird nicht erstattet. Zur Bestätigung tippen Sie LÖSCHEN.', 'muted'));
+      var t = document.createElement('input'); t.type = 'text'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Zur Bestätigung LÖSCHEN eintippen'); cur.appendChild(t);
       var m = el('p', '', 'muted');
-      c.appendChild(btn('Konto endgültig löschen', function () {
+      cur.appendChild(btn('Konto endgültig löschen', function () {
         if (t.value.trim() !== 'LÖSCHEN') { m.textContent = 'Bitte tippen Sie genau LÖSCHEN.'; return; }
         m.textContent = 'Einen Moment ...';
         api('deleteAccount', { confirm: 'LÖSCHEN' }).then(function (j) {
@@ -149,13 +154,13 @@
           sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload();
         }).catch(function () { m.textContent = 'Keine Verbindung.'; });
       }, 'btn mute'));
-      c.appendChild(m);
+      cur.appendChild(m);
     }
     // 4. Support
     sec('Kontakt zum Support');
-    c.appendChild(el('p', 'Fragen, Probleme oder Wünsche? Wir helfen gern.', 'muted'));
+    cur.appendChild(el('p', 'Fragen, Probleme oder Wünsche? Wir helfen gern.', 'muted'));
     var a = document.createElement('a'); a.href = 'mailto:kontakt@malefin.de?subject=Malefin%20Support'; a.className = 'btn mute'; a.textContent = 'Support per E-Mail kontaktieren'; a.style.display = 'inline-block'; a.style.textDecoration = 'none';
-    c.appendChild(a);
+    cur.appendChild(a);
     f.appendChild(c); return f;
   };
 
