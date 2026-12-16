@@ -84,10 +84,7 @@
         if (j.status !== 200) return;
         list.textContent = '';
         row((j.ownerName || 'Du') + (j.ownerEmail ? ' (' + j.ownerEmail + ')' : '') + ': Hauptkonto');
-        j.members.forEach(function (x) { row((x.name || 'Elternteil') + ' (' + x.email + '): verbunden', 'Zugang entfernen', j.owner ? function () {
-          if (!confirm((x.name || 'Dieses Elternteil') + ' verliert den Zugang zur Familie. Fortfahren?')) return;
-          api('memberRemove', { id: x.id }).then(function () { load(); });
-        } : null); });
+        j.members.forEach(function (x) { row((x.name || 'Elternteil') + ' (' + x.email + '): verbunden'); });
         j.invites.forEach(function (x) { row(x.name + ' (' + x.email + '): eingeladen, wartet auf Registrierung', 'Zurückziehen', j.owner ? function () {
           api('inviteCancel', { id: x.id }).then(function () { load(); });
         } : null); });
@@ -96,26 +93,70 @@
       });
     }
     c.appendChild(el('p', owner ? 'Das zweite Elternteil bekommt eine Einladung per E-Mail und sieht danach dieselben Kinder und denselben Lernstand.' : 'Ihr beide seht dieselben Kinder und denselben Lernstand.', 'muted'));
-    c.appendChild(list); c.appendChild(form); c.appendChild(m); load();
+    c.appendChild(list); c.appendChild(form); c.appendChild(m); load(); window.mfInvRefresh = function () { load(); };
     f.appendChild(c); return f;
   };
-  // Eltern mit E-Mail-Konto koennen ihr Konto samt allen Daten selbst loeschen
-  window.mfDelAcc = function () {
+  // Elternprofil Einstellungen: Elternteil entfernen, Abo kuendigen, Profil loeschen, Support
+  window.mfSettings = function () {
     var f = document.createDocumentFragment();
-    if (!code || code.indexOf('s-') !== 0 || sessionStorage.getItem('mf-owner') === '0') return f;
-    var c = el('div', '', 'card'); c.appendChild(el('h2', 'Konto löschen'));
-    c.appendChild(el('p', 'Löscht dein Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Zur Bestätigung tippe LÖSCHEN.', 'muted'));
-    var t = document.createElement('input'); t.type = 'text'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Zur Bestätigung LÖSCHEN eintippen'); c.appendChild(t);
-    var m = el('p', '', 'muted');
-    var b = btn('Konto endgültig löschen', function () {
-      if (t.value.trim() !== 'LÖSCHEN') { m.textContent = 'Bitte tippe genau LÖSCHEN.'; return; }
-      m.textContent = 'Einen Moment ...';
-      api('deleteAccount', { confirm: 'LÖSCHEN' }).then(function (j) {
-        if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
-        sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload();
-      }).catch(function () { m.textContent = 'Keine Verbindung.'; });
-    }, 'btn mute');
-    c.appendChild(b); c.appendChild(m); f.appendChild(c); return f;
+    if (!code || sessionStorage.getItem('mf-role') !== 'eltern') return f;
+    var owner = sessionStorage.getItem('mf-owner') !== '0';
+    var c = el('div', '', 'card'); c.id = 'mfset'; c.appendChild(el('h2', 'Elternprofil Einstellungen'));
+    function sec(title) { var h = el('h3', title); h.style.margin = '18px 0 4px'; c.appendChild(h); }
+    function row() { var r = el('div', '', 'eacts'); r.style.margin = '6px 0'; return r; }
+    // 1. Elternteil entfernen
+    sec('Weiteres Elternteil entfernen');
+    var pm = el('p', 'Wird geladen ...', 'muted'), pr = row(); c.appendChild(pm); c.appendChild(pr);
+    if (!owner) pm.textContent = 'Das kann nur das Elternteil, das die Familie angelegt hat.';
+    else api('parentsList', {}).then(function (j) {
+      if (j.status !== 200) { pm.textContent = ''; return; }
+      pr.textContent = '';
+      if (!j.members.length) { pm.textContent = 'Es ist kein weiteres Elternteil verbunden.'; return; }
+      pm.textContent = 'Das entfernte Elternteil verliert sofort den Zugang zur Familie. Die Kinder und der Lernstand bleiben erhalten.';
+      j.members.forEach(function (x) {
+        var b = btn('Zugang von ' + (x.name || x.email) + ' entfernen', function () {}, 'btn mute');
+        window.arm(b, function () { pm.textContent = 'Einen Moment ...'; api('memberRemove', { id: x.id }).then(function (r) { pm.textContent = r.status === 200 ? 'Der Zugang wurde entfernt.' : (r.error || 'Das hat nicht geklappt.'); if (r.status === 200) pr.textContent = ''; if (window.mfInvRefresh) window.mfInvRefresh(); }).catch(function () { pm.textContent = 'Keine Verbindung.'; }); });
+        pr.appendChild(b);
+      });
+    }).catch(function () { pm.textContent = ''; });
+    // 2. Abo kuendigen
+    sec('Abo kündigen');
+    var bl = bill(), am = el('p', '', 'muted'), ar = row(), n = 0;
+    c.appendChild(am); c.appendChild(ar);
+    if (!bl.on) am.textContent = 'Aktuell läuft kein kostenpflichtiges Abo.';
+    else {
+      (typeof KIDS !== 'undefined' ? KIDS : []).forEach(function (k) {
+        var e = bl.kids[k.id]; if (!e || (e.st !== 'trialing' && e.st !== 'active')) return; n++;
+        if (e.cancel) { ar.appendChild(el('span', k.name + ': ' + billText(k) + '.', 'muted')); return; }
+        var b = btn('Abo von ' + k.name + ' kündigen', function () {}, 'btn mute');
+        window.arm(b, function () { api('billCancel', { kidId: k.id }).then(function (j) { if (j.error) { am.textContent = j.error; return; } keepBill(j); if (window.eRender) eRender(); }).catch(function () { am.textContent = 'Keine Verbindung.'; }); });
+        ar.appendChild(b);
+      });
+      am.textContent = n ? 'Sie können jederzeit kündigen. Der laufende Zeitraum bleibt nutzbar.' : 'Aktuell läuft kein kostenpflichtiges Abo.';
+    }
+    // 3. Gesamtes Profil loeschen
+    sec('Gesamtes Profil löschen');
+    if (!owner || code.indexOf('s-') !== 0) c.appendChild(el('p', 'Das kann nur das Elternteil, das die Familie angelegt hat.', 'muted'));
+    else {
+      c.appendChild(el('p', 'Löscht Ihr Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Zur Bestätigung tippen Sie LÖSCHEN.', 'muted'));
+      var t = document.createElement('input'); t.type = 'text'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Zur Bestätigung LÖSCHEN eintippen'); c.appendChild(t);
+      var m = el('p', '', 'muted');
+      c.appendChild(btn('Konto endgültig löschen', function () {
+        if (t.value.trim() !== 'LÖSCHEN') { m.textContent = 'Bitte tippen Sie genau LÖSCHEN.'; return; }
+        m.textContent = 'Einen Moment ...';
+        api('deleteAccount', { confirm: 'LÖSCHEN' }).then(function (j) {
+          if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
+          sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload();
+        }).catch(function () { m.textContent = 'Keine Verbindung.'; });
+      }, 'btn mute'));
+      c.appendChild(m);
+    }
+    // 4. Support
+    sec('Kontakt zum Support');
+    c.appendChild(el('p', 'Fragen, Probleme oder Wünsche? Wir helfen gern.', 'muted'));
+    var a = document.createElement('a'); a.href = 'mailto:kontakt@malefin.de?subject=Malefin%20Support'; a.className = 'btn mute'; a.textContent = 'Support per E-Mail kontaktieren'; a.style.display = 'inline-block'; a.style.textDecoration = 'none';
+    c.appendChild(a);
+    f.appendChild(c); return f;
   };
 
 
