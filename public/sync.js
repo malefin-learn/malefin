@@ -126,7 +126,7 @@
   function billText(k) {
     var b = bill(); if (!b.on) return ''; var e = b.kids[k.id]; if (!e) return '';
     if (e.st === 'pending') return 'Noch nicht freigeschaltet';
-    if (e.st === 'promo') return 'Gutschein, kostenlos bis ' + dl(e.end);
+    if (e.st === 'promo') return (e.end && new Date(e.end).getFullYear() >= 2090) ? 'Gutschein, dauerhaft kostenlos' : 'Gutschein, kostenlos bis ' + dl(e.end);
     if (e.st === 'trialing') return e.cancel ? 'Gekündigt, nutzbar bis ' + dl(e.end) : 'Kostenlose Testphase bis ' + dl(e.trial || e.end);
     if (e.st === 'active') return e.cancel ? 'Gekündigt, nutzbar bis ' + dl(e.end) : 'Abo aktiv, nächste Zahlung am ' + dl(e.end);
     if (e.st === 'past_due') return 'Zahlung fehlgeschlagen, bitte Zahlungsart prüfen';
@@ -257,7 +257,7 @@
     if (!b.on || !e) return f;
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Abo von ' + k.name)); c.firstChild.style.marginTop = '0';
     c.appendChild(el('p', billText(k) + '.', 'muted'));
-    c.appendChild(el('p', e.st === 'promo' ? 'Mit Gutschein ist die Nutzung bis zum genannten Datum kostenlos. Danach kostet es 11,90 € im Monat, die Zahlung stellen Sie dann hier ein.' : '11,90 € pro Monat. Die ersten 5 Tage sind kostenlos. Sie können jederzeit kündigen, der laufende Monat wird noch bezahlt.', 'muted'));
+    c.appendChild(el('p', e.st === 'promo' ? (e.end && new Date(e.end).getFullYear() >= 2090 ? 'Mit Ihrem Gutschein ist die Nutzung dauerhaft kostenlos.' : 'Mit Gutschein ist die Nutzung bis zum genannten Datum kostenlos. Danach kostet es 11,90 € im Monat, die Zahlung stellen Sie dann hier ein.') : '11,90 € pro Monat. Die ersten 5 Tage sind kostenlos. Sie können jederzeit kündigen, der laufende Monat wird noch bezahlt.', 'muted'));
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
     var r = el('div', '', 'eacts');
     if (e.st === 'pending' || e.st === 'promo') { r.appendChild(btn(e.st === 'promo' ? 'Jetzt kostenpflichtig weiter' : 'Kostenpflichtig freischalten', function () { window.mfBillGo(k.id, m); })); if (e.st === 'pending') r.appendChild(btn('Gutscheincode eingeben', function () { window.mfBillChoose(k); }, 'btn mute')); }
