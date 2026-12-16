@@ -163,7 +163,7 @@
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
     var pay = el('div', '', 'bopt');
     pay.appendChild(el('b', 'Kostenpflichtig'));
-    pay.appendChild(el('p', '10,00 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar.', 'muted'));
+    pay.appendChild(el('p', '11,90 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar.', 'muted'));
     pay.appendChild(btn('Weiter zur Zahlung', function () { close(); window.mfBillGo(k.id, document.getElementById('emsg')); }));
     bx.appendChild(pay); bx.appendChild(el('div', 'oder', 'bor'));
     var gc = el('div', '', 'bopt');
@@ -202,7 +202,7 @@
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
     var pay = el('div', '', 'bopt');
     pay.appendChild(el('b', 'Kostenpflichtig'));
-    pay.appendChild(el('p', '10,00 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar. Sie zahlen zuerst bei Stripe und legen danach das Kind an.', 'muted'));
+    pay.appendChild(el('p', '11,90 € im Monat. Die ersten 5 Tage sind kostenlos. Jederzeit kündbar. Sie zahlen zuerst bei Stripe und legen danach das Kind an.', 'muted'));
     pay.appendChild(btn('Jetzt zahlen und Kind anlegen', function () { m.textContent = 'Einen Moment, Sie werden zur Zahlung weitergeleitet ...'; api('billSlotStart', {}).then(function (j) { if (j.url) { location.href = j.url; return; } m.textContent = j.error || 'Die Zahlung konnte nicht gestartet werden.'; }).catch(function () { m.textContent = 'Keine Verbindung.'; }); }));
     bx.appendChild(pay); bx.appendChild(el('div', 'oder', 'bor'));
     var gc = el('div', '', 'bopt');
@@ -257,7 +257,7 @@
     if (!b.on || !e) return f;
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Abo von ' + k.name)); c.firstChild.style.marginTop = '0';
     c.appendChild(el('p', billText(k) + '.', 'muted'));
-    c.appendChild(el('p', e.st === 'promo' ? 'Mit Gutschein ist die Nutzung bis zum genannten Datum kostenlos. Danach kostet es 10,00 € im Monat, die Zahlung stellen Sie dann hier ein.' : '10,00 € pro Monat. Die ersten 5 Tage sind kostenlos. Sie können jederzeit kündigen, der laufende Monat wird noch bezahlt.', 'muted'));
+    c.appendChild(el('p', e.st === 'promo' ? 'Mit Gutschein ist die Nutzung bis zum genannten Datum kostenlos. Danach kostet es 11,90 € im Monat, die Zahlung stellen Sie dann hier ein.' : '11,90 € pro Monat. Die ersten 5 Tage sind kostenlos. Sie können jederzeit kündigen, der laufende Monat wird noch bezahlt.', 'muted'));
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
     var r = el('div', '', 'eacts');
     if (e.st === 'pending' || e.st === 'promo') { r.appendChild(btn(e.st === 'promo' ? 'Jetzt kostenpflichtig weiter' : 'Kostenpflichtig freischalten', function () { window.mfBillGo(k.id, m); })); if (e.st === 'pending') r.appendChild(btn('Gutscheincode eingeben', function () { window.mfBillChoose(k); }, 'btn mute')); }

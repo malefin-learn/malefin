@@ -673,7 +673,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
           line_items: { 0: { price: process.env.STRIPE_PRICE_ID.trim(), quantity: 1 } },
           subscription_data: { trial_period_days: 5, metadata: { family: family.id } },
           success_url: `${home}/?bill=slot&cs={CHECKOUT_SESSION_ID}`, cancel_url: `${home}/?bill=cancel`,
-            custom_text: { submit: { message: 'Die ersten 5 Tage sind kostenlos. Danach kostet das Abo 10,00 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).' } },
+            custom_text: { submit: { message: 'Die ersten 5 Tage sind kostenlos. Danach kostet das Abo 11,90 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).' } },
         });
         return res.status(200).json({ url: c.url });
       }
@@ -704,7 +704,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
             line_items: { 0: { price: process.env.STRIPE_PRICE_ID.trim(), quantity: 1 } },
             subscription_data: { trial_period_days: 5, metadata: { family: family.id, kid } },
             success_url: `${home}/?bill=ok`, cancel_url: `${home}/?bill=cancel`,
-            custom_text: { submit: { message: 'Die ersten 5 Tage sind kostenlos. Danach kostet das Abo 10,00 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).' } },
+            custom_text: { submit: { message: 'Die ersten 5 Tage sind kostenlos. Danach kostet das Abo 11,90 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).' } },
           });
           e.chk = c.id; url = c.url;
         });
