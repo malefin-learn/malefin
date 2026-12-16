@@ -138,7 +138,7 @@
     sec('Gesamtes Profil löschen');
     if (!owner || code.indexOf('s-') !== 0) c.appendChild(el('p', 'Das kann nur das Elternteil, das die Familie angelegt hat.', 'muted'));
     else {
-      c.appendChild(el('p', 'Löscht Ihr Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Zur Bestätigung tippen Sie LÖSCHEN.', 'muted'));
+      c.appendChild(el('p', 'Löscht Ihr Konto, alle Kinder und alle Lerndaten endgültig. Das geht nicht rückgängig. Laufende Abos enden damit, es wird nichts mehr abgebucht. Der bereits bezahlte laufende Monat wird nicht erstattet. Zur Bestätigung tippen Sie LÖSCHEN.', 'muted'));
       var t = document.createElement('input'); t.type = 'text'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Zur Bestätigung LÖSCHEN eintippen'); c.appendChild(t);
       var m = el('p', '', 'muted');
       c.appendChild(btn('Konto endgültig löschen', function () {
