@@ -99,6 +99,14 @@
         box.appendChild(head); box.appendChild(el('div', a.code_family ? 'Familiencode-Zugang (ohne E-Mail-Konto)' : a.owner_email));
         if (a.promo_code) box.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · kostenlos bis ' + fday(a.free_until) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
         box.appendChild(el('div', 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last), 'muted'));
+        var kd = a.kinder || [];
+        var tot = kd.reduce(function (s, k) { return s + k.gesamt; }, 0);
+        box.appendChild(el('div', kd.length + (kd.length === 1 ? ' Kind' : ' Kinder') + ' · ' + tot + (tot === 1 ? ' erstellte Lernkarte' : ' erstellte Lernkarten') + ' (nur Anzahl, keine Themen)', 'muted'));
+        kd.forEach(function (k) {
+          var fs = Object.keys(k.karten).map(function (f) { return f + ' ' + k.karten[f]; }).join(', ');
+          var kl = el('div', 'Kind ' + k.nr + (k.klasse ? ' (Klasse ' + k.klasse + ')' : '') + ': ' + (k.gesamt ? k.gesamt + ' Lernkarten, ' + fs : 'noch keine Lernkarten'), 'muted');
+          kl.style.marginLeft = '14px'; box.appendChild(kl);
+        });
         (a.members || []).forEach(function (m) {
           var mb = el('div', '', 'box'); mb.style.cssText = 'margin:8px 0 0 14px;background:#fffdf7';
           var mh = el('div'); mh.appendChild(el('strong', 'Unterkonto: ' + (m.name || '(ohne Namen)'))); mh.appendChild(document.createTextNode(' '));
