@@ -78,6 +78,15 @@
         var h = el('div'); h.appendChild(el('strong', p.code)); h.appendChild(document.createTextNode(' ')); h.appendChild(el('span', live ? 'einlösbar' : 'nicht einlösbar', 'tag' + (live ? '' : ' off'))); r.appendChild(h);
         r.appendChild(el('div', (p.label || '') + ' · kostenlos bis ' + fday(p.free_until) + ' · bis zu ' + p.max_kids + ' Kinder · eingelöst ' + p.used + ' von ' + p.max_uses, 'muted'));
         var ed = el('button', 'Bearbeiten'); ed.type = 'button'; ed.onclick = function () { fill(p); }; r.appendChild(ed);
+        if (p.used > 0) {
+          var rs = el('button', 'Zähler auf 0 setzen'); rs.type = 'button';
+          rs.onclick = function () {
+            if (!rs.dataset.arm) { rs.dataset.arm = '1'; rs.textContent = 'Sicher? Noch einmal tippen.'; return; }
+            rs.disabled = true;
+            post('promoSave', { code: p.code, label: p.label, free_until: p.free_until, max_kids: p.max_kids, max_uses: p.max_uses, active: p.active, resetUsed: true }).then(function (x) { if (x.status !== 200) { alert(x.error || 'Das hat nicht geklappt.'); rs.disabled = false; } else load(); });
+          };
+          r.appendChild(rs);
+        }
         pb.appendChild(r);
       });
       var pf = el('div'); pf.id = 'pf'; pf.appendChild(el('h3', 'Code anlegen oder ändern'));
@@ -193,6 +202,7 @@
         $('pw').value = ''; sessionStorage.setItem(KEY, j.session); load();
       }).catch(function () { $('lm').textContent = 'Keine Verbindung.'; });
   };
+  $('back').onclick = function () { location.href = '/'; };
   $('out').onclick = function () { post('logout').catch(function () {}); sessionStorage.removeItem(KEY); showLogin(''); };
   if (sessionStorage.getItem(KEY)) load();
 })();

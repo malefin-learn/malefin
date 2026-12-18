@@ -565,7 +565,7 @@ export default async function handler(req, res) {
         if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return fail(400, 'Der Code darf nur Buchstaben, Zahlen, - und _ enthalten (3 bis 40 Zeichen).');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(until) || Number.isNaN(Date.parse(until))) return fail(400, 'Bitte ein gültiges Datum angeben.');
         if (!Number.isInteger(mk) || mk < 0 || mk > 20 || !Number.isInteger(mu) || mu < 1 || mu > 100000) return fail(400, 'Bitte gültige Zahlen für Kinder und Einlösungen angeben.');
-        const vals = { label: String(data.label || '').slice(0, 80), free_until: until, max_kids: mk, max_uses: mu, active: data.active !== false };
+        const vals = { label: String(data.label || '').slice(0, 80), free_until: until, max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
         const [old] = await db(`promo_codes?code=eq.${code}&select=code`);
         if (old) await db(`promo_codes?code=eq.${code}`, 'PATCH', vals); else await db('promo_codes', 'POST', { code, ...vals });
         if (old) await db(`families?promo_code=eq.${code}`, 'PATCH', { free_until: until, max_kids: mk });
