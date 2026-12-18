@@ -355,8 +355,8 @@
   };
   window.mfPw = function (k) {
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Passwort für ' + k.name));
-    if (pwLocked().indexOf(k.id) >= 0) { var lk = el('p', 'Dieses Profil ist gesperrt, weil das Passwort dreimal falsch eingegeben wurde. Vergib bitte ein neues Passwort. Danach kann ' + k.name + ' sich wieder anmelden.', 'muted'); lk.style.color = '#b3261e'; lk.style.fontWeight = '600'; c.appendChild(lk); }
-    c.appendChild(el('p', (pwSet().indexOf(k.id) >= 0 ? 'Es ist schon ein Passwort vergeben. Hier kannst du ein neues setzen.' : 'Noch nicht freigeschaltet.') + ' Mindestens 8 Zeichen, Groß- und Kleinschreibung ist egal.', 'muted'));
+    if (pwLocked().indexOf(k.id) >= 0) { var lk = el('p', 'Dieses Profil ist gesperrt, weil das Passwort dreimal falsch eingegeben wurde. Bitte vergeben Sie ein neues Passwort. Danach kann ' + k.name + ' sich wieder anmelden.', 'muted'); lk.style.color = '#b3261e'; lk.style.fontWeight = '600'; c.appendChild(lk); }
+    c.appendChild(el('p', (pwSet().indexOf(k.id) >= 0 ? 'Es ist schon ein Passwort vergeben. Hier können Sie ein neues setzen.' : 'Noch nicht freigeschaltet.') + ' Mindestens 8 Zeichen, Groß- und Kleinschreibung ist egal.', 'muted'));
     var t = document.createElement('input'); t.type = 'text'; t.maxLength = 40; t.id = 'kpw'; t.autocomplete = 'off'; t.setAttribute('autocapitalize', 'off'); c.appendChild(t);
     var m = el('p', '', 'muted');
     c.appendChild(btn('Passwort speichern', function () {
