@@ -72,31 +72,40 @@
       var pb = $('promos'); pb.textContent = '';
       pb.appendChild(el('h2', 'Aktionscodes'));
       var uses = {}; j.accounts.forEach(function (a) { if (a.promo_code) uses[a.promo_code] = (uses[a.promo_code] || 0) + 1; });
-      (j.promos || []).forEach(function (p) {
-        var r = el('div', '', 'row'); r.style.cssText = 'flex-direction:column;gap:4px;margin:12px 0;padding-bottom:10px;border-bottom:1px solid #eee';
-        var live = p.active && p.free_until >= new Date().toISOString().slice(0, 10) && p.used < p.max_uses;
-        var h = el('div'); h.appendChild(el('strong', p.code)); h.appendChild(document.createTextNode(' ')); h.appendChild(el('span', live ? 'einlösbar' : 'nicht einlösbar', 'tag' + (live ? '' : ' off'))); r.appendChild(h);
-        r.appendChild(el('div', (p.label || '') + ' · kostenlos bis ' + fday(p.free_until) + ' · bis zu ' + p.max_kids + ' Kinder · eingelöst ' + p.used + ' von ' + p.max_uses, 'muted'));
-        var ed = el('button', 'Bearbeiten'); ed.type = 'button'; ed.onclick = function () { fill(p); }; r.appendChild(ed);
-        if (p.used > 0) {
-          var rs = el('button', 'Zähler auf 0 setzen'); rs.type = 'button';
+      var pn = 0;
+      function promoBox(p) {
+        var n = ++pn, isNew = !p;
+        var d = document.createElement('details'); d.style.cssText = 'margin:12px 0;padding-bottom:10px;border-bottom:1px solid #eee';
+        var sm = document.createElement('summary'); sm.style.cssText = 'cursor:pointer;font-weight:700;padding:6px 0';
+        if (isNew) sm.textContent = '+ Neuen Code anlegen';
+        else {
+          var live = p.active && p.free_until >= new Date().toISOString().slice(0, 10) && p.used < p.max_uses;
+          sm.appendChild(document.createTextNode(p.code + ' ')); sm.appendChild(el('span', live ? 'einlösbar' : 'nicht einlösbar', 'tag' + (live ? '' : ' off')));
+        }
+        d.appendChild(sm);
+        if (!isNew) d.appendChild(el('div', (p.label || '') + ' · kostenlos bis ' + fday(p.free_until) + ' · bis zu ' + p.max_kids + ' Kinder · eingelöst ' + p.used + ' von ' + p.max_uses, 'muted'));
+        var pf = el('div');
+        function fld(id, lbl, type, val) { var l = el('label', lbl); l.setAttribute('for', id + n); var i = el('input'); i.id = id + n; i.type = type; i.value = val == null ? '' : val; pf.appendChild(l); pf.appendChild(i); return i; }
+        var fc = fld('pc', 'Code', 'text', isNew ? '' : p.code), fl = fld('pl', 'Bezeichnung (nur für euch)', 'text', isNew ? '' : p.label || ''), fu = fld('pu', 'Kostenlos bis (Datum)', 'date', isNew ? '' : p.free_until), fk = fld('pk', 'Kostenlose Kinder (0 = nur Registrierung, Kinder kostenpflichtig)', 'number', isNew ? 2 : p.max_kids), fm = fld('pm', 'Wie oft einlösbar', 'number', isNew ? 10 : p.max_uses);
+        if (!isNew) { fc.readOnly = true; fc.style.opacity = '.7'; }
+        var la = el('label'); la.style.cssText = 'display:flex;gap:8px;align-items:center;font-weight:400'; var fa = document.createElement('input'); fa.type = 'checkbox'; fa.checked = isNew ? true : p.active; fa.style.cssText = 'width:auto;margin:0'; la.appendChild(fa); la.appendChild(document.createTextNode('Code ist aktiv')); pf.appendChild(la);
+        var pm = el('p', '', 'muted'); var ps = el('button', 'Speichern', 'go'); ps.type = 'button'; ps.style.marginTop = '8px';
+        ps.onclick = function () { ps.disabled = true; post('promoSave', { code: fc.value, label: fl.value, free_until: fu.value, max_kids: Number(fk.value), max_uses: Number(fm.value), active: fa.checked }).then(function (r) { if (r.status !== 200) { pm.textContent = r.error || 'Das hat nicht geklappt.'; ps.disabled = false; } else load(); }); };
+        var rw = el('div', '', 'row'); rw.appendChild(ps);
+        if (!isNew && p.used > 0) {
+          var rs = el('button', 'Zähler auf 0 setzen'); rs.type = 'button'; rs.style.marginTop = '8px';
           rs.onclick = function () {
             if (!rs.dataset.arm) { rs.dataset.arm = '1'; rs.textContent = 'Sicher? Noch einmal tippen.'; return; }
             rs.disabled = true;
             post('promoSave', { code: p.code, label: p.label, free_until: p.free_until, max_kids: p.max_kids, max_uses: p.max_uses, active: p.active, resetUsed: true }).then(function (x) { if (x.status !== 200) { alert(x.error || 'Das hat nicht geklappt.'); rs.disabled = false; } else load(); });
           };
-          r.appendChild(rs);
+          rw.appendChild(rs);
         }
-        pb.appendChild(r);
-      });
-      var pf = el('div'); pf.id = 'pf'; pf.appendChild(el('h3', 'Code anlegen oder ändern'));
-      function fld(id, lbl, type, val) { var l = el('label', lbl); l.setAttribute('for', id); var i = el('input'); i.id = id; i.type = type; i.value = val == null ? '' : val; pf.appendChild(l); pf.appendChild(i); return i; }
-      var fc = fld('pc', 'Code', 'text', ''), fl = fld('pl', 'Bezeichnung (nur für euch)', 'text', ''), fu = fld('pu', 'Kostenlos bis (Datum)', 'date', ''), fk = fld('pk', 'Kostenlose Kinder (0 = nur Registrierung, Kinder kostenpflichtig)', 'number', 2), fm = fld('pm', 'Wie oft einlösbar', 'number', 10);
-      var la = el('label'); la.style.cssText = 'display:flex;gap:8px;align-items:center;font-weight:400'; var fa = document.createElement('input'); fa.type = 'checkbox'; fa.checked = true; fa.style.cssText = 'width:auto;margin:0'; la.appendChild(fa); la.appendChild(document.createTextNode('Code ist aktiv')); pf.appendChild(la);
-      var pm = el('p', '', 'muted'); var ps = el('button', 'Speichern', 'go'); ps.type = 'button'; ps.style.marginTop = '8px';
-      function fill(p) { fc.value = p.code; fl.value = p.label || ''; fu.value = p.free_until; fk.value = p.max_kids; fm.value = p.max_uses; fa.checked = p.active; pf.scrollIntoView({ block: 'center' }); }
-      ps.onclick = function () { ps.disabled = true; post('promoSave', { code: fc.value, label: fl.value, free_until: fu.value, max_kids: Number(fk.value), max_uses: Number(fm.value), active: fa.checked }).then(function (r) { if (r.status !== 200) { pm.textContent = r.error || 'Das hat nicht geklappt.'; ps.disabled = false; } else load(); }); };
-      pf.appendChild(ps); pf.appendChild(pm); pb.appendChild(pf);
+        pf.appendChild(rw); pf.appendChild(pm); d.appendChild(pf);
+        return d;
+      }
+      (j.promos || []).forEach(function (p) { pb.appendChild(promoBox(p)); });
+      pb.appendChild(promoBox(null));
       var bl = $('bans'); bl.textContent = '';
       var bh = el('h2', 'Dauerhaft gesperrte Adressen (' + (j.bans || []).length + ')'); bl.appendChild(bh);
       (j.bans || []).forEach(function (x) {
