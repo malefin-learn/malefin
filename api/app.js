@@ -519,7 +519,17 @@ export default async function handler(req, res) {
             });
           }
         } catch (e) { console.error('adm kids', e.message); }
-        return res.status(200).json({ self: family.id, bans, promos, accounts: all.map((r) => ({ ...r, last: last[r.id] || null, kinder: kidsOf[r.id] || [], members: mems.filter((m) => m.family_id === r.id) })) });
+        // Registrierungen, bei denen die E-Mail noch nicht bestaetigt wurde (noch kein Konto)
+        let pending = [];
+        try {
+          const ur = await auth('admin/users?page=1&per_page=200', { method: 'GET', admin: true });
+          const have = new Set(all.map((r) => String(r.owner_email || '').toLowerCase()).concat(mems.map((m) => String(m.email || '').toLowerCase())));
+          pending = ((ur.ok && ur.json?.users) || [])
+            .filter((u) => u.email && !u.email_confirmed_at && !u.confirmed_at && !have.has(String(u.email).toLowerCase()))
+            .map((u) => ({ id: u.id, email: u.email, name: String(u.user_metadata?.name || '').slice(0, 60), created_at: u.created_at, promo: String(u.user_metadata?.promo || '').slice(0, 40) }))
+            .sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+        } catch (e) { console.error('pending', e.message); }
+        return res.status(200).json({ self: family.id, bans, promos, pending, accounts: all.map((r) => ({ ...r, last: last[r.id] || null, kinder: kidsOf[r.id] || [], members: mems.filter((m) => m.family_id === r.id) })) });
       }
       if (action === 'adminStats') {
         // Nur Zahlen, keine Namen von Kindern. Die Kinderdaten werden hier nur gezaehlt.

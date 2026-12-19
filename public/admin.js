@@ -63,12 +63,21 @@
       $('login').hidden = true; $('list').hidden = false; $('out').hidden = false;
       var rows = $('rows'); rows.textContent = '';
       var tb = el('div', '', 'tbar'), si = el('input'); si.type = 'search'; si.placeholder = 'Suchen nach Name oder E-Mail'; si.setAttribute('aria-label', 'Konten suchen'); si.value = FQ; tb.appendChild(si);
-      var chips = el('div', '', 'fchips'); [['alle', 'Alle'], ['aktiv', 'Aktiv'], ['gesperrt', 'Gesperrt'], ['code', 'Mit Aktionscode']].forEach(function (c) { var b = el('button', c[1], 'fc' + (FS === c[0] ? ' on' : '')); b.type = 'button'; b.onclick = function () { FS = c[0]; chips.querySelectorAll('.fc').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); filt(); }; chips.appendChild(b); });
+      var chips = el('div', '', 'fchips'); [['alle', 'Alle'], ['aktiv', 'Aktiv'], ['gesperrt', 'Gesperrt'], ['code', 'Mit Aktionscode'], ['unbest', 'Nicht bestätigt (' + (j.pending || []).length + ')']].forEach(function (c) { var b = el('button', c[1], 'fc' + (FS === c[0] ? ' on' : '')); b.type = 'button'; b.onclick = function () { FS = c[0]; chips.querySelectorAll('.fc').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); filt(); }; chips.appendChild(b); });
       tb.appendChild(chips); var cnt = el('span', '', 'muted'); tb.appendChild(cnt); rows.appendChild(tb);
-      function filt() { FQ = si.value.trim().toLowerCase(); var n = 0; rows.querySelectorAll('.card2').forEach(function (b) { var ok = (!FQ || b.dataset.q.indexOf(FQ) >= 0) && (FS === 'alle' || (FS === 'code' ? b.dataset.code === '1' : b.dataset.st === FS)); b.hidden = !ok; if (ok) n++; }); cnt.textContent = n + ' angezeigt'; }
+      function filt() { FQ = si.value.trim().toLowerCase(); var n = 0; rows.querySelectorAll('.card2').forEach(function (b) { var ok = (!FQ || b.dataset.q.indexOf(FQ) >= 0) && (FS === 'alle' ? b.dataset.st !== 'unbest' : (FS === 'code' ? b.dataset.code === '1' : b.dataset.st === FS)); b.hidden = !ok; if (ok) n++; }); cnt.textContent = n + ' angezeigt'; }
       si.oninput = filt; setTimeout(filt, 0);
+      (j.pending || []).forEach(function (u) {
+        var pb2 = el('div', '', 'box acc card2'); pb2.dataset.q = ((u.name || '') + ' ' + (u.email || '')).toLowerCase(); pb2.dataset.st = 'unbest'; pb2.dataset.code = '';
+        var ph = el('div', '', 'ahead'); ph.style.cursor = 'default';
+        ph.appendChild(el('div', ((u.name || u.email || '?').trim().charAt(0) || '?').toUpperCase(), 'avatar'));
+        var pm = el('div', '', 'amid'), pn2 = el('div'); pn2.appendChild(el('strong', u.name || '(ohne Namen)')); pn2.appendChild(document.createTextNode(' ')); pn2.appendChild(el('span', 'nicht bestätigt', 'tag off'));
+        if (u.promo) { pn2.appendChild(document.createTextNode(' ')); pn2.appendChild(el('span', u.promo, 'tag code')); }
+        pm.appendChild(pn2); pm.appendChild(el('div', u.email, 'muted')); pm.appendChild(el('div', 'Registriert: ' + fmt(u.created_at) + ' · hat den Link in der E-Mail noch nicht angeklickt', 'muted'));
+        ph.appendChild(pm); pb2.appendChild(ph); rows.appendChild(pb2);
+      });
       var off = j.accounts.filter(function (a) { return a.blocked; }).length;
-      $('sum').textContent = j.accounts.length + ' Konten' + (off ? ', davon ' + off + ' gesperrt' : '') + '.';
+      $('sum').textContent = j.accounts.length + ' Konten' + (off ? ', davon ' + off + ' gesperrt' : '') + ((j.pending || []).length ? ' · ' + j.pending.length + ' nicht bestätigt' : '') + '.';
       var pb = $('promos'); pb.textContent = '';
       pb.appendChild(el('h2', 'Aktionscodes'));
       var uses = {}; j.accounts.forEach(function (a) { if (a.promo_code) uses[a.promo_code] = (uses[a.promo_code] || 0) + 1; });
