@@ -220,24 +220,7 @@
         $('pw').value = ''; sessionStorage.setItem(KEY, j.session); load();
       }).catch(function () { $('lm').textContent = 'Keine Verbindung.'; });
   };
-  $('back').onclick = function () {
-    // Anmeldung fuer die App uebernehmen, damit man dort angemeldet bleibt
-    var sess = sessionStorage.getItem(KEY), go = function () { location.href = '/'; };
-    if (!sess) return go();
-    $('back').disabled = true;
-    post('getState', {}).then(function (j) {
-      if (j.status !== 200 || j.role !== 'eltern') return go();
-      var cur = ''; try { cur = JSON.parse(localStorage.getItem('malefin-kids')).cur; } catch (e) {}
-      localStorage.setItem('mf-mode', j.role);
-      sessionStorage.setItem('mf-code', sess); sessionStorage.setItem('mf-role', j.role);
-      sessionStorage.setItem('mf-version', j.version); sessionStorage.setItem('mf-owner', '1'); sessionStorage.removeItem('mf-plan');
-      if (j.pwSet) sessionStorage.setItem('mf-pwset', JSON.stringify(j.pwSet));
-      if (j.pwLocked) sessionStorage.setItem('mf-pwlock', JSON.stringify(j.pwLocked));
-      if (j.bill) sessionStorage.setItem('mf-bill', JSON.stringify(j.bill));
-      sessionStorage.setItem('mf-incoming', j.state ? JSON.stringify(Object.assign({ cur: cur }, j.state)) : '');
-      go();
-    }).catch(go);
-  };
+  $('back').onclick = function () { location.href = '/'; };
   $('out').onclick = function () { post('logout').catch(function () {}); sessionStorage.removeItem(KEY); showLogin(''); };
   if (sessionStorage.getItem(KEY)) load();
 })();
