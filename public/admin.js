@@ -134,7 +134,7 @@
         if (kd.length) {
           var kw = el('div', '', 'kids'), mx = Math.max.apply(null, kd.map(function (k) { return k.gesamt; }).concat([1]));
           kd.forEach(function (k) {
-            var kr = el('div', '', 'kid'); kr.appendChild(el('span', 'Kind ' + k.nr + (k.klasse ? ' · Kl. ' + k.klasse : ''), 'kn'));
+            var kr = el('div', '', 'kid'); kr.appendChild(el('span', (k.name || 'Kind ' + k.nr) + (k.klasse ? ' · Kl. ' + k.klasse : '') + (k.alter ? ' · ' + k.alter + ' J.' : ''), 'kn'));
             var bar = el('span', '', 'kbar'), fill = el('i'); fill.style.width = Math.round(100 * k.gesamt / mx) + '%'; bar.appendChild(fill); kr.appendChild(bar);
             var ch = el('span', '', 'kch'); var fs = Object.keys(k.karten).sort(function (x, y) { return k.karten[y] - k.karten[x]; });
             if (!fs.length) ch.appendChild(el('span', 'noch keine Lernkarten', 'muted'));
@@ -146,7 +146,7 @@
         if (box.__kw) det.appendChild(box.__kw);
         var info = el('div', '', 'muted'); info.textContent = 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last); det.appendChild(info);
         if (a.promo_code) det.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · kostenlos bis ' + fday(a.free_until) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
-        det.appendChild(el('div', 'Angezeigt wird nur die Anzahl der Lernkarten je Kind und Fach, keine Themen und keine Namen.', 'muted'));
+        det.appendChild(el('div', 'Angezeigt werden Vorname, Klasse und Alter des Kindes und die Anzahl der Lernkarten je Fach, keine Themen.', 'muted'));
         function tg() { det.hidden = !det.hidden; box.classList.toggle('open', !det.hidden); head.setAttribute('aria-expanded', String(!det.hidden)); }
         head.onclick = tg; head.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } };
         (a.members || []).forEach(function (m) {

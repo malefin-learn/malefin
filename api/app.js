@@ -505,7 +505,7 @@ export default async function handler(req, res) {
           try { orphans = await db(`families?id=in.(${orphanIds.map((x) => encodeURIComponent(x)).join(',')})&select=id,name,created_at,blocked`); } catch (e) { console.error('orph', e.message); }
         }
         const all = rows.concat(orphans.map((o) => ({ ...o, owner_email: '', code_family: true })));
-        // Nur Anzahl je Kind und Fach, keine Namen und keine Themen
+        // Je Kind: Vorname, Klasse, Anzahl je Fach, keine Themen
         const kidsOf = {};
         try {
           for (const f of await db('families?select=id,kids:state->kids&limit=2000')) {
@@ -515,7 +515,7 @@ export default async function handler(req, res) {
                 if (!u || u.by === 'Malefin') continue;
                 const fa = String(u.f || 'ohne Fach').slice(0, 30); karten[fa] = (karten[fa] || 0) + 1; gesamt++;
               }
-              return { nr: i + 1, klasse: Number(k && k.klasse) || null, gesamt, karten };
+              return { nr: i + 1, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
             });
           }
         } catch (e) { console.error('adm kids', e.message); }
