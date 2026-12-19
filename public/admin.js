@@ -220,7 +220,7 @@
         $('pw').value = ''; sessionStorage.setItem(KEY, j.session); load();
       }).catch(function () { $('lm').textContent = 'Keine Verbindung.'; });
   };
-  $('back').onclick = function () { location.href = '/'; };
+  $('back').onclick = function () { if (!sessionStorage.getItem(KEY)) return; showTab('st'); window.scrollTo(0, 0); };
   $('out').onclick = function () { post('logout').catch(function () {}); sessionStorage.removeItem(KEY); showLogin(''); };
   if (sessionStorage.getItem(KEY)) load();
 })();
