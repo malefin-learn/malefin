@@ -1280,7 +1280,7 @@ function rlpFor0(f,kl,land){var b=kl<=2?0:kl<=4?1:2;if(lpLand(land,f,kl)&&RLPL[l
 /* Themen aus der Lehrplan-Datenbank (nur Lesen, ergänzend). Fehlt etwas oder schlägt es fehl, bleibt alles wie vorher. */
 var RLPDB={},RLPREQ={};
 function rlpDbKey(f,kl,land){return land+'|'+f+'|'+kl;}
-function rlpDbWarm(f,kl,land){if(!land||!window.mfRlpGet)return;var k=rlpDbKey(f,kl,land);if(RLPREQ[k])return;RLPREQ[k]=1;try{window.mfRlpGet(land,f,kl).then(function(j){if(j&&j.themen&&j.themen.length)RLPDB[k]=j.themen;}).catch(function(){});}catch(e){}}
+function rlpDbWarm(f,kl,land){if(!land||!window.mfRlpGet)return;var k=rlpDbKey(f,kl,land);if(RLPREQ[k])return;RLPREQ[k]=1;try{window.mfRlpGet(land,f,kl).then(function(j){if(j&&j.themen&&j.themen.length){RLPDB[k]=j.themen;try{var vn=document.getElementById('vnew');if(vn&&window.CF===f&&typeof fachRender==='function'&&!(document.activeElement&&vn.contains(document.activeElement)))fachRender();}catch(e){}}}).catch(function(){});}catch(e){}}
 function rlpDbHas(land,f,kl){var d=RLPDB[rlpDbKey(f,kl,land)];return !!(d&&d.length);}
 function rlpFor(f,kl,land){var r=rlpFor0(f,kl,land);rlpDbWarm(f,kl,land);var d=RLPDB[rlpDbKey(f,kl,land)];if(!d||!d.length)return r;if(LPDATA[land]){var hr=r.map(rlpNorm);return r.concat(d.filter(function(t){return hr.indexOf(rlpNorm(t))<0;})).slice(0,30);}var have=d.map(rlpNorm);return d.concat(r.filter(function(t){return have.indexOf(rlpNorm(t))<0;})).slice(0,24);}
 var LAENDER=['Baden-Württemberg','Bayern','Berlin','Brandenburg','Bremen','Hamburg','Hessen','Mecklenburg-Vorpommern','Niedersachsen','Nordrhein-Westfalen','Rheinland-Pfalz','Saarland','Sachsen','Sachsen-Anhalt','Schleswig-Holstein','Thüringen'];
