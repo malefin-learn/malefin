@@ -407,7 +407,7 @@ export default async function handler(req, res) {
           if (String(inv.email).toLowerCase() !== email) return fail(400, 'Diese Einladung gilt für eine andere E-Mail-Adresse.');
         }
         const promoIn = action === 'regStart' && !inviteIn ? String(data.promo || '').trim().toUpperCase().slice(0, 40) : '';
-        if (TEST_MODE && action === 'regStart' && !inviteIn && !promoIn) return fail(400, 'Wir sind im Testmodus. Die Registrierung ist nur mit Gutscheincode möglich. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.');
+        if (TEST_MODE && action === 'regStart' && !inviteIn && !promoIn) return fail(400, 'Die Registrierung ist aktuell nur mit Gutscheincode möglich. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.');
         if (promoIn) { const pr = await promoLookup(promoIn); if (!pr.row) return fail(400, pr.err); }
         if (action === 'regStart' && await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
         const r = action === 'regStart'
@@ -845,7 +845,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher, sp: k.sp } : k)) };
       } else {
         const kidCap = TEST_MODE && isFreeAcct(family.owner_email) ? 0 : TEST_MODE ? Math.min(TEST_MAX_KIDS, family.max_kids || TEST_MAX_KIDS) : (!billOn() && family.max_kids) || 0;
-        if (kidCap && state.kids.length > kidCap && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, TEST_MODE ? `Im Testmodus sind bis zu ${kidCap} Kinder möglich.` : `Mit deinem Gutscheincode sind bis zu ${kidCap} Kinder möglich.`);
+        if (kidCap && state.kids.length > kidCap && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, TEST_MODE ? `Aktuell sind bis zu ${kidCap} Kinder möglich.` : `Mit deinem Gutscheincode sind bis zu ${kidCap} Kinder möglich.`);
         const keep = Object.entries(row.state?._pw || {}).filter(([id]) => state.kids.some((k) => k.id === id));
         const { _pw: _a, _bill: _b, ...clean } = state;
         let bill = row.state?._bill;

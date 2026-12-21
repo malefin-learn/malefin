@@ -56,7 +56,7 @@
       pr = field(f, 'rpromo', cfg.test ? 'Gutscheincode (Pflichtfeld)' : 'Gutscheincode (falls vorhanden)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
       pr.value = d.promo || '';
       pr.required = Boolean(cfg.test && !d.invite);
-      var ph = add(f, 'p', cfg.test ? 'Im Testmodus geht die Registrierung nur mit Gutscheincode. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.' : 'Du hast keinen Code? Dann kannst du dich trotzdem registrieren. Kinder legst du später an und schaltest sie dann kostenpflichtig frei oder mit einem Gutscheincode.', 'muted'); ph.id = 'rpromohint'; if (d.invite) { ph.hidden = true; }
+      var ph = add(f, 'p', cfg.test ? 'Die Registrierung ist aktuell nur mit Gutscheincode möglich. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.' : 'Du hast keinen Code? Dann kannst du dich trotzdem registrieren. Kinder legst du später an und schaltest sie dann kostenpflichtig frei oder mit einem Gutscheincode.', 'muted'); ph.id = 'rpromohint'; if (d.invite) { ph.hidden = true; }
       if (d.invite) { m.readOnly = true; pr.hidden = true; pr.previousSibling.hidden = true; }
       var l = add(f, 'label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
       c = add(l, 'input'); c.type = 'checkbox'; c.required = true; c.id = 'rok'; c.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
@@ -71,7 +71,7 @@
       button(f, 'Zurück zur Anmeldung', 'btn mute', back);
     }, function () {
       d.name = n.value.trim(); d.mail = m.value.trim(); d.promo = pr.value.trim();
-      if (cfg.test && !d.invite && !d.promo) { msg.textContent = 'Wir sind im Testmodus. Bitte gib deinen Gutscheincode ein. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.'; return; }
+      if (cfg.test && !d.invite && !d.promo) { msg.textContent = 'Die Registrierung ist aktuell nur mit Gutscheincode möglich. Bitte gib deinen Code ein. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.'; return; }
       msg.textContent = 'Einen Moment ...'; go.disabled = true;
       post('regStart', { name: d.name, email: d.mail, consent: c.checked, adult: a18.checked, promo: d.promo, invite: d.invite || '' }).then(function (j) {
         if (j.status !== 200) { msg.textContent = j.error || 'Das hat nicht geklappt.'; go.disabled = false; return; }
