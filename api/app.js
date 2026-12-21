@@ -218,7 +218,7 @@ async function newSession(familyId, userId) {
 // TESTMODUS (Schalter): true = Registrierung nur mit Gutscheincode, hoechstens 2 Kinder, keine Zahlung.
 // false = voller Betrieb mit Stripe. Die Stripe-Anbindung, die Umgebungsvariablen und alle Abo-Daten bleiben unveraendert.
 // Rueckkehr zum Stand mit Zahlung: TEST_MODE auf false setzen (oder Git-Tag stand-mit-zahlung-2026-12-16).
-const TEST_MODE = true;
+const TEST_MODE = false;
 const TEST_MAX_KIDS = 2;
 // Eigene Konten (Verwaltung, ADMIN_EMAILS) sind von der Kinder-Grenze im Testmodus ausgenommen.
 const isFreeAcct = (email) => String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean).includes(String(email || '').toLowerCase());
