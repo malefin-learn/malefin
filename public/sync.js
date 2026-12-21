@@ -22,6 +22,10 @@
     sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload(); }
   window.logout = leave;
 
+  // Lehrplan-Themen und Treffer vom Server (nur Lesen). Bei Fehlern kommt eine leere Antwort.
+  window.mfRlpGet = function (land, fach, klasse, text) {
+    return api('rlpThemen', { land: land, fach: fach, klasse: klasse, text: text || '' }).then(function (j) { return j.status === 200 ? j : { themen: [], match: null }; });
+  };
   window.mfImport = function (k) {
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Fertige Lernkarte einfügen'));
     c.appendChild(el('p', 'Den Text, den du von Claude bekommst, hier einfügen und zuweisen.', 'muted'));

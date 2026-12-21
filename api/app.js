@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import tls from 'node:tls';
+import { fachKern, pickThemen, matchThema } from './_rlp.js';
 
 // Kinder-Passwoerter liegen nur als Hash in state._pw und verlassen den Server nie
 const normPw = (p) => String(p || '').trim().toLowerCase().slice(0, 40);
@@ -880,6 +881,17 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       const next = { ...row.state, _pw: { ...all, [data.kidId]: { salt, hash: hashPw(password, salt) } } };
       if (!(await store(next, row.state_version))) return fail(409, 'Bitte noch einmal tippen');
       return res.status(200).json({ ok: true });
+    }
+    if (action === 'rlpThemen') {
+      // Nur lesen: Lehrplan-Themen des Bundeslandes. Ohne Treffer kommt eine leere Liste, nie ein Fehler.
+      const land0 = String(data.land || '').slice(0, 40), fach = fachKern(data.fach);
+      const land = land0 === 'Berlin' || land0 === 'Brandenburg' ? 'Berlin-Brandenburg' : land0;
+      if (!land || !fach) return res.status(200).json({ themen: [], match: null });
+      let rows = [];
+      try { rows = await db(`rlp_themen?land=eq.${encodeURIComponent(land)}&fach_kern=eq.${encodeURIComponent(fach)}&select=klasse_von,klasse_bis,themen`); } catch { rows = []; }
+      const themen = pickThemen(rows, data.klasse);
+      const text = typeof data.text === 'string' ? data.text.slice(0, 600) : '';
+      return res.status(200).json({ themen, match: text ? matchThema(themen, text) : null });
     }
     if (action === 'ai') {
       if (!process.env.ANTHROPIC_API_KEY) return fail(503, 'KI ist noch nicht eingerichtet');
