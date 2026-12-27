@@ -47,7 +47,7 @@
 
   var S = [
     { t: 'Willkommen bei Malefin', x: 'In etwa 3 Minuten richten wir gemeinsam alles ein: Kind anlegen, Stundenplan eintragen, Lernkarten erstellen. Sie können die Tour jederzeit überspringen. Über „Wichtigste Fragen“ oben finden Sie sie später wieder.', mid: true },
-    { t: 'Kind anlegen', x: 'Hier legen Sie Ihr Kind an. Klicken Sie auf den Button oder auf „Weiter“. Es genügt ein Vorname oder Spitzname.',
+    { t: 'Kind anlegen', x: 'Hier legen Sie Ihr Kind an. Tippen Sie auf den Knopf oder auf „Weiter“. Es genügt ein Vorname oder Spitzname.',
       enter: function () { setState('all', 'ueb', null); }, find: function () { return btnText('+ Kind hinzufügen'); }, auto: function () { return EDIT === 'new'; } },
     { t: 'Name, Passwort, Fächer und Stundenplan', x: 'Tragen Sie oben Name, Passwort (mindestens 8 Zeichen), Klasse, Bundesland und Fächer ein. Darunter können Sie gleich den Stundenplan ausfüllen. Tippen Sie dann hier auf „Speichern“. Danach geht die Tour von allein weiter.',
       enter: function () { if (!EDIT) setState('all', 'ueb', 'new'); }, find: function () { var b = btnText('Speichern'); return b ? b.parentNode : null; }, auto: function () { return !EDIT; } },
@@ -60,13 +60,13 @@
     { t: 'Passwort ändern', x: 'Das Passwort haben Sie beim Anlegen schon vergeben. Damit meldet sich das Kind selbst an. Hier können Sie später ein neues setzen.',
       enter: function () { toKid('prof'); }, find: function () { return cardOf('Passwort für'); } },
     { t: 'Lernkarte erstellen', x: 'Wählen Sie Fach und Thema, laden Sie Material hoch oder fügen Sie einen fertigen Text ein. Daraus entsteht eine Lernkarte mit Erklärung, Beispielen und Übungen.',
-      enter: function () { toKid('neu'); }, find: function () { return cardOf('Lernkarte erstellen'); } },
+      enter: function () { toKid('neu'); }, find: function () { return document.querySelector('#ebody .edf .edch') || document.querySelector('#ebody .nwg') || cardOf('Lernkarte erstellen'); } },
     { t: 'Lernkarte bearbeiten', x: 'Unter „Lernkarten“ sehen Sie alle Karten Ihres Kindes. Mit „Öffnen“ ändern Sie den Text, fügen neuen Stoff hinzu oder legen die Startstufe fest oder bearbeiten die Aufgaben.',
       enter: function () { toKid('mat'); }, find: function () { return btnText('Öffnen') || cardOf('Lernkarten'); } },
     { t: 'Klassenarbeit eintragen', x: 'Tragen Sie hier Fach, Datum und Thema einer Klassenarbeit oder eines Tests ein.',
       enter: function () { toKid('term'); }, find: function () { return cardOf('Termine von'); } },
-    { t: 'Was dann passiert', x: 'Ihr Kind sieht den Termin mit Countdown und kann gleich dazu üben. Es bleibt freiwillig, ohne Druck.',
-      enter: function () { toKid('term'); }, find: function () { return btnText('Termine'); } },
+    { t: 'Was dann passiert', x: 'Ihr Kind sieht den Termin auf der Startseite und kann gleich dazu üben. Es bleibt freiwillig, ohne Druck.',
+      enter: function () { toKid('term'); }, find: function () { return document.querySelector('#ebody .edtab .an') || cardOf('Termine von'); } },
     { t: 'So sieht es beim Kind aus', x: 'Das Kind meldet sich mit seinem Namen und Passwort an und sieht seine Fächer, Vivi und die Lernkarten, die Sie zugewiesen haben. Die Kinderansicht sehen Sie als Elternteil nicht, daher hier ein Beispielbild.', img: '/img/lernkarte.webp', mid: true },
     { t: 'Meine Reise', x: 'Zu jedem Thema geht das Kind Schritt für Schritt: Lesen, Üben, Test. In Ruhe, ohne Punkte, Rankings oder Vergleiche.', img: '/img/meine-reise.webp', mid: true },
     { t: 'Das Lern-Gedächtnis', x: 'Malefin merkt sich, was schon klappt und was noch wackelt, und bringt es später in Ruhe wieder. So bleibt gelernter Stoff hängen.', mid: true },
@@ -148,13 +148,13 @@
   // Wichtigste Fragen
   var FAQ = [
     ['Wie lege ich ein Kind an?', 'Im Eltern-Bereich auf „+ Kind hinzufügen“ tippen, Vorname oder Spitzname, Klasse und Fächer wählen, speichern.', 1],
-    ['Wie lege ich den Stundenplan an?', 'Kind öffnen, Reiter „Profil und Stundenplan“, „Kind und Stundenplan bearbeiten“, dann „Änderungen am Stundenplan vornehmen“.', 3],
-    ['Wie bekommt mein Kind ein Passwort?', 'Im Reiter „Profil und Stundenplan“ ein Passwort mit mindestens 8 Zeichen vergeben. Damit meldet sich das Kind selbst an.', 6],
-    ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Reiter „Lernkarten“, erste Kachel „Neue Lernkarte“ (Button „Erstellen“). Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 7],
-    ['Wie trage ich ein, was in der Schule gemacht wurde?', 'Kind öffnen, Reiter „Unterricht“. Stunde antippen und Stichpunkte eintragen. Das kann auch Ihr Kind im eigenen Stundenplan. Neue Einträge des Kindes zeigt eine 🔔 an. Zu jedem Eintrag baut Malefin auf Wunsch eine Lernkarte.', null],
-    ['Mein Kind hat LRS oder Dyskalkulie. Was kann Malefin tun?', 'Kind öffnen, Reiter „Profil und Stundenplan“, Karte „Lernbesonderheiten“. Kästchen wählen, Einfache Sprache ja oder nein, Einwilligung bestätigen. Dann gibt es größere Schrift, Vorlesen, nachsichtiges Schreiben (LRS) bzw. Mengenbilder (Dyskalkulie). Das Kind sieht keine Bezeichnung.', null],
-    ['Wie bearbeite ich eine Lernkarte?', 'Reiter „Lernkarten“, bei der Karte auf „Öffnen“ tippen. Dort ändern Sie den Text, fügen neuen Stoff hinzu oder legen die Startstufe fest oder bearbeiten die Aufgaben.', 8],
-    ['Wie trage ich eine Klassenarbeit ein?', 'Reiter „Termine“. Fach, Datum und Thema eintragen. Das Kind sieht den Countdown und kann dazu üben.', 9],
+    ['Wie lege ich den Stundenplan an?', 'Kind öffnen, Bereich „Profil“, „Kind und Stundenplan bearbeiten“, dann „Änderungen am Stundenplan vornehmen“.', 3],
+    ['Wie bekommt mein Kind ein Passwort?', 'Im Bereich „Profil“ ein Passwort mit mindestens 8 Zeichen vergeben. Damit meldet sich das Kind selbst an.', 6],
+    ['Wie erstelle ich eine Lernkarte?', 'Kind öffnen, Bereich „Lernkarten“, erste Kachel „Neue Lernkarte“ (Button „Erstellen“). Fach und Thema wählen, Material hochladen oder einen fertigen Text einfügen.', 7],
+    ['Wie trage ich ein, was in der Schule gemacht wurde?', 'Kind öffnen, Bereich „Schule“. Stunde antippen und Stichpunkte eintragen. Das kann auch Ihr Kind im eigenen Stundenplan. Neue Einträge des Kindes zeigt eine 🔔 an. Zu jedem Eintrag baut Malefin auf Wunsch eine Lernkarte.', null],
+    ['Mein Kind hat LRS oder Dyskalkulie. Was kann Malefin tun?', 'Kind öffnen, Bereich „Profil“, Karte „Lernbesonderheiten“. Kästchen wählen, Einfache Sprache ja oder nein, Einwilligung bestätigen. Dann gibt es größere Schrift, Vorlesen, nachsichtiges Schreiben (LRS) bzw. Mengenbilder (Dyskalkulie). Das Kind sieht keine Bezeichnung.', null],
+    ['Wie bearbeite ich eine Lernkarte?', 'Bereich „Lernkarten“, bei der Karte auf „Öffnen“ tippen. Dort ändern Sie den Text, fügen neuen Stoff hinzu oder legen die Startstufe fest oder bearbeiten die Aufgaben.', 8],
+    ['Wie trage ich eine Klassenarbeit ein?', 'Kind öffnen, Bereich „Schule“, „+ Termin eintragen“. Fach, Datum und Thema eintragen. Das Kind sieht den Termin und kann dazu üben.', 9],
     ['Wie sieht das beim Kind aus?', 'Das Kind sieht seine Fächer, Vivi und die zugewiesenen Lernkarten. „Meine Reise“ führt durch Lesen, Üben und Test. Das Lern-Gedächtnis bringt in Ruhe zurück, was noch wackelt.', 11],
     ['Wie lade ich das zweite Elternteil ein?', 'Im Eltern-Bereich ganz unten die Karte „Weiteres Elternteil“: Name und E-Mail eintragen, einladen. Beide sehen dieselben Kinder.', null]
   ];

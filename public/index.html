@@ -259,6 +259,7 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
 <link rel="stylesheet" href="/eltern.css">
 <link rel="stylesheet" href="/kind.css">
 <link rel="stylesheet" href="/stil.css">
+<link rel="stylesheet" href="/elterndash.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
 (function(){var off=false;try{if(/[?&]ohne-zaehlung/.test(location.search))localStorage.setItem('va-disable','1');if(/[?&]mit-zaehlung/.test(location.search))localStorage.removeItem('va-disable');off=!!localStorage.getItem('va-disable');}catch(e){}
 if(!off){var x=document.createElement('script');x.defer=true;x.src='/_vercel/insights/script.js';document.head.appendChild(x);}})();</script><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
@@ -1833,8 +1834,8 @@ function unterrichtCard(k){var c=el('div','','card'),msg=el('p','','muted'),pop=
 function unterrichtPick(k){var c=el('div','','card'),msg=el('p','','muted');msg.setAttribute('role','status');
  c.appendChild(el('h2','Aus dem Unterricht'));c.firstChild.style.marginTop='0';
  var lim=addD(TODAY,-21),a=((k.FD&&k.FD.s)||[]).filter(function(x){return x.d>=lim&&String(x.x||'').trim().length>=3;}).sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:y.id-x.id;});
- if(!a.length){c.appendChild(el('p','Hier erscheinen die Stichpunkte der letzten drei Wochen. Tragen Sie dafür im Reiter „Unterricht“ ein, was in der Schule dran war, oder '+k.name+' trägt es selbst im Stundenplan ein.','muted'));
-  c.appendChild(btn('Zum Reiter „Unterricht“',function(){ETAB='unt';EMSG='';eRender();},'btn mute'));return c;}
+ if(!a.length){c.appendChild(el('p','Hier erscheinen die Stichpunkte der letzten drei Wochen. Tragen Sie dafür unter „Schule“ ein, was in der Schule dran war, oder '+k.name+' trägt es selbst im Stundenplan ein.','muted'));
+  c.appendChild(btn('Zur Schule',function(){ETAB='unt';EMSG='';eRender();},'btn mute'));return c;}
  c.appendChild(el('p','Wählen Sie einen Eintrag aus dem Stundenplan. Malefin baut daraus eine Lernkarte für '+k.name+'. Das Thema können Sie vorher ändern.','muted'));
  var sl=document.createElement('select'),inp=document.createElement('input'),row=el('div','','row vrow');sl.setAttribute('aria-label','Aus dem Unterricht wählen');
  a.forEach(function(x,i){sl.add(new Option((FI[x.f]||'')+' '+x.f+' · '+fmtS(x.d)+' · '+x.x.slice(0,50),String(i)));});
@@ -2545,6 +2546,7 @@ document.addEventListener('visibilitychange',function(){if(KC)save();});window.a
 <script src="/antwort.js"></script>
 <script src="/malen.js"></script>
 <script src="/hilfe.js"></script>
+<script src="/elterndash.js"></script>
 <script src="/sync.js"></script>
 <script src="/neu.js"></script>
 <script src="/tour.js"></script>

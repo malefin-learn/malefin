@@ -190,7 +190,7 @@
     var b = bill(); if (!b.on) return ''; var e = b.kids[k.id]; if (!e) return '';
     if (e.st === 'pending') return 'Noch nicht freigeschaltet';
     if (e.st === 'promo') return (e.end && new Date(e.end).getFullYear() >= 2090) ? 'Gutschein, dauerhaft kostenlos' : 'Gutschein, kostenlos bis ' + dl(e.end);
-    if (e.st === 'trialing') return e.cancel ? 'Gekündigt, nutzbar bis ' + dl(e.end) : 'Kostenlose Testphase bis ' + dl(e.trial || e.end);
+    if (e.st === 'trialing') return e.cancel ? 'Gekündigt, nutzbar bis ' + dl(e.end) : 'Kostenlos testen bis ' + dl(e.trial || e.end);
     if (e.st === 'active') return e.cancel ? 'Gekündigt, nutzbar bis ' + dl(e.end) : 'Abo aktiv, nächste Zahlung am ' + dl(e.end);
     if (e.st === 'past_due') return 'Zahlung fehlgeschlagen, bitte Zahlungsart prüfen';
     return 'Abo beendet';
