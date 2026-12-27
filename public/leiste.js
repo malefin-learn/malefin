@@ -17,7 +17,7 @@
   document.head.appendChild(s);
   var d = document.createElement('div');
   d.className = 'leiste'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Malefin testen');
-  d.innerHTML = '<div><p><b>Alle Fächer</b><br>mit Vivi lernen</p><a href="/#registrieren">5 Tage kostenlos testen</a></div>';
+  d.innerHTML = '<div><p><b>Für Eltern</b><br>immer kostenlos</p><a href="/#registrieren">Kostenlos registrieren</a></div>';
   document.body.appendChild(d); document.body.classList.add('mit-leiste');
   d.querySelector('a').addEventListener('click', function (e) {
     var r = document.getElementById('sp-reg');

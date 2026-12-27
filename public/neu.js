@@ -56,7 +56,7 @@
       pr = field(f, 'rpromo', cfg.test ? 'Gutscheincode (Pflichtfeld)' : 'Gutscheincode (falls vorhanden)', 'text', { autocomplete: 'off', maxlength: 40, autocapitalize: 'characters' });
       pr.value = d.promo || '';
       pr.required = Boolean(cfg.test && !d.invite);
-      var ph = add(f, 'p', cfg.test ? 'Die Registrierung ist aktuell nur mit Gutscheincode möglich. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.' : 'Du hast keinen Code? Dann kannst du dich trotzdem registrieren. Kinder legst du später an und schaltest sie dann kostenpflichtig frei oder mit einem Gutscheincode.', 'muted'); ph.id = 'rpromohint'; if (d.invite) { ph.hidden = true; }
+      var ph = add(f, 'p', cfg.test ? 'Die Registrierung ist aktuell nur mit Gutscheincode möglich. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.' : 'Du hast keinen Code? Dann kannst du dich trotzdem registrieren. Dein Elternkonto ist zeitlich unbegrenzt kostenlos. Kosten entstehen erst, wenn du später ein Kind anlegst: 5 Tage kostenlos testen, danach 11,90 € im Monat oder mit Gutscheincode.', 'muted'); ph.id = 'rpromohint'; if (d.invite) { ph.hidden = true; }
       if (d.invite) { m.readOnly = true; pr.hidden = true; pr.previousSibling.hidden = true; }
       var l = add(f, 'label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:8px';
       c = add(l, 'input'); c.type = 'checkbox'; c.required = true; c.id = 'rok'; c.style.cssText = 'width:22px;height:22px;flex:none;margin:0';
