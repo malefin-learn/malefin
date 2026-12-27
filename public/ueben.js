@@ -120,11 +120,13 @@
   // Vivi auf der Startseite: Vorschlaege aus allen Faechern des Kindes, passend zu Klasse und Lehrplan
   var MIX = 0, START = 0, vs = window.vSay;
   function zufall(l, s) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+  // Kindgerechte Kurznamen fuer lange Lehrplan-Themen
+  var NAME = { 'Rechtschreiben: Laute und Buchstaben': 'Richtig schreiben', 'Sachtexte: Liste, Tabelle, Kinderlexikon': 'Sachtexte lesen', 'Sachtexte: Beschreibung und Diagramm': 'Sachtexte lesen', 'Medien: Website und Kurznachricht': 'Webseiten und Nachrichten', 'Erde: Unser Platz im All und Lebensräume': 'Die Erde im Weltall', 'Erde: Europa, Deutschland und Berlin': 'Europa und Deutschland', 'Markt: Einkaufen, Geld und gesunde Ernährung': 'Einkaufen und gesund essen', 'Tier: Tiere einteilen, Haustiere, Dinosaurier': 'Tiere und Dinosaurier', 'Wohnen: Wie Menschen früher und heute wohnen': 'Wohnen früher und heute', 'Kind: Unser Körper und die Rechte von Kindern': 'Körper und Kinderrechte', 'Rad: Verkehr, Fahrradfahren und Erfindungen': 'Fahrrad und Verkehr', 'Wasser: Vorkommen, Lebensraum und Nutzung': 'Wasser', 'Ernährung: Wie werden Menschen satt?': 'Wie werden alle satt?', 'Wasser: Natur und Nutzung durch den Menschen': 'Wasser und Natur', 'Demokratie: Mitbestimmung und Gleichberechtigung': 'Mitbestimmen in der Demokratie', 'Kinderwelten: Kindheit und Kinderrechte': 'Kinderrechte', 'Medien: Von der Schrift bis zum Internet': 'Von der Schrift zum Internet', 'Zeit: Früher und heute': 'Früher und heute' };
   function ideen() {
     var k = window.KC, s = Math.floor(Date.now() / 864e5) * 7 + MIX * 131 + 11, o = [], je = {};
     zufall(window.fachList(), s).forEach(function (f, i) {
       var l = (window.LERN[f] || []).filter(function (c) { var u = c.uid && window.upById(c.uid); return u && u.builtin && !window.uebDone(u); }).map(function (c) { return { f: f, t: c.k, k: c.k }; });
-      window.rlpFor(f, k.klasse, k.land).forEach(function (t) { var z = t.indexOf(':'), kurz = z > 0 && t.length > 32 ? t.slice(0, z).trim() : t; if (kurz.length <= 42) l.push({ f: f, t: kurz, topic: t }); });
+      window.rlpFor(f, k.klasse, k.land).forEach(function (t) { var z = t.indexOf(':'), kurz = NAME[t] || (z > 0 && t.length > 32 ? t.slice(0, z).trim() : t); if (kurz.length <= 42) l.push({ f: f, t: kurz, topic: t }); });
       l = zufall(l, s + i * 17); if (!MIX) l.sort(function (a, b) { return (b.k ? 1 : 0) - (a.k ? 1 : 0); }); // fertige Karten zuerst: sofort da, ohne KI
       je[f] = l;
     });
