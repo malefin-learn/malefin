@@ -39,3 +39,4 @@ body.formda .leiste{display:none}
 @media(max-width:480px){.sp-bar{padding:10px 14px;gap:8px}#login-wrap .sp-top nav{gap:13px}#login-wrap .sp-top a{font-size:14.5px}#login-wrap .sp-top .brand img{height:42px;max-width:none}#login-wrap .sp-top .sp-cta-sm{padding:9px 14px}}
 @media(max-width:374px){#login-wrap .sp-top .sp-p1{display:none}}
 @media(min-width:481px) and (max-width:879px){#login-wrap .d3{left:auto;right:30px;top:36px}}
+.qgs{background:#fdf0cf;border:2px solid #e2b560;border-radius:14px;padding:10px 14px;margin:10px 0 0;font-weight:700;font-size:15px;color:#0b1730;overflow-wrap:anywhere}

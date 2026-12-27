@@ -93,14 +93,14 @@
           sm.appendChild(document.createTextNode(p.code + ' ')); sm.appendChild(el('span', spaeter ? 'ab ' + fday(p.valid_from) : live ? 'einlösbar' : 'nicht einlösbar', 'tag' + (live && !spaeter ? '' : ' off')));
         }
         d.appendChild(sm);
-        if (!isNew) d.appendChild(el('div', (p.label || '') + ' · ' + frei(p) + (p.valid_from ? ' · gültig ab ' + fday(p.valid_from) : '') + ' · bis zu ' + p.max_kids + ' Kinder · eingelöst ' + p.used + ' von ' + p.max_uses, 'muted'));
+        if (!isNew) d.appendChild(el('div', (p.label || '') + ' · ' + frei(p) + (p.valid_from ? ' · gültig ab ' + fday(p.valid_from) : '') + (p.free_days && String(p.free_until) < '2090' ? ' · einlösbar bis ' + fday(p.free_until) : '') + ' · bis zu ' + p.max_kids + ' Kinder · eingelöst ' + p.used + ' von ' + p.max_uses, 'muted'));
         var pf = el('div');
         function fld(id, lbl, type, val) { var l = el('label', lbl); l.setAttribute('for', id + n); var i = el('input'); i.id = id + n; i.type = type; i.value = val == null ? '' : val; pf.appendChild(l); pf.appendChild(i); return i; }
-        var fc = fld('pc', 'Code', 'text', isNew ? '' : p.code), fl = fld('pl', 'Bezeichnung (nur für euch)', 'text', isNew ? '' : p.label || ''), fu = fld('pu', 'Anzahl Gratistage' + (!isNew && !p.free_days ? ' (leer lassen: bleibt ' + frei(p) + ')' : ' (zählen ab dem Anlegen des ersten Kindes)'), 'number', isNew ? '' : p.free_days), fv = fld('pv', 'Gültig ab (leer lassen: sofort)', 'date', isNew ? '' : p.valid_from), fk = fld('pk', 'Kostenlose Kinder (0 = nur Registrierung, Kinder kostenpflichtig)', 'number', isNew ? 2 : p.max_kids), fm = fld('pm', 'Wie oft einlösbar', 'number', isNew ? 10 : p.max_uses);
+        var fc = fld('pc', 'Code', 'text', isNew ? '' : p.code), fl = fld('pl', 'Bezeichnung (nur für euch)', 'text', isNew ? '' : p.label || ''), fu = fld('pu', 'Anzahl Gratistage' + (!isNew && !p.free_days ? ' (leer lassen: bleibt ' + frei(p) + ')' : ' (zählen ab dem Anlegen des ersten Kindes)'), 'number', isNew ? '' : p.free_days), fv = fld('pv', 'Gültig ab (leer lassen: sofort)', 'date', isNew ? '' : p.valid_from), fb = !isNew && !p.free_days ? null : fld('pb', 'Einlösbar bis (leer lassen: ohne Ende)', 'date', isNew || String(p.free_until) >= '2090' ? '' : p.free_until), fk = fld('pk', 'Kostenlose Kinder (0 = nur Registrierung, Kinder kostenpflichtig)', 'number', isNew ? 2 : p.max_kids), fm = fld('pm', 'Wie oft einlösbar', 'number', isNew ? 10 : p.max_uses);
         if (!isNew) { fc.readOnly = true; fc.style.opacity = '.7'; }
         var la = el('label'); la.style.cssText = 'display:flex;gap:8px;align-items:center;font-weight:400'; var fa = document.createElement('input'); fa.type = 'checkbox'; fa.checked = isNew ? true : p.active; fa.style.cssText = 'width:auto;margin:0'; la.appendChild(fa); la.appendChild(document.createTextNode('Code ist aktiv')); pf.appendChild(la);
         var pm = el('p', '', 'muted'); var ps = el('button', 'Speichern', 'go'); ps.type = 'button'; ps.style.marginTop = '8px';
-        ps.onclick = function () { ps.disabled = true; post('promoSave', { code: fc.value, label: fl.value, free_days: Number(fu.value), valid_from: fv.value, max_kids: Number(fk.value), max_uses: Number(fm.value), active: fa.checked }).then(function (r) { if (r.status !== 200) { pm.textContent = r.error || 'Das hat nicht geklappt.'; ps.disabled = false; } else load(); }); };
+        ps.onclick = function () { ps.disabled = true; post('promoSave', { code: fc.value, label: fl.value, free_days: Number(fu.value), valid_from: fv.value, valid_until: fb ? fb.value : '', max_kids: Number(fk.value), max_uses: Number(fm.value), active: fa.checked }).then(function (r) { if (r.status !== 200) { pm.textContent = r.error || 'Das hat nicht geklappt.'; ps.disabled = false; } else load(); }); };
         fu.min = 1; fu.max = 3650; fu.inputMode = 'numeric'; if (isNew) fu.placeholder = 'z. B. 30';
         var rw = el('div', '', 'row'); rw.appendChild(ps);
         if (!isNew && p.used > 0) {
@@ -108,7 +108,7 @@
           rs.onclick = function () {
             if (!rs.dataset.arm) { rs.dataset.arm = '1'; rs.textContent = 'Sicher? Noch einmal tippen.'; return; }
             rs.disabled = true;
-            post('promoSave', { code: p.code, label: p.label, free_days: p.free_days || 0, valid_from: p.valid_from || '', max_kids: p.max_kids, max_uses: p.max_uses, active: p.active, resetUsed: true }).then(function (x) { if (x.status !== 200) { alert(x.error || 'Das hat nicht geklappt.'); rs.disabled = false; } else load(); });
+            post('promoSave', { code: p.code, label: p.label, free_days: p.free_days || 0, valid_from: p.valid_from || '', valid_until: p.free_days && String(p.free_until) < '2090' ? p.free_until : '', max_kids: p.max_kids, max_uses: p.max_uses, active: p.active, resetUsed: true }).then(function (x) { if (x.status !== 200) { alert(x.error || 'Das hat nicht geklappt.'); rs.disabled = false; } else load(); });
           };
           rw.appendChild(rs);
         }

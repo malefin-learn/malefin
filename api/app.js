@@ -46,7 +46,7 @@ async function promoLookup(raw) {
   let row;
   try { [row] = await db(`promo_codes?code=eq.${code}&select=*`); } catch (e) { console.error('promo', e.message); return { err: 'Der Gutscheincode kann gerade nicht geprüft werden. Bitte versuche es später noch einmal.' }; }
   if (!row) return { err: 'Diesen Gutscheincode kennen wir nicht.' };
-  if (!row.active || row.free_until < today()) return { err: 'Dieser Gutscheincode ist nicht mehr gültig.' };
+  if (!row.active || row.free_until < heuteBerlin()) return { err: 'Dieser Gutscheincode ist nicht mehr gültig.' };
   if (row.valid_from && row.valid_from > heuteBerlin()) return { err: `Dieser Gutscheincode gilt erst ab dem ${row.valid_from.split('-').reverse().join('.')}.` };
   if (row.used >= row.max_uses) return { err: 'Dieser Gutscheincode wurde schon zu oft eingelöst.' };
   return { row };
@@ -587,7 +587,10 @@ export default async function handler(req, res) {
         if (!Number.isInteger(mk) || mk < 0 || mk > 20 || !Number.isInteger(mu) || mu < 1 || mu > 100000) return fail(400, 'Bitte gültige Zahlen für Kinder und Einlösungen angeben.');
         const from = String(data.valid_from || '');
         if (from && (!/^\d{4}-\d{2}-\d{2}$/.test(from) || Number.isNaN(Date.parse(from)))) return fail(400, 'Bitte bei „Gültig ab“ ein gültiges Datum angeben.');
-        const vals = { valid_from: from || null, label: String(data.label || '').slice(0, 80), ...(days ? { free_days: days, free_until: '2099-12-31' } : {}), max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
+        // Bei Gratistagen ist free_until der letzte Tag, an dem der Code eingeloest werden kann
+        const bis = String(data.valid_until || '');
+        if (days && bis && (!/^\d{4}-\d{2}-\d{2}$/.test(bis) || Number.isNaN(Date.parse(bis)) || (from && bis < from))) return fail(400, 'Bitte bei „Einlösbar bis“ ein gültiges Datum nach „Gültig ab“ angeben.');
+        const vals = { valid_from: from || null, label: String(data.label || '').slice(0, 80), ...(days ? { free_days: days, free_until: bis || '2099-12-31' } : {}), max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
         if (old) await db(`promo_codes?code=eq.${code}`, 'PATCH', vals); else await db('promo_codes', 'POST', { code, ...vals });
         if (old) {
           await db(`families?promo_code=eq.${code}`, 'PATCH', { max_kids: mk });

@@ -9,7 +9,10 @@
   var wrap = document.getElementById('login-wrap');
   var loginCard = wrap.querySelector('.card');
   var box = document.createElement('div'); box.className = 'card'; box.id = 'reg'; box.hidden = true;
-  var d = {};
+  // Gutschein aus dem Link (z. B. QR-Code auf dem Flyer) gleich eintragen
+  var gs = String(new URLSearchParams(location.search).get('gutschein') || '').trim().toUpperCase(); if (!/^[A-Z0-9_-]{3,40}$/.test(gs)) gs = '';
+  window.mfGutschein = gs;
+  var d = gs ? { promo: gs } : {};
   var inv = new URLSearchParams(location.search).get('einladung');
   if (inv) history.replaceState(null, '', location.pathname);
 
@@ -125,10 +128,10 @@
   loginCard.parentNode.appendChild(box);
   var open = document.createElement('button'); open.type = 'button'; open.className = 'btn'; open.id = 'regopen';
   open.textContent = 'Neu hier? Jetzt registrieren'; open.style.cssText = 'width:100%;margin-top:10px';
-  open.onclick = function () { d = {}; show(); stepData(); };
+  open.onclick = function () { d = gs ? { promo: gs } : {}; show(); stepData(); };
   loginCard.appendChild(open);
   // Kurzes Formular oben auf der Startseite: Name und E-Mail werden uebernommen, der Rest folgt hier
-  window.mfRegStart = function (name, mail) { d = { name: name, mail: mail }; show(); stepData(); box.scrollIntoView({ block: 'start' }); };
+  window.mfRegStart = function (name, mail) { d = { name: name, mail: mail, promo: gs }; show(); stepData(); box.scrollIntoView({ block: 'start' }); };
   if (inv && !link.token && !link.err) {
     post('inviteInfo', { token: inv }).then(function (j) {
       if (j.status === 200) { d = { invite: inv, name: j.name, mail: j.email, from: j.from }; show(); stepData(); }
