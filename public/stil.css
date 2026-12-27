@@ -103,3 +103,8 @@ button,input,select,textarea{font-family:inherit}
 :is(#kind,#fach,#profil) .vbot,.sp-hello .sp-vivi{filter:none}
 .vbot,.vbot>span,.vbot svg,.sp-vivi,.sp-vivi svg{overflow:visible}
 .vbot{position:relative}.vbot:after{content:"";position:absolute;left:12%;right:12%;bottom:-7px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(11,23,48,.2),rgba(11,23,48,0));z-index:-1;pointer-events:none}.vbot{isolation:isolate}
+/* ---- Vivis Hilfe ---- */
+#play .mfhb{align-self:flex-start;min-height:44px;font-size:16px;padding:0 18px}#play .mfhb.an{background:#fff3cf;border-color:#e2b560;box-shadow:0 0 0 4px rgba(226,181,96,.22)}
+.mfh{background:#fffaf0;border:2px solid #e2b560;border-radius:20px;padding:14px 16px;text-align:left}.mfh-h{display:flex;gap:14px;align-items:flex-start}.mfh-h>span{flex:none;padding-top:8px}.mfh-t{flex:1;min-width:0}.mfh-t b{display:block;font-size:16px;color:#7a5410}#fokus .mfh p{font-size:18px;line-height:1.45;margin:4px 0 8px}
+.mfh-b{margin:8px 0 0}.mfh-bb{background:#fff;border-radius:14px;padding:12px 14px}.mfh-bb[hidden],.mfh .btn[hidden]{display:none}.mfh-bb b{font-size:17px}#fokus .mfh ol{margin:8px 0 0}.mfh-z{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#play .mfh .mfh-k{min-height:40px;font-size:15px;padding:0 14px}.mfh .mfw-d{justify-content:flex-start;margin:8px 0}
+.mftr ul{margin:4px 0 12px;padding-left:20px}.mftr li{margin:6px 0;line-height:1.5}.mfel{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.mfel>summary{cursor:pointer;font-weight:700;font-size:17px;padding:6px 0}.mfel label,.mfel b{display:block;margin-top:12px}
