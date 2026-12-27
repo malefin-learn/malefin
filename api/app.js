@@ -36,6 +36,7 @@ async function auth(path, { method = 'POST', body, token, admin } = {}) {
 // Aktionscodes: Pruefen und einloesen
 const today = () => new Date().toISOString().slice(0, 10);
 // Gutscheine mit Gratistagen: Die Tage beginnen erst, wenn das erste Kind angelegt wird. Ohne free_days gilt das feste Datum wie bisher.
+const heuteBerlin = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
 const dayPlus = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const famUntil = (fr) => fr?.free_until || (fr?.free_days ? dayPlus(fr.free_days) : null);
 const famStart = (id, until) => db(`families?id=eq.${id}&free_until=is.null`, 'PATCH', { free_until: until });
@@ -46,6 +47,7 @@ async function promoLookup(raw) {
   try { [row] = await db(`promo_codes?code=eq.${code}&select=*`); } catch (e) { console.error('promo', e.message); return { err: 'Der Gutscheincode kann gerade nicht geprüft werden. Bitte versuche es später noch einmal.' }; }
   if (!row) return { err: 'Diesen Gutscheincode kennen wir nicht.' };
   if (!row.active || row.free_until < today()) return { err: 'Dieser Gutscheincode ist nicht mehr gültig.' };
+  if (row.valid_from && row.valid_from > heuteBerlin()) return { err: `Dieser Gutscheincode gilt erst ab dem ${row.valid_from.split('-').reverse().join('.')}.` };
   if (row.used >= row.max_uses) return { err: 'Dieser Gutscheincode wurde schon zu oft eingelöst.' };
   return { row };
 }
@@ -583,7 +585,9 @@ export default async function handler(req, res) {
         if (!days && (!old || old.free_days)) return fail(400, 'Bitte die Anzahl der Gratistage angeben.');
         if (days && (!Number.isInteger(days) || days < 1 || days > 3650)) return fail(400, 'Bitte 1 bis 3650 Gratistage angeben.');
         if (!Number.isInteger(mk) || mk < 0 || mk > 20 || !Number.isInteger(mu) || mu < 1 || mu > 100000) return fail(400, 'Bitte gültige Zahlen für Kinder und Einlösungen angeben.');
-        const vals = { label: String(data.label || '').slice(0, 80), ...(days ? { free_days: days, free_until: '2099-12-31' } : {}), max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
+        const from = String(data.valid_from || '');
+        if (from && (!/^\d{4}-\d{2}-\d{2}$/.test(from) || Number.isNaN(Date.parse(from)))) return fail(400, 'Bitte bei „Gültig ab“ ein gültiges Datum angeben.');
+        const vals = { valid_from: from || null, label: String(data.label || '').slice(0, 80), ...(days ? { free_days: days, free_until: '2099-12-31' } : {}), max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
         if (old) await db(`promo_codes?code=eq.${code}`, 'PATCH', vals); else await db('promo_codes', 'POST', { code, ...vals });
         if (old) {
           await db(`families?promo_code=eq.${code}`, 'PATCH', { max_kids: mk });
