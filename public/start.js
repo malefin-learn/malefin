@@ -45,6 +45,8 @@
     if (open && !open.closest('[hidden]')) open.click();
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  // Link von anderen Seiten: /#registrieren oeffnet direkt die Registrierung
+  if (location.hash === '#registrieren') { history.replaceState(null, '', location.pathname + location.search); reg.onclick(); }
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
     var io = new IntersectionObserver(function (list) {
       list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
