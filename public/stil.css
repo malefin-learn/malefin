@@ -65,3 +65,5 @@ button,input,select,textarea{font-family:inherit}
 }
 @media screen{#profil select:disabled{appearance:none;-webkit-appearance:none;background:#eaf0fd;border-color:transparent;color:#0b1730;opacity:1;-webkit-text-fill-color:#0b1730;font-weight:700;border-radius:14px;padding:12px 14px;cursor:default}#profil .card>.muted{margin:4px 0 0}}
 @media screen{#fokus .knav .btn,#fokus .kbtns .btn,#fokus .kst .btn{min-height:46px;font-size:16px}#fokus .sp{width:42px;height:42px}#fokus .kst details>summary{padding:8px 16px!important;font-size:15px}}
+.tzeile{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.tzeile>details[open]{flex:1 0 100%;order:2}
+@media screen{#fokus .tzeile .tskip{min-height:42px;font-size:15px;padding:0 16px}}
