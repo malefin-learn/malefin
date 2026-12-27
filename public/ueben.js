@@ -7,9 +7,19 @@
 
   // Standardkarten: fuer welche Klassen sie laut Lehrplan passen
   var KL = { 'b-Mathe-rechnenbis100': [2, 2], 'b-Mathe-einmaleins': [2, 4], 'b-Mathe-rechnenmitgeld': [3, 4], 'b-Mathe-zahlenfolgen': [2, 3], 'b-Mathe-sachaufgaben': [2, 3], 'b-Deutsch-nomenverbenundadjektive': [2, 4], 'b-Deutsch-wörtlicherede': [3, 4] };
-  window.mfPasst = function (k, u) { var r = u && u.builtin && KL[u.id], n = parseInt(k && k.klasse, 10); return !r || !n || (n >= r[0] && n <= r[1]); };
+  var NEU = window.MF_KARTEN || []; NEU.forEach(function (c) { KL[c.id] = [c.kl[0], c.kl[1], c.land]; });
+  window.mfPasst = function (k, u) { var r = u && u.builtin && KL[u.id], n = parseInt(k && k.klasse, 10); return !r || !n || (n >= r[0] && n <= r[1] && (!r[2] || r[2].indexOf(k.land || 'Berlin') >= 0)); };
+  // Grundbestand merken und je Kind nur die passenden neuen Karten dazulegen
+  var BASIS = null;
+  function bestand() {
+    if (!BASIS) BASIS = window.LERN0 || window.LERN; var o = {}, k = window.KC;
+    Object.keys(BASIS).forEach(function (f) { o[f] = BASIS[f].slice(); });
+    if (k) NEU.forEach(function (c) { if (!window.mfPasst(k, { id: c.id, builtin: 1 })) return; (o[c.f] = o[c.f] || []).push(c.karte = c.karte || { k: c.k, kurz: 'Lernkarte', wo: c.wo, merk: c.merk, bsp: c.bsp, st: c.st }); });
+    window.LERN0 = o;
+  }
   var rl = window.rebuildLern;
   window.rebuildLern = function () {
+    try { bestand(); } catch (e) {}
     var r = rl.apply(this, arguments);
     try { var o = window.LERN; Object.keys(o).forEach(function (f) { o[f] = o[f].filter(function (c) { var u = c.uid && window.upById(c.uid); return !u || window.mfPasst(window.KC, u); }); }); } catch (e) {}
     name(); return r;
@@ -19,7 +29,8 @@
 
   // Feste Aufgaben erst laden, wenn sie gebraucht werden
   var POOL = null;
-  function pool() { if (!POOL) POOL = fetch('/aufgaben.json').then(function (r) { if (!r.ok) throw new Error('pool'); return r.json(); }).catch(function () { POOL = null; return {}; }); return POOL; }
+  function hol(d) { return fetch(d).then(function (r) { if (!r.ok) throw new Error('pool'); return r.json(); }); }
+  function pool() { if (!POOL) POOL = Promise.all([hol('/aufgaben.json'), hol('/aufgaben2.json')]).then(function (x) { return Object.assign({}, x[0], x[1]); }).catch(function () { POOL = null; return {}; }); return POOL; }
   var ma = window.makeAufg;
   window.makeAufg = function (u, more, fresh) {
     if (!u || !u.builtin || fresh) return ma.apply(this, arguments);
@@ -102,12 +113,50 @@
     return sp.apply(this, a);
   };
 
+  // Themen aus dem Lehrplan: Kinder ohne hinterlegtes Bundesland (vor der Auswahl angelegt) gelten wie im Eltern-Bereich als Berlin/Brandenburg
+  var rf = window.rlpFor;
+  window.rlpFor = function (f, kl, land) { return rf.call(this, f, kl, land || 'Berlin'); };
+
+  // Vivi auf der Startseite: Vorschlaege aus allen Faechern des Kindes, passend zu Klasse und Lehrplan
+  var MIX = 0, START = 0, vs = window.vSay;
+  function zufall(l, s) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+  function ideen() {
+    var k = window.KC, s = Math.floor(Date.now() / 864e5) * 7 + MIX * 131 + 11, o = [], je = {};
+    zufall(window.fachList(), s).forEach(function (f, i) {
+      var l = (window.LERN[f] || []).filter(function (c) { var u = c.uid && window.upById(c.uid); return u && u.builtin && !window.uebDone(u); }).map(function (c) { return { f: f, t: c.k, k: c.k }; });
+      window.rlpFor(f, k.klasse, k.land).forEach(function (t) { var z = t.indexOf(':'), kurz = z > 0 && t.length > 32 ? t.slice(0, z).trim() : t; if (kurz.length <= 42) l.push({ f: f, t: kurz, topic: t }); });
+      l = zufall(l, s + i * 17); if (!MIX) l.sort(function (a, b) { return (b.k ? 1 : 0) - (a.k ? 1 : 0); }); // fertige Karten zuerst: sofort da, ohne KI
+      je[f] = l;
+    });
+    for (var r = 0; r < 6 && o.length < 6; r++) Object.keys(je).forEach(function (f) { if (o.length < 6 && je[f][r]) o.push(je[f][r]); });
+    if (!o.length) window.fachList().slice(0, 8).forEach(function (f) { o.push({ f: f, t: f, fach: 1 }); });
+    return o;
+  }
+  window.mfIdeen = ideen;
+  function zeig(x) {
+    if (x.fach) { window.goFach(x.f); return; }
+    if (x.k) { window.goFach(x.f); window.openLearn(x.f, x.k); return; }
+    vs(x.f + ': „' + (x.topic || x.t) + '“. Soll ich dir dazu eine Lernkarte bauen?', [], [{ l: 'Ja, Lernkarte bauen', f: function () { START = 0; window.vBuild(x.f, x.topic); } }, { l: 'Etwas anderes', f: function () { MIX++; window.vHome(); } }]); rueck(true);
+  }
+  function rueck(an) { var v = $('vreset'), b = v && v.querySelector('button'); if (!v) return; v.hidden = !an; if (b) b.textContent = '← Zurück zu den Vorschlägen'; }
+  window.vSay = function (t, chips) {
+    if (chips !== window.VK || window.CF || !window.KC) { START = 0; rueck(!window.CF); return vs.apply(this, arguments); }
+    var anf = /^Hallo, ich bin Vivi/.test(t), l = []; try { l = ideen(); } catch (e) {}
+    if (!l.length) { rueck(!anf); return vs.apply(this, arguments); }
+    START = anf ? 1 : 0; vs.call(this, anf ? 'Ich bin Vivi. Was möchtest du heute lernen? Tippe auf ein Thema oder schreib mir dein eigenes.' : t, []);
+    var c = $('vch'); l.forEach(function (x) { var b = neu('button', (window.FI[x.f] || '📘') + ' ' + x.t, 'vc'); b.type = 'button'; b.title = x.f; b.setAttribute('aria-label', x.f + ': ' + x.t); b.onclick = function () { zeig(x); }; c.appendChild(b); });
+    var m = neu('button', '🔄 Andere Themen', 'vc mfmehr'); m.type = 'button'; m.onclick = function () { MIX++; window.vHome(); }; c.appendChild(m);
+    rueck(!anf);
+  };
+
   // Startseite des Kindes: zeigen, wer angemeldet ist
+  var LETZT = '';
   function name() {
     try {
       var k = window.KC, h = $('kwer'), sec = $('kind'); if (!sec || !k) return;
       if (!h) { h = neu('div', '', 'kwer'); h.id = 'kwer'; sec.insertBefore(h, sec.querySelector('.topbar').nextSibling); }
       h.innerHTML = ''; if (!k.name || k.name === 'Mein Kind') { h.hidden = true; return; }
+      if (LETZT !== k.id + '|' + k.klasse + '|' + k.land) { LETZT = k.id + '|' + k.klasse + '|' + k.land; if (!window.CF && !$('kind').hidden) window.vHome(); }
       h.hidden = false; h.appendChild(neu('b', 'Hallo ' + k.name + '! 👋')); if (k.klasse) h.appendChild(neu('span', 'Klasse ' + k.klasse));
     } catch (e) {}
   }

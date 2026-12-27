@@ -79,3 +79,5 @@ button,input,select,textarea{font-family:inherit}
 @keyframes mfwd{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.mfw-v,.mfw-d i{animation:none}.mfw-s span{animation:none;opacity:1;transform:translateX(var(--x)) rotate(var(--r))}}
 #play .tbadge{white-space:nowrap;font-size:11px;letter-spacing:.3px;padding:3px 9px;width:max-content;max-width:100%}
+#vch .vc{max-width:100%}#vch .mfmehr{border:1px dashed #b0801c;box-shadow:none;background:transparent}#vreset[hidden]{display:none}
+#vnew .vrow{display:flex;gap:10px;align-items:center}#vnew .vrow input{flex:1 1 auto;min-width:0;margin:0}#vnew .vrow .btn{flex:0 0 auto;width:auto;min-height:46px;margin:0;padding:0 24px}
