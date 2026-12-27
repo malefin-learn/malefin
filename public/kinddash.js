@@ -14,7 +14,7 @@
 
   // 3. Stundenplan: in den Ferien eingeklappt
   var kopf = plan.querySelector('.calhead'), nav = kopf.querySelector('.wknav'), alles = [nav].concat(['wksub', 'ttv', 'ttnote', 'ttleg', 'ttmsg'].map($)).filter(Boolean), PLAN = false;
-  var fer = neu('div', '', 'kfer'), fi = neu('span', '⛄'), ft = neu('div'), pb = neu('button', '', 'btn mute kzu'); fi.setAttribute('aria-hidden', 'true'); fer.appendChild(fi); fer.appendChild(ft); pb.type = 'button'; kopf.appendChild(pb); kopf.parentNode.insertBefore(fer, kopf.nextSibling);
+  var fer = neu('div', '', 'kfer'), fi = neu('span', '', 'fviv'), ft = neu('div'), pb = neu('button', '', 'btn mute kzu'); fi.setAttribute('aria-hidden', 'true'); fer.appendChild(fi); fer.appendChild(ft); pb.type = 'button'; kopf.appendChild(pb); kopf.parentNode.insertBefore(fer, kopf.nextSibling);
   pb.onclick = function () { PLAN = !PLAN; ferien(); };
   function we(i) { var d = window.dOf(i).getDay(); return d === 0 || d === 6; }
   function inFerien() {
@@ -25,9 +25,21 @@
     if (we(window.TODAY) && !name) [-1, -2].forEach(function (d) { var v = window.freeDay(window.addD(window.TODAY, d)); if (v && v.k === 'Ferien') name = v.n; });
     return name && n ? { bis: i, n: name } : null;
   }
+  // Ferien-Vivi: das echte Gesicht mit Kopfschmuck passend zur Jahreszeit, bewegt nur per CSS
+  var ZEIT = {
+    winter: { f: ['❄', '❅', '❆'], z: '<path d="M4 14Q5 -5 22 -5Q39 -5 40 14Z" fill="#5b8def" stroke="#0b1730" stroke-width="1.6"/><path d="M12 -2V9M22 -5V9M32 -2V9" stroke="#bcd4f7" stroke-width="1.6" stroke-linecap="round"/><rect x="1.5" y="9" width="41" height="7.5" rx="3.75" fill="#fff" stroke="#0b1730" stroke-width="1.6"/><circle class="fbom" cx="22" cy="-8" r="4.6" fill="#fff" stroke="#0b1730" stroke-width="1.6"/>' },
+    sommer: { f: ['☀️', '🌊', '🍦'], z: '<path d="M7 17.5H37" stroke="#0b1730" stroke-width="2.2"/><rect x="7.5" y="16" width="13" height="9.5" rx="4" fill="#0b1730"/><rect x="23.5" y="16" width="13" height="9.5" rx="4" fill="#0b1730"/><path d="M10.5 19L14 18M26.5 19L30 18" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>' },
+    herbst: { f: ['🍂', '🍁', '🍂'], z: '<path d="M5 13Q8 -3 22 -3Q36 -3 39 13Q22 8 5 13Z" fill="#c9732b" stroke="#0b1730" stroke-width="1.6"/><path d="M22 -3Q22 -8 27 -9" fill="none" stroke="#6b3d17" stroke-width="2.4" stroke-linecap="round"/>' },
+    oster: { f: ['🌷', '🥚', '🌼'], z: '<g class="fohr"><path d="M14 6Q6 -16 13 -18Q20 -16 19 5Z" fill="#fff" stroke="#0b1730" stroke-width="1.6"/><path d="M15 2Q11 -12 13.5 -13Q17 -11 17 2Z" fill="#f7b8cf"/><path d="M30 6Q38 -16 31 -18Q24 -16 25 5Z" fill="#fff" stroke="#0b1730" stroke-width="1.6"/><path d="M29 2Q33 -12 30.5 -13Q27 -11 27 2Z" fill="#f7b8cf"/></g>' }
+  }, WAR = '';
+  function ferVivi(name) {
+    var a = /Sommer/.test(name) ? 'sommer' : /Herbst/.test(name) ? 'herbst' : /Oster/.test(name) ? 'oster' : 'winter'; if (WAR === a) return; WAR = a; fer.className = 'kfer f-' + a; fi.innerHTML = ''; fer.querySelectorAll('i').forEach(function (e) { e.remove(); });
+    var v = window.viviFace(66, 'happy'), sv = v.querySelector('svg'), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = ZEIT[a].z; sv.appendChild(g); fi.appendChild(v);
+    for (var i = 0; i < 9; i++) { var e = neu('i', ZEIT[a].f[i % 3]); e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'left:' + (4 + i * 11) + '%;animation-delay:-' + (i * 1.7 % 7).toFixed(1) + 's;animation-duration:' + (6 + i % 4) + 's;font-size:' + (11 + i % 3 * 3) + 'px'; fer.appendChild(e); }
+  }
   function ferien() {
     var f = inFerien(), zu = !!f && !PLAN; fer.hidden = !f; pb.hidden = !f; pb.textContent = PLAN ? 'Zuklappen' : 'Stundenplan zeigen'; pb.setAttribute('aria-expanded', PLAN ? 'true' : 'false');
-    if (f) { fi.textContent = /Sommer/.test(f.n) ? '☀️' : /Herbst/.test(f.n) ? '🍂' : /Oster/.test(f.n) ? '🐣' : '⛄'; ft.textContent = 'Ferien! Weiter geht es am ' + window.dOf(f.bis).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) + '.'; }
+    if (f) { ferVivi(f.n); ft.textContent = 'Ferien! Weiter geht es am ' + window.dOf(f.bis).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) + '.'; }
     alles.forEach(function (e) { e.hidden = zu; });
   }
 

@@ -89,3 +89,10 @@ button,input,select,textarea{font-family:inherit}
 .kfer[hidden],.kzu[hidden],#plan [hidden],#nform[hidden],#hwform[hidden]{display:none!important}
 @media(max-width:480px){#kfach #fbadges{grid-template-columns:1fr 1fr;gap:10px}#kfach .fb{padding:10px 11px}#kfach .newtag{font-size:10.5px;padding:3px 6px}}
 @media(max-width:350px){#kfach .newtag{white-space:normal}.kkopf{flex-wrap:wrap}}
+/* ---- Ferien-Vivi ---- */
+.kfer{position:relative;overflow:hidden;min-height:112px;padding:14px 18px;gap:18px}.kfer>div{position:relative;z-index:1;font-size:17px;line-height:1.35}.kfer .fviv{flex:none;width:66px;padding-top:12px;font-size:0;position:relative;z-index:1;animation:fviv 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.kfer i{position:absolute;top:-24px;font-style:normal;color:#8fb0ef;opacity:.75;pointer-events:none;animation:ffall 7s linear infinite}.kfer.f-sommer{background:#fff3cf}.kfer.f-herbst{background:#fdebd7}.kfer.f-oster{background:#eaf7e6}
+.kfer .eyes{animation:fblink 4.6s infinite;transform-box:fill-box;transform-origin:center}.kfer .fbom{animation:fbom 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.kfer .fohr{animation:fbom 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes fviv{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-4px)}}@keyframes ffall{to{transform:translate(18px,190px) rotate(200deg)}}@keyframes fblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes fbom{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.kfer .fviv,.kfer .eyes,.kfer .fbom,.kfer .fohr{animation:none}.kfer i{animation:none;top:auto}.kfer i:nth-of-type(odd){top:8px}.kfer i:nth-of-type(even){bottom:8px}}
+.kfer:not(.f-winter) i{opacity:.32}.kfer.f-oster .fviv{padding-top:22px}
