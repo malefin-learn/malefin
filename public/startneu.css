@@ -36,3 +36,6 @@ body.formda .leiste{display:none}
 .q0{display:flex;align-items:center;gap:12px;background:#e3f4e9;border-radius:16px;padding:10px 14px;margin:12px 0 4px;font-size:15px;line-height:1.35;color:#0b1730}.q0 b{font:700 25px/1 SpHead,system-ui,sans-serif;color:#125c33;white-space:nowrap}
 @media(max-width:360px){.sp-bar{padding:10px 14px}#login-wrap .sp-top nav{gap:12px}#login-wrap .sp-top .brand img{height:42px}#login-wrap .sp-top .sp-cta-sm{padding:9px 14px}#login-wrap .d3{display:none}}
 .qreg input{margin:0!important}@media(max-width:480px){#login-wrap .qreg h2{font-size:22px}}
+@media(max-width:480px){.sp-bar{padding:10px 14px;gap:8px}#login-wrap .sp-top nav{gap:13px}#login-wrap .sp-top a{font-size:14.5px}#login-wrap .sp-top .brand img{height:42px;max-width:none}#login-wrap .sp-top .sp-cta-sm{padding:9px 14px}}
+@media(max-width:374px){#login-wrap .sp-top .sp-p1{display:none}}
+@media(min-width:481px) and (max-width:879px){#login-wrap .d3{left:auto;right:30px;top:36px}}
