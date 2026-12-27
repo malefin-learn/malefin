@@ -4,14 +4,9 @@
   function nach(n, fn) { var o = window[n]; if (typeof o !== 'function') return; window[n] = function () { var r = o.apply(this, arguments); try { var x = fn.call(this, r, arguments); if (x) r = x; } catch (e) {} return r; }; }
   function neu(t, x, c) { var e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; }
 
-  // Bilder auf die Karten in Meine Reise
-  nach('fachRender', function () {
-    var f = window.CF; document.querySelectorAll('#fthemen .rcard').forEach(function (k) {
-      var t = k.querySelector('.rtit'); if (!t || k.querySelector('.rbild')) return;
-      var s = window.mfBild && window.mfBild(f, t.textContent, t.textContent); if (!s) return;
-      var b = neu('div', '', 'rbild'); b.setAttribute('aria-hidden', 'true'); b.innerHTML = s; k.insertBefore(b, k.firstChild);
-    });
-  });
+  // Profil des Kindes: nur ansehen. Aendern koennen es allein die Eltern (der Server prueft das ebenfalls)
+  ['pk', 'pa'].forEach(function (i) { var x = $(i); if (x) { x.disabled = true; x.setAttribute('aria-readonly', 'true'); } });
+  var pr = document.querySelector('#profil .card'); if (pr) pr.appendChild(neu('p', 'Stimmt etwas nicht? Das können nur deine Eltern ändern.', 'muted'));
 
   // Haken bei "Lesen" bei Standardkarten erst zeigen, wenn die Karte auf diesem Geraet geoeffnet oder geuebt wurde
   var GK = 'mf-gelesen', ge = {}; try { ge = JSON.parse(localStorage.getItem(GK) || '{}') || {}; } catch (e) {}
