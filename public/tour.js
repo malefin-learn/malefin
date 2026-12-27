@@ -68,7 +68,7 @@
     { t: 'Was dann passiert', x: 'Ihr Kind sieht den Termin auf der Startseite und kann gleich dazu üben. Es bleibt freiwillig, ohne Druck.',
       enter: function () { toKid('term'); }, find: function () { return document.querySelector('#ebody .edtab .an') || cardOf('Termine von'); } },
     { t: 'So sieht es beim Kind aus', x: 'Das Kind meldet sich mit seinem Namen und Passwort an und sieht seine Fächer, Vivi und die Lernkarten, die Sie zugewiesen haben. Die Kinderansicht sehen Sie als Elternteil nicht, daher hier ein Beispielbild.', img: '/img/lernkarte.webp', mid: true },
-    { t: 'Meine Reise', x: 'Zu jedem Thema geht das Kind Schritt für Schritt: Lesen, Üben, Test. In Ruhe, ohne Punkte, Rankings oder Vergleiche.', img: '/img/meine-reise.webp', mid: true },
+    { t: 'Meine Reise', x: 'Zu jedem Thema geht das Kind Schritt für Schritt: Lesen, Üben, Abschlusstest. Ohne Punkte, Rankings oder Vergleiche.', img: '/img/meine-reise-neu.webp', mid: true },
     { t: 'Das Lern-Gedächtnis', x: 'Malefin merkt sich, was schon klappt und was noch wackelt, und bringt es später in Ruhe wieder. So bleibt gelernter Stoff hängen.', mid: true },
     { t: 'Geschafft', x: 'Das war alles. Bei Fragen finden Sie hier „Wichtigste Fragen“. Dort können Sie die Tour auch jederzeit neu starten.',
       enter: function () { setState('all', 'ueb', null); }, find: function () { return $('faqbtn'); } }

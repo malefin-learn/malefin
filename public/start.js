@@ -16,17 +16,6 @@
   document.addEventListener('touchmove', function (e) { look(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
   wrap.addEventListener('focusin', function (e) { var r = e.target.getBoundingClientRect(); look(r.left + r.width / 2, r.top + r.height / 2); });
 
-  var face = document.getElementById('sp-qv'), say = document.getElementById('sp-say');
-  face.appendChild(vivi(96, 'think'));
-  wrap.querySelectorAll('.sp-ans button').forEach(function (b) {
-    b.onclick = function () {
-      var ok = b.dataset.ok === '1';
-      wrap.querySelectorAll('.sp-ans button').forEach(function (x) { x.className = ''; });
-      b.className = ok ? 'ok' : 'no';
-      face.textContent = ''; face.appendChild(vivi(96, ok ? 'cheer' : 'think'));
-      say.textContent = ok ? 'Genau, 56! Das hast du gut gemacht.' : 'Fast! Tipp: 7 mal 7 ist 49. Dann noch einmal 7 dazu.';
-    };
-  });
   // Sprungmarken scrollen nur, die Adresse bleibt sauber (ohne #sp-...)
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#sp-"]');
@@ -42,6 +31,7 @@
   var reg = document.getElementById('sp-reg');
   reg.onclick = function () {
     var open = document.getElementById('regopen'), card = document.getElementById('sp-login');
+    if (card.classList.contains('neu')) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('qname').focus({ preventScroll: true }); return; }
     if (open && !open.closest('[hidden]')) open.click();
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -51,6 +41,6 @@
     var io = new IntersectionObserver(function (list) {
       list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
     }, { threshold: 0.15 });
-    wrap.querySelectorAll('.sp-step,.sp-quiz,.sp-subjects>div,.sp-bento>div').forEach(function (e) { e.classList.add('sp-fade'); io.observe(e); });
+    wrap.querySelectorAll('.sp-step,.tvk,.dmg>div,.sp-subjects>div,.sp-bento>div').forEach(function (e) { e.classList.add('sp-fade'); io.observe(e); });
   }
 })();

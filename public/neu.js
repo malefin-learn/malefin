@@ -127,6 +127,8 @@
   open.textContent = 'Neu hier? Jetzt registrieren'; open.style.cssText = 'width:100%;margin-top:10px';
   open.onclick = function () { d = {}; show(); stepData(); };
   loginCard.appendChild(open);
+  // Kurzes Formular oben auf der Startseite: Name und E-Mail werden uebernommen, der Rest folgt hier
+  window.mfRegStart = function (name, mail) { d = { name: name, mail: mail }; show(); stepData(); box.scrollIntoView({ block: 'start' }); };
   if (inv && !link.token && !link.err) {
     post('inviteInfo', { token: inv }).then(function (j) {
       if (j.status === 200) { d = { invite: inv, name: j.name, mail: j.email, from: j.from }; show(); stepData(); }
