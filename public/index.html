@@ -1459,7 +1459,7 @@ function openLearn(f,title){if(CF!==f)goFach(f);var c=findCard(f,title);if(!c)re
    var nt=el('p',c.gen?'Diese Lernkarte hat Malefin selbst gebaut. Sie kann Fehler enthalten. Schau im Zweifel in dein Buch oder frag deine Eltern.':fb.children.length?'':'Üben gibt es zu diesem Material bald. Du kannst es jederzeit wieder lesen.','muted');nt.id='lmsg';k.appendChild(nt);}
   else{var bd0=document.createElement('details'),bs0=document.createElement('summary');bd0.open=txO||!!s.tr;bd0.ontoggle=function(){if(!s.tr)txO=bd0.open;};bs0.textContent=s.tr?'💡 Tricks lesen':'📖 Text lesen';bs0.style.cssText='cursor:pointer;font-weight:700;padding:8px 0';bd0.appendChild(bs0);
    if(s.t==='p')s.b.forEach(function(x){bd0.appendChild(el('p',x));});
-   else{var ls=el(s.t);s.b.forEach(function(x){ls.appendChild(el('li',x));});bd0.appendChild(ls);}
+   else{var ls=el(s.t);s.b.forEach(function(x){ls.appendChild(el('li',x));});bd0.appendChild(ls);if(s.tr&&window.mfTrickBilder)mfTrickBilder(bd0,u0,s.b.length);}
    var zl=el('div','','tzeile'),usk=c.uid?upById(c.uid):null;zl.appendChild(bd0);
    zl.appendChild(btn('⏭ Text überspringen',function(){if(usk&&playN(usk)>0&&(!uebDone(usk)||uebResume(usk))){stopSpeak();startPlay(usk.id,'ueben');}else{i=S.length-1;show();}},'btn mute tskip'));
    k.appendChild(zl);}
@@ -2543,6 +2543,7 @@ document.addEventListener('visibilitychange',function(){if(KC)save();});window.a
 <script src="/ueben.js"></script>
 <script src="/kinddash.js"></script>
 <script src="/antwort.js"></script>
+<script src="/malen.js"></script>
 <script src="/hilfe.js"></script>
 <script src="/sync.js"></script>
 <script src="/neu.js"></script>
