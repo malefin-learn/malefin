@@ -96,3 +96,6 @@ button,input,select,textarea{font-family:inherit}
 @keyframes fviv{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-4px)}}@keyframes ffall{to{transform:translate(18px,190px) rotate(200deg)}}@keyframes fblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes fbom{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){.kfer .fviv,.kfer .eyes,.kfer .fbom,.kfer .fohr{animation:none}.kfer i{animation:none;top:auto}.kfer i:nth-of-type(odd){top:8px}.kfer i:nth-of-type(even){bottom:8px}}
 .kfer:not(.f-winter) i{opacity:.32}.kfer.f-oster .fviv{padding-top:22px}
+/* ---- Antwort pruefen und korrigieren ---- */
+.awz{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}.awz[hidden]{display:none}#play .awz .btn{min-height:50px;font-size:17px;flex:1 1 150px}
+#play .awz .btn{white-space:nowrap;padding:0 14px}@media(max-width:420px){#play .awz .btn{font-size:16px;flex-basis:130px}}
