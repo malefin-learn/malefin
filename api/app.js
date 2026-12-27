@@ -35,6 +35,10 @@ async function auth(path, { method = 'POST', body, token, admin } = {}) {
 // Familie zum Konto suchen, sonst neu anlegen
 // Aktionscodes: Pruefen und einloesen
 const today = () => new Date().toISOString().slice(0, 10);
+// Gutscheine mit Gratistagen: Die Tage beginnen erst, wenn das erste Kind angelegt wird. Ohne free_days gilt das feste Datum wie bisher.
+const dayPlus = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const famUntil = (fr) => fr?.free_until || (fr?.free_days ? dayPlus(fr.free_days) : null);
+const famStart = (id, until) => db(`families?id=eq.${id}&free_until=is.null`, 'PATCH', { free_until: until });
 async function promoLookup(raw) {
   const code = String(raw || '').trim().toUpperCase();
   if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return { err: 'Diesen Gutscheincode kennen wir nicht.' };
@@ -84,7 +88,7 @@ async function familyFor(user) {
     if (!promo && TEST_MODE) { const e = new Error('nopromo'); e.nopromo = true; throw e; }
     usedPromo = promo ? promo.code : null;
     try {
-      [fam] = await db('families', 'POST', { ...(promo ? { promo_code: promo.code, free_until: promo.free_until, max_kids: promo.max_kids } : {}), name: String(meta.name || user.email).slice(0, 60), parent_hash: rnd(), child_hash: rnd(), owner_id: user.id, owner_email: user.email, consent_at: meta.consent_at || null });
+      [fam] = await db('families', 'POST', { ...(promo ? { promo_code: promo.code, free_until: promo.free_days ? null : promo.free_until, free_days: promo.free_days || null, max_kids: promo.max_kids } : {}), name: String(meta.name || user.email).slice(0, 60), parent_hash: rnd(), child_hash: rnd(), owner_id: user.id, owner_email: user.email, consent_at: meta.consent_at || null });
     } catch (e) { fam = await find(); if (!fam) throw e; }
   }
   return { id: fam.id, blocked: Boolean(fam.blocked), created, promo: usedPromo, owner: true };
@@ -293,9 +297,9 @@ async function billPatch(familyId, fn) {
   throw new Error('bill conflict');
 }
 async function parentStart(familyId, session, owner) {
-  const [row] = await db(`families?id=eq.${familyId}&select=state,state_version,promo_code,free_until,max_kids,owner_email`);
+  const [row] = await db(`families?id=eq.${familyId}&select=state,state_version,promo_code,free_until,free_days,max_kids,owner_email`);
   const { _pw, _bill, ...shared } = row.state || {};
-  const plan = row.promo_code ? { code: row.promo_code, until: row.free_until, maxKids: TEST_MODE && !isFreeAcct(row.owner_email) ? Math.min(TEST_MAX_KIDS, row.max_kids || TEST_MAX_KIDS) : (TEST_MODE ? 0 : row.max_kids) } : null;
+  const plan = row.promo_code ? { code: row.promo_code, until: row.free_until, days: row.free_days || null, maxKids: TEST_MODE && !isFreeAcct(row.owner_email) ? Math.min(TEST_MAX_KIDS, row.max_kids || TEST_MAX_KIDS) : (TEST_MODE ? 0 : row.max_kids) } : null;
   return { role: 'eltern', session, version: row.state_version, state: row.state ? shared : undefined, pwSet: Object.keys(_pw || {}), pwLocked: Object.keys(_pw || {}).filter((id) => _pw[id]?.locked), plan, bill: billView(row.state, isFreeAcct(row.owner_email)), owner: owner !== false };
 }
 
@@ -489,7 +493,7 @@ export default async function handler(req, res) {
       const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
       if (!acct || (sessUser && sessUser !== family.owner_id) || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
       if (action === 'adminList') {
-        const rows = await db('families?owner_id=not.is.null&select=id,name,owner_email,created_at,blocked,promo_code,free_until,max_kids&order=created_at.desc&limit=500');
+        const rows = await db('families?owner_id=not.is.null&select=id,name,owner_email,created_at,blocked,promo_code,free_until,free_days,max_kids&order=created_at.desc&limit=500');
         const last = {};
         for (const x of await db('sessions?select=family_id,created_at&order=created_at.desc&limit=3000')) if (!last[x.family_id]) last[x.family_id] = x.created_at;
         let bans = [];
@@ -571,15 +575,21 @@ export default async function handler(req, res) {
       }
       if (action === 'promoSave') {
         const code = String(data.code || '').trim().toUpperCase();
-        const until = String(data.free_until || '');
+        const days = Number(data.free_days) || 0;
         const mk = Number(data.max_kids); const mu = Number(data.max_uses);
         if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return fail(400, 'Der Code darf nur Buchstaben, Zahlen, - und _ enthalten (3 bis 40 Zeichen).');
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(until) || Number.isNaN(Date.parse(until))) return fail(400, 'Bitte ein gültiges Datum angeben.');
+        const [old] = await db(`promo_codes?code=eq.${code}&select=code,free_until,free_days`);
+        // Aeltere Codes mit festem Datum duerfen ohne Gratistage gespeichert werden und behalten ihr Datum
+        if (!days && (!old || old.free_days)) return fail(400, 'Bitte die Anzahl der Gratistage angeben.');
+        if (days && (!Number.isInteger(days) || days < 1 || days > 3650)) return fail(400, 'Bitte 1 bis 3650 Gratistage angeben.');
         if (!Number.isInteger(mk) || mk < 0 || mk > 20 || !Number.isInteger(mu) || mu < 1 || mu > 100000) return fail(400, 'Bitte gültige Zahlen für Kinder und Einlösungen angeben.');
-        const vals = { label: String(data.label || '').slice(0, 80), free_until: until, max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
-        const [old] = await db(`promo_codes?code=eq.${code}&select=code`);
+        const vals = { label: String(data.label || '').slice(0, 80), ...(days ? { free_days: days, free_until: '2099-12-31' } : {}), max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
         if (old) await db(`promo_codes?code=eq.${code}`, 'PATCH', vals); else await db('promo_codes', 'POST', { code, ...vals });
-        if (old) await db(`families?promo_code=eq.${code}`, 'PATCH', { free_until: until, max_kids: mk });
+        if (old) {
+          await db(`families?promo_code=eq.${code}`, 'PATCH', { max_kids: mk });
+          // Laufende Gratiszeiten bleiben, neue Tage gelten nur fuer Familien, bei denen sie noch nicht begonnen haben
+          if (days) await db(`families?promo_code=eq.${code}&free_until=is.null`, 'PATCH', { free_days: days });
+        }
         return res.status(200).json({ ok: true });
       }
       if (action === 'adminBan' || action === 'adminUnban') {
@@ -738,15 +748,16 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         const codeIn = String(data.code || '').trim().toUpperCase().slice(0, 40);
         if (!codeIn) return fail(400, 'Bitte geben Sie einen Gutscheincode ein.');
         if (blocked('c:' + family.id)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
-        const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,max_kids`);
+        const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,free_days,max_kids`);
         if (fr?.promo_code && fr.promo_code === codeIn) {
           const n = Object.values(row0?.state?._bill?.kids || {}).filter((e) => e.st === 'promo' && e.code === codeIn).length;
-          if (fr.free_until < today()) return fail(400, 'Dieser Gutscheincode ist nicht mehr gültig.');
+          if (famUntil(fr) < today()) return fail(400, 'Dieser Gutscheincode ist nicht mehr gültig.');
           if (!fr.max_kids) return fail(400, 'Dieser Gutscheincode gilt nicht für weitere Kinder.');
           if (n >= fr.max_kids) return fail(400, `Mit diesem Gutscheincode sind bis zu ${fr.max_kids} Kinder kostenlos.`);
         } else {
           const pr = await promoLookup(codeIn);
           if (!pr.row) { failed('c:' + family.id); return fail(400, pr.err); }
+          if (pr.row.free_days && row0?.state?._bill?.codes?.[codeIn] < today()) return fail(400, 'Die Gratistage dieses Gutscheins haben Sie schon genutzt.');
         }
         return res.status(200).json({ ok: true });
       }
@@ -803,22 +814,25 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         const codeIn = String(data.code || '').trim().toUpperCase().slice(0, 40);
         if (!codeIn) return fail(400, 'Bitte gib einen Gutscheincode ein.');
         if (blocked('c:' + family.id)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
-        const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,max_kids`);
+        const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,free_days,max_kids`);
         let promoEnd = null, used = null;
         if (fr?.promo_code && fr.promo_code === codeIn) {
           const n = Object.values(row0.state._bill?.kids || {}).filter((e) => e.st === 'promo' && e.code === codeIn).length;
-          if (fr.free_until < today()) return fail(400, 'Dieser Gutscheincode ist nicht mehr gültig.');
+          if (famUntil(fr) < today()) return fail(400, 'Dieser Gutscheincode ist nicht mehr gültig.');
           if (!fr.max_kids) return fail(400, 'Dieser Gutscheincode gilt nicht für weitere Kinder.');
           if (fr.max_kids && n >= fr.max_kids) return fail(400, `Mit diesem Gutscheincode sind bis zu ${fr.max_kids} Kinder kostenlos.`);
-          promoEnd = fr.free_until; used = codeIn;
+          promoEnd = famUntil(fr); used = codeIn; if (!fr.free_until) await famStart(family.id, promoEnd);
         } else {
           const pr = await promoLookup(codeIn);
           if (!pr.row) { failed('c:' + family.id); return fail(400, pr.err); }
+          // Gratistage laufen je Familie nur einmal: weitere Kinder und neu angelegte Kinder bekommen dasselbe Enddatum
+          const ran = pr.row.free_days ? row0.state._bill?.codes?.[codeIn] : null;
+          if (ran && ran < today()) return fail(400, 'Die Gratistage dieses Gutscheins haben Sie schon genutzt.');
           const red = await promoRedeem(codeIn);
           if (!red) return fail(400, 'Dieser Gutscheincode ist nicht mehr verfügbar.');
-          promoEnd = red.free_until; used = codeIn;
+          promoEnd = ran || (red.free_days ? dayPlus(red.free_days) : red.free_until); used = codeIn;
         }
-        const r = await billPatch(family.id, async (bill) => { if (bill.kids[kid]) bill.kids[kid] = { st: 'promo', end: promoEnd, code: used }; });
+        const r = await billPatch(family.id, async (bill) => { if (bill.kids[kid]) { bill.kids[kid] = { st: 'promo', end: promoEnd, code: used }; bill.codes = { ...(bill.codes || {}), [used]: promoEnd }; } });
         return res.status(200).json({ bill: billView({ _bill: r?.bill }, isFreeAcct(family.owner_email)) });
       }
       const r = await billPatch(family.id, async (bill) => {
@@ -837,7 +851,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       if (!Number.isInteger(version) || !state || !Array.isArray(state.kids) || !state.kids.length) return fail(400, 'Ungültiger Stand');
       const row = await load();
       if (row.state_version !== version) return fail(409, 'Bitte erneut versuchen');
-      let next; const gone = [];
+      let next; const gone = []; let freeFrom = null;
       if (kidId) {
         // Ein Kind darf nur sein eigenes Profil aendern
         const own = state.kids.find((k) => k.id === kidId);
@@ -855,9 +869,13 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
           const fresh = clean.kids.filter((k) => !old.has(k.id) && !(k.id === 'k1' && k.name === 'Mein Kind')).map((k) => k.id);
           bill = { ...(bill || {}), kids: { ...(bill?.kids || {}) } };
           if (fresh.length) {
-            const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,max_kids`);
-            const cap = fr?.promo_code && fr.free_until >= today() ? fr.max_kids || 0 : 0;
-            fresh.forEach((id) => { if (!(clean.kids.findIndex((k) => k.id === id) < cap)) bill.kids[id] = { st: 'pending' }; });
+            const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,free_days,max_kids`);
+            const until = famUntil(fr);
+            const cap = fr?.promo_code && until >= today() ? fr.max_kids || 0 : 0;
+            fresh.forEach((id) => {
+              if (!(clean.kids.findIndex((k) => k.id === id) < cap)) bill.kids[id] = { st: 'pending' };
+              else if (fr.free_days) { bill.kids[id] = { st: 'promo', end: until, code: fr.promo_code }; if (!fr.free_until) freeFrom = until; }
+            });
           }
           for (const id of [...old].filter((id) => !clean.kids.some((k) => k.id === id))) if (bill.kids[id]) { gone.push(bill.kids[id]); delete bill.kids[id]; }
         }
@@ -865,6 +883,7 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       }
       if (JSON.stringify(next).length > 3_000_000) return fail(413, 'Der Speicher ist voll');
       if (!(await store(next, version))) return fail(409, 'Bitte erneut versuchen');
+      if (freeFrom) await famStart(family.id, freeFrom).catch((e) => console.error('gratisstart', e.message));
       for (const e of gone) await billCancelSub(e);
       return res.status(200).json({ version: version + 1 });
     }

@@ -55,7 +55,7 @@
     if (!pl) return f;
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Dein Gutscheincode'));
     var d = pl.until ? new Date(pl.until + 'T12:00:00').toLocaleDateString('de-DE') : '';
-    c.appendChild(el('p', pl.code + ': kostenlos bis ' + d + ' für bis zu ' + pl.maxKids + ' Kinder.', 'muted'));
+    c.appendChild(el('p', pl.code + ': ' + (!pl.until && pl.days ? pl.days + (pl.days === 1 ? ' Tag' : ' Tage') + ' kostenlos, ab dem Anlegen des ersten Kindes,' : pl.until >= '2090' ? 'dauerhaft kostenlos' : 'kostenlos bis ' + d) + ' für bis zu ' + pl.maxKids + ' Kinder.', 'muted'));
     f.appendChild(c); return f;
   };
   // Zweites Elternteil einladen: gleiche Familie, gleiches Dashboard
@@ -251,7 +251,7 @@
   window.mfBillNeed = function (n) {
     if (!bill().on) return false;
     var pl = window.mfPlan && window.mfPlan(), today = new Date().toISOString().slice(0, 10);
-    var free = pl && pl.until && pl.until >= today && n < (pl.maxKids || 0);
+    var free = pl && (pl.until ? pl.until >= today : pl.days) && n < (pl.maxKids || 0);
     if (!free) { var cs = ''; try { cs = localStorage.getItem('mf-slotcs') || ''; } catch (e) {} if (cs) { window.mfBillSlot = { mode: 'slot', cs: cs }; return false; } }
     return !free;
   };
