@@ -67,3 +67,15 @@ button,input,select,textarea{font-family:inherit}
 @media screen{#fokus .knav .btn,#fokus .kbtns .btn,#fokus .kst .btn{min-height:46px;font-size:16px}#fokus .sp{width:42px;height:42px}#fokus .kst details>summary{padding:8px 16px!important;font-size:15px}}
 .tzeile{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.tzeile>details[open]{flex:1 0 100%;order:2}
 @media screen{#fokus .tzeile .tskip{min-height:42px;font-size:15px;padding:0 16px}}
+/* ---- Name des Kindes, Warteanimation ---- */
+.kwer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 8px}.kwer[hidden]{display:none}.kwer b{font:700 24px/1.2 Poppins,system-ui,sans-serif;color:#0b1730}.kwer span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600;color:#4a5876}
+.mfw{text-align:center;align-items:center}.mfw .btn{align-self:center}.mfw-b{position:relative;width:230px;height:150px;margin:6px auto 0}
+.mfw-v{position:absolute;left:50%;top:14px;margin-left:-48px;animation:mfwv 1.8s ease-in-out infinite}
+.mfw-s span{position:absolute;left:50%;bottom:0;width:62px;height:46px;margin-left:-31px;border-radius:14px;background:#fff;border:2px solid #e2b560;box-shadow:0 6px 14px rgba(11,23,48,.1);display:grid;place-items:center;font-size:22px;opacity:0;animation:mfws 3s ease-in-out infinite;z-index:1}
+.mfw-s span:nth-child(1){--x:-78px;--r:-9deg}.mfw-s span:nth-child(2){--x:0px;--r:0deg;animation-delay:.35s}.mfw-s span:nth-child(3){--x:78px;--r:9deg;animation-delay:.7s}
+.mfw-t{color:#4a5876;margin:0;min-height:1.5em}.mfw-d{display:flex;gap:8px;justify-content:center}.mfw-d i{width:9px;height:9px;border-radius:50%;background:#e2b560;animation:mfwd 1.2s ease-in-out infinite}.mfw-d i:nth-child(2){animation-delay:.2s}.mfw-d i:nth-child(3){animation-delay:.4s}
+@keyframes mfwv{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes mfws{0%{opacity:0;transform:translate(0,-46px) scale(.5)}25%,80%{opacity:1;transform:translate(var(--x),0) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(var(--x),10px) rotate(var(--r)) scale(.9)}}
+@keyframes mfwd{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.mfw-v,.mfw-d i{animation:none}.mfw-s span{animation:none;opacity:1;transform:translateX(var(--x)) rotate(var(--r))}}
+#play .tbadge{white-space:nowrap;font-size:11px;letter-spacing:.3px;padding:3px 9px;width:max-content;max-width:100%}
