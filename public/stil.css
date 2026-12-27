@@ -99,3 +99,7 @@ button,input,select,textarea{font-family:inherit}
 /* ---- Antwort pruefen und korrigieren ---- */
 .awz{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}.awz[hidden]{display:none}#play .awz .btn{min-height:50px;font-size:17px;flex:1 1 150px}
 #play .awz .btn{white-space:nowrap;padding:0 14px}@media(max-width:420px){#play .awz .btn{font-size:16px;flex-basis:130px}}
+/* Vivi: Safari schneidet bewegte Bilder mit drop-shadow am Rand ab (Muetze, Fahne, Hut). Deshalb Schatten als eigener Fleck darunter. */
+:is(#kind,#fach,#profil) .vbot,.sp-hello .sp-vivi{filter:none}
+.vbot,.vbot>span,.vbot svg,.sp-vivi,.sp-vivi svg{overflow:visible}
+.vbot{position:relative}.vbot:after{content:"";position:absolute;left:12%;right:12%;bottom:-7px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(11,23,48,.2),rgba(11,23,48,0));z-index:-1;pointer-events:none}.vbot{isolation:isolate}

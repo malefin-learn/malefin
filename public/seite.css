@@ -29,3 +29,5 @@ mark{background:#fbf0d4;padding:0 4px;border-radius:4px}.entwurf{border:2px dash
 @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
 @media(min-width:880px){.sp-top nav .sp-opt{display:inline}}
 @media(prefers-reduced-motion:reduce){.vivi{animation:none}}
+/* Safari schneidet sonst Kopfschmuck ab */
+.vivi svg{filter:none;overflow:visible}
