@@ -46,10 +46,27 @@
       c.appendChild(woche(k)); if (window.mfBillLine) { var bl = window.mfBillLine(k); if (bl.nodeType === 1) bl.classList.add('edwt'); c.appendChild(bl); }
       c.appendChild(kn('✨ Lernkarte erstellen', function () { neueKarte(k); }, 'btn mute')); g.appendChild(c);
     });
-    var nb = wie(tmp.querySelectorAll('.kgrid .btn'), '+ Kind'); if (!ks.length) bd.appendChild(neu('p', 'Legen Sie zuerst Ihr Kind an. Ein Vorname oder Spitzname genügt.', 'edleer'));
+    var nb = wie(tmp.querySelectorAll('.kgrid .btn'), '+ Kind'); 
+    if (!ks.length && nb) { leer(bd, nb); nb = null; }
     if (nb) { nb.className = ks.length ? 'edz edlin' : 'btn'; var nw = neu('div', '', ks.length ? '' : 'edmit'); nb.addEventListener('click', function () { setTimeout(function () { if (window.EDIT === 'new') window.scrollTo(0, 0); }, 0); }); nw.appendChild(nb); bd.appendChild(nw); }
-    var duo = tmp.querySelector('.eduo'); if (duo && duo.childNodes.length) { var d = klapp('set', '⚙️ Einstellungen', 'Zweites Elternteil, Abo, Kündigung, Hilfe'); d.classList.add('edlin'); d.appendChild(duo); bd.appendChild(d); }
+    var duo = tmp.querySelector('.eduo'); if (duo && duo.childNodes.length) { var d = klapp('set', '⚙️ Einstellungen', 'Zweites Elternteil, Abo, Kündigung, Hilfe', true); d.classList.add('edlin'); d.appendChild(duo); bd.appendChild(d); }
   };
+
+  // Noch kein Kind: freundlicher Start statt leerer Seite
+  function leer(bd, nb) {
+    var h = neu('section', '', 'edst'), l = neu('div', '', 'g'), pl = window.mfPlan && window.mfPlan(), code = pl && pl.abo ? pl.code : !pl && window.mfAktionCode ? window.mfAktionCode() : '';
+    l.appendChild(neu('h1', 'Schön, dass Sie da sind!')); l.appendChild(neu('p', 'Legen Sie Ihr Kind an, dann geht es los. Ein Vorname oder Spitzname genügt.'));
+    nb.className = 'btn'; nb.textContent = '+ Kind hinzufügen'; nb.addEventListener('click', function () { setTimeout(function () { if (window.EDIT === 'new') window.scrollTo(0, 0); }, 0); }); l.appendChild(nb);
+    if (code) l.appendChild(neu('p', '🎁 Ihr Code ' + code + ' steht dort schon bereit: ' + (pl && pl.days || 10) + ' Tage kostenlos.', 'edgut')); h.appendChild(l);
+    var v = neu('div', '', 'edvi'); v.appendChild(neu('p', 'Ich bin Vivi. Wen darf ich kennenlernen?')); v.appendChild(window.viviFace(150, 'grin')); h.appendChild(v); bd.appendChild(h);
+    var r = neu('div', '', 'edzwei'), a = neu('section'), o = neu('ol', '', 'edsch'); a.appendChild(neu('h2', 'So geht es weiter'));
+    [['Kind anlegen', 'Name, Klasse und Bundesland. Den Stundenplan können Sie gleich mit eintragen.'], ['Lernkarte erstellen', 'Ein Thema, ein Foto vom Heft oder ein Stichwort genügt.'], ['Ihr Kind übt', 'Es meldet sich mit Spitzname und Passwort an, und Vivi hilft.']].forEach(function (x) { var i = neu('li'), d = neu('div'); d.appendChild(neu('b', x[0])); d.appendChild(neu('span', x[1])); i.appendChild(d); o.appendChild(i); }); a.appendChild(o); r.appendChild(a);
+    var b = neu('section', '', 'edbsp'), k = neu('div', '', 'edkid'), z = neu('div', '', 'edz'), m = neu('span', '', 'g'), w = neu('div', '', 'edwo'); b.appendChild(neu('h2', 'Das sehen Sie bald hier'));
+    k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Beispiel: Maxi, Klasse 3, hat an drei Tagen geübt. Einmaleins mit 7 sitzt, Wörter mit ck wackeln noch.');
+    z.appendChild(neu('span', 'M', 'edav')); m.appendChild(neu('b', 'Maxi')); m.appendChild(neu('small', 'Klasse 3')); z.appendChild(m); z.appendChild(neu('span', 'Beispiel', 'edmu')); k.appendChild(z);
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(function (t, i) { w.appendChild(neu('span', t, i < 3 ? 'ja' : '')); }); k.appendChild(w); k.appendChild(neu('div', 'Diese Woche an 3 Tagen geübt', 'muted edwt'));
+    [['✅', 'Das sitzt', 'Einmaleins mit 7'], ['🌱', 'Das wackelt noch', 'Wörter mit ck']].forEach(function (x) { var e = neu('div', '', 'edze'), t = neu('span'); e.appendChild(neu('span', x[0], 'ic')); t.appendChild(neu('small', x[1])); t.appendChild(neu('b', x[2])); e.appendChild(t); k.appendChild(e); }); b.appendChild(k); r.appendChild(b); bd.appendChild(r);
+  }
 
   // 2. So laeuft es
   function zuHause(k, e) {
@@ -106,7 +123,7 @@
   var altR = window.eRender;
   window.eRender = function () {
     var r = altR.apply(this, arguments), h = $('eh'), neuK = eltern() && !window.EDIT; if (!h) return r;
-    h.classList.toggle('ed', neuK && window.EM === 'all'); h.hidden = neuK && window.EM !== 'all'; if (neuK) $('eh1').textContent = 'Hallo!'; return r;
+    h.classList.toggle('ed', neuK && window.EM === 'all'); h.hidden = neuK && (window.EM !== 'all' || !window.KIDS.some(function (k) { return !window.isPh(k); })); if (neuK) $('eh1').textContent = 'Hallo!'; return r;
   };
 
   // 3. Lernkarte erstellen

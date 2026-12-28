@@ -133,7 +133,7 @@ async function membersOf(familyId) {
   try { return await db(`family_members?family_id=eq.${familyId}&select=user_id,email,name`); } catch (e) { console.error('members', e.message); return []; }
 }
 // Mail an uns selbst ueber das Postfach noreply@ (SMTP mit TLS, Port 465)
-async function sendMail(to, subject, text) {
+async function sendMail(to, subject, text, html) {
   const pass = process.env.SMTP_PASS;
   if (!pass) throw new Error('SMTP_PASS fehlt');
   const user = process.env.SMTP_USER || 'noreply@malefin.de';
@@ -141,9 +141,11 @@ async function sendMail(to, subject, text) {
   const rcpts = String(to || '').split(',').map((x) => x.trim()).filter((x) => MAIL.test(x));
   if (!rcpts.length) throw new Error('NOTIFY_TO fehlt');
   const b64 = (t) => Buffer.from(t, 'utf8').toString('base64');
+  const teil = (t) => (b64(t).match(/.{1,76}/g) || []).join('\r\n'), grenze = 'malefin' + randomBytes(12).toString('hex');
   const msg = [`From: Malefin <${user}>`, `To: ${rcpts.join(', ')}`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Date: ${new Date().toUTCString()}`,
-    `Message-ID: <${randomBytes(12).toString('hex')}@malefin.de>`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
-    (b64(text).match(/.{1,76}/g) || []).join('\r\n')].join('\r\n');
+    `Message-ID: <${randomBytes(12).toString('hex')}@malefin.de>`, 'MIME-Version: 1.0', ...(html
+      ? ['Reply-To: Malefin <kontakt@malefin.de>', `Content-Type: multipart/alternative; boundary="${grenze}"`, '', `--${grenze}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', teil(text), `--${grenze}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', teil(html), `--${grenze}--`]
+      : ['Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', teil(text)])].join('\r\n');
   await new Promise((resolve, reject) => {
     const sock = tls.connect({ host, port: Number(process.env.SMTP_PORT || 465), servername: host, rejectUnauthorized: process.env.SMTP_INSECURE !== '1' });
     let buf = ''; let wait = null; const got = [];
@@ -169,6 +171,49 @@ async function sendMail(to, subject, text) {
       sock.write('QUIT\r\n'); clearTimeout(timer); sock.end(); resolve();
     })().catch(fail);
   });
+}
+// Mail im Malefin-Stil. abs = Absaetze (reiner Text), schritte = nummerierte Liste, nach = kleine Hinweise unter dem Knopf
+const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Nur ein echter Vorname kommt in die Anrede, damit niemand ueber das Namensfeld fremde Texte verschickt
+const vorname = (n) => (/^[\p{L}][\p{L}'’-]{0,24}(?=\s|$)/u.exec(String(n || '').trim()) || [''])[0];
+function schoeneMail({ titel, vorschau, anrede, abs, knopf, url, schritte, nach }) {
+  const F = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+  const p = (t, s = '') => `<p style="margin:0 0 16px;${F};font-size:17px;line-height:1.55;color:#0b1730;${s}">${esc(t)}</p>`;
+  const li = (schritte || []).map((s, i) => `<tr><td valign="top" style="padding:0 14px 14px 0"><div style="width:30px;height:30px;border-radius:15px;background:#0b1730;color:#f6cf74;${F};font-size:16px;font-weight:700;line-height:30px;text-align:center">${i + 1}</div></td><td valign="top" style="padding:3px 0 14px;${F};font-size:17px;line-height:1.45;color:#0b1730">${esc(s)}</td></tr>`).join('');
+  const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only}</style><title>${esc(titel)}</title></head><body style="margin:0;padding:0;background:#fbf3de">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(vorschau)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf3de"><tr><td align="center" style="padding:20px 12px 28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;overflow:hidden">
+<tr><td style="background:#fbdf9d;font-size:0;line-height:0"><img src="https://www.malefin.de/img/mail-kopf.png" width="560" alt="Malefin" style="display:block;width:100%;height:auto;border:0;${F};font-size:28px;line-height:1.4;font-weight:700;color:#0b1730"></td></tr>
+<tr><td style="padding:28px 28px 8px"><h1 style="margin:0 0 18px;${F};font-size:27px;line-height:1.25;font-weight:800;color:#0b1730">${esc(titel)}</h1>
+${p(anrede)}${abs.map((t) => p(t)).join('')}
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:8px 0 22px"><tr><td align="center" bgcolor="#0b1730" style="border-radius:16px;background:#0b1730"><a href="${esc(url)}" style="display:block;padding:17px 20px;${F};font-size:18px;font-weight:700;line-height:1.3;color:#ffffff;text-decoration:none;border-radius:16px">${esc(knopf)}</a></td></tr></table>
+${li ? p('So geht es danach weiter:', 'font-weight:700;margin-bottom:14px') + `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px">${li}</table>` : ''}
+${p('Haben Sie Fragen? Antworten Sie einfach auf diese E-Mail. Sie landet direkt bei uns.')}
+<p style="margin:22px 0 20px;${F};font-size:17px;line-height:1.5;color:#0b1730">Herzliche Grüße<br><strong style="font-size:19px">Vivien &amp; Vincent</strong> 💛<br><span style="color:#5b6680;font-size:15px">Eltern von drei Kindern und Gründer von Malefin</span></p></td></tr>
+<tr><td style="padding:18px 28px 24px;background:#fffaf0;border-top:1px solid #f1e2bd"><p style="margin:0 0 12px;${F};font-size:14px;line-height:1.5;color:#4d5872">${nach.map(esc).join(' ')}</p>
+<p style="margin:0;${F};font-size:13px;line-height:1.5;color:#4d5872"><strong>Malefin</strong>, Lernen, das zu dir passt.<br>Vivien Haburg und Vincent Haburg, Grimaustraße 30, 12439 Berlin<br><a href="https://www.malefin.de" style="color:#7a5410">www.malefin.de</a> · <a href="mailto:kontakt@malefin.de" style="color:#7a5410">kontakt@malefin.de</a> · <a href="https://www.malefin.de/impressum.html" style="color:#7a5410">Impressum</a> · <a href="https://www.malefin.de/datenschutz.html" style="color:#7a5410">Datenschutz</a></p></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `${titel}\n\n${anrede}\n\n${abs.join('\n\n')}\n\n${knopf}:\n${url}\n\n${schritte ? 'So geht es danach weiter:\n' + schritte.map((s, i) => `${i + 1}. ${s}`).join('\n') + '\n\n' : ''}Haben Sie Fragen? Antworten Sie einfach auf diese E-Mail. Sie landet direkt bei uns.\n\nHerzliche Grüße\nVivien & Vincent 💛\nEltern von drei Kindern und Gründer von Malefin\n\n${nach.join(' ')}\n\nMalefin, Lernen, das zu dir passt.\nVivien Haburg und Vincent Haburg, Grimaustraße 30, 12439 Berlin\nhttps://www.malefin.de · kontakt@malefin.de\n`;
+  return { html, text };
+}
+// Bestaetigungs- und Passwortlink selbst verschicken. true = erledigt, false = bitte den bisherigen Weg nehmen
+async function linkMail(art, email, name, home, data) {
+  if (!process.env.SMTP_PASS) return false;
+  try {
+    const r = await auth(`admin/generate_link?redirect_to=${encodeURIComponent(home)}`, { admin: true, body: { type: art === 'neu' ? 'magiclink' : 'recovery', email, redirect_to: home, ...(data ? { data } : {}) } });
+    if (art !== 'neu' && r.status === 404) return true; // kein Konto: nach aussen dieselbe Antwort
+    const url = r.json?.action_link || r.json?.properties?.action_link;
+    if (!r.ok || !url || !url.startsWith(process.env.SUPABASE_URL.trim())) { console.error('linkmail', r.status, r.text.slice(0, 160)); return false; }
+    const v = vorname(name || r.json?.user_metadata?.name), anrede = v ? `Hallo ${v},` : 'Hallo,';
+    const nachher = 'Der Link gilt eine Stunde und funktioniert nur einmal.';
+    const m = art === 'neu'
+      ? { titel: 'Willkommen bei Malefin!', vorschau: 'Nur noch ein Klick, dann ist Ihr Elternkonto bereit.', anrede, abs: ['schön, dass Sie da sind! Es fehlt nur noch ein Klick: Bestätigen Sie Ihre E-Mail-Adresse und wählen Sie Ihr Passwort.'], knopf: 'E-Mail-Adresse bestätigen', url, schritte: ['Passwort wählen', 'Ihr Kind anlegen, ein Spitzname genügt', 'Die erste Lernkarte erstellen'], nach: [nachher, 'Sie haben sich nicht bei Malefin registriert? Dann löschen Sie diese E-Mail einfach.'] }
+      : { titel: 'Neues Passwort wählen', vorschau: 'Hier können Sie Ihr neues Passwort für Malefin festlegen.', anrede, abs: ['Sie möchten ein neues Passwort für Ihr Elternkonto. Kein Problem, das geht mit einem Klick.'], knopf: 'Neues Passwort wählen', url, nach: [nachher, 'Sie haben kein neues Passwort angefordert? Dann löschen Sie diese E-Mail einfach. Ihr bisheriges Passwort bleibt gültig.'] };
+    const t = schoeneMail(m);
+    await sendMail(email, art === 'neu' ? 'Willkommen bei Malefin: Bitte bestätigen Sie Ihre E-Mail-Adresse' : 'Ihr neues Passwort für Malefin', t.text, t.html);
+    return true;
+  } catch (e) { console.error('linkmail', e.message); return false; }
 }
 // Dauerhafte Sperrliste: E-Mail-Adressen, die sich nie wieder registrieren oder anmelden koennen
 async function banned(email) {
@@ -446,8 +491,11 @@ export default async function handler(req, res) {
         if (TEST_MODE && action === 'regStart' && !inviteIn && !promoIn) return fail(400, 'Die Registrierung ist aktuell nur mit Gutscheincode möglich. Hast du noch keinen? Dann melde dich bei kontakt@malefin.de.');
         if (promoIn) { const pr = await promoLookup(promoIn); if (!pr.row) return fail(400, pr.err); }
         if (action === 'regStart' && await banned(email)) return fail(403, 'Mit dieser E-Mail-Adresse ist keine Anmeldung möglich. Bitte schreibe an kontakt@malefin.de.');
+        // Eigene, persoenliche Mail mit dem Link. Klappt das nicht, verschickt wie bisher Supabase seine Vorlage.
+        const angaben = action === 'regStart' ? { name, consent_at: new Date().toISOString(), adult_at: new Date().toISOString(), ...(promoIn ? { promo: promoIn } : {}), ...(inviteIn ? { invite: inviteIn } : {}) } : null;
+        if (await linkMail(action === 'regStart' ? 'neu' : 'passwort', email, name, home, angaben)) return res.status(200).json({ ok: true });
         const r = action === 'regStart'
-          ? await auth(`otp?redirect_to=${encodeURIComponent(home)}`, { body: { email, create_user: true, data: { name, consent_at: new Date().toISOString(), adult_at: new Date().toISOString(), ...(promoIn ? { promo: promoIn } : {}), ...(inviteIn ? { invite: inviteIn } : {}) } } })
+          ? await auth(`otp?redirect_to=${encodeURIComponent(home)}`, { body: { email, create_user: true, data: angaben } })
           : await auth(`recover?redirect_to=${encodeURIComponent(home)}`, { body: { email } });
         if (r.status === 429) return fail(429, 'Bitte warte eine Minute und versuche es dann noch einmal.');
         if (!r.ok && action === 'regStart') { console.error('otp', r.status, r.text.slice(0, 200)); return fail(502, 'Die E-Mail konnte nicht gesendet werden. Bitte versuche es später noch einmal.'); }
@@ -718,24 +766,8 @@ export default async function handler(req, res) {
       await db(`family_invites?family_id=eq.${family.id}&email=eq.${encodeURIComponent(toMail)}`, 'DELETE');
       await db('family_invites', 'POST', { token_hash: sha(token), family_id: family.id, email: toMail, name: toName, invited_by: String(from).slice(0, 60), expires_at: new Date(Date.now() + 7 * 864e5).toISOString() });
       const link = `https://www.malefin.de/?einladung=${token}`;
-      const text = `Hallo ${toName},
-
-${from} lädt dich ein, Teil der Familie bei Malefin zu werden.
-
-Malefin ist die Lernhilfe für Schulkinder. Mit deinem eigenen Zugang siehst du dieselben Kinder und denselben Lernstand im Eltern-Dashboard wie ${from}.
-
-Hier kannst du dich registrieren:
-${link}
-
-Der Link gilt 7 Tage und nur für diese E-Mail-Adresse (${toMail}). Wenn du die Einladung nicht erwartet hast, kannst du diese Nachricht einfach ignorieren.
-
-Herzlich
-Vivien und Vincent von Malefin 💛
-https://www.malefin.de
-
-Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
-`;
-      try { await sendMail(toMail, `${from} lädt dich zu Malefin ein`, text); }
+      const mail = schoeneMail({ titel: 'Einladung zu Malefin', vorschau: `${from} lädt Sie ein, gemeinsam den Lernstand zu sehen.`, anrede: `Hallo ${toName},`, abs: [`${from} lädt Sie ein, Teil der Familie bei Malefin zu werden, der Lernplattform für Grundschulkinder.`, `Mit Ihrem eigenen Zugang sehen Sie dieselben Kinder und denselben Lernstand wie ${from}.`], knopf: 'Einladung annehmen', url: link, nach: [`Der Link gilt 7 Tage und nur für diese E-Mail-Adresse (${toMail}).`, 'Sie haben die Einladung nicht erwartet? Dann löschen Sie diese E-Mail einfach.'] });
+      try { await sendMail(toMail, `${from} lädt Sie zu Malefin ein`, mail.text, mail.html); }
       catch (e) { console.error('invmail', e.message); await db(`family_invites?token_hash=eq.${sha(token)}`, 'DELETE'); return fail(502, 'Die E-Mail konnte nicht gesendet werden. Bitte versuche es später noch einmal.'); }
       return res.status(200).json({ ok: true });
     }
