@@ -286,7 +286,7 @@ async function vertragBeenden(v) {
         await stripe('POST', `subscriptions/${e.sub}`, ziel2 > pe ? { cancel_at: ziel2, proration_behavior: 'none' } : { cancel_at_period_end: 'true' });
         info.ende = new Date(ziel2 * 1000).toISOString();
       }
-      info.bezahlt = x.status !== 'trialing';
+      info.bezahlt = x.status !== 'trialing' || Boolean(e.bz);
       e.cancel = true; e.end = info.ende; e.spaet = ziel2 > pe ? true : undefined; erg.kinder.push(info);
     }
   });
@@ -327,7 +327,7 @@ async function eingangBestaetigen(z, ziele, sofort) {
     let info = null;
     await billPatch(f, async (bill, state) => {
       const e = bill.kids[k], kind = (state?.kids || []).find((x) => x.id === k); if (!e?.sub) throw new Error('kein abo');
-      const x = await stripe('GET', `subscriptions/${e.sub}`); info = { id: k, name: String(kind?.name || 'Kind').slice(0, 40), bezahlt: x.status !== 'trialing' };
+      const x = await stripe('GET', `subscriptions/${e.sub}`); info = { id: k, name: String(kind?.name || 'Kind').slice(0, 40), bezahlt: x.status !== 'trialing' || Boolean(e.bz) };
       if (!BILL_OK.includes(x.status)) { info.beendet = true; e.st = x.status; e.cancel = true; return; }
       if (sofort) { await stripe('DELETE', `subscriptions/${e.sub}`); info.beendet = true; info.ende = new Date().toISOString(); e.st = 'canceled'; e.cancel = true; e.end = info.ende; return; }
       const pe = endeZum(x), ziel = endeZum(x, wann && wann !== 'bald' ? wann : null), schon = x.cancel_at || (x.cancel_at_period_end ? pe : null);
@@ -345,6 +345,41 @@ async function eingangBestaetigen(z, ziele, sofort) {
   let gesendet = true;
   for (const x of an) await sendMail(x, `${k ? 'Kündigungsbestätigung' : 'Widerrufsbestätigung'}: Ihr Malefin-Abo`, m.text, m.html).catch((e) => { gesendet = false; console.error('eingangmail', e.message); });
   return { fertig, gesendet };
+}
+// Gratiszeit schenken (Verwaltung). Beim Abo wird die naechste Zahlung bei Stripe verschoben, ohne Abo gibt es einen neuen letzten Gratistag.
+class Hinweis extends Error {}
+async function gratisSchenken(famId, kinder, tage) {
+  const fertig = [], ziel = {}; // ziel merkt sich das neue Datum, damit ein zweiter Speicherversuch nicht doppelt verlaengert
+  for (const kid of kinder) {
+    let info = null;
+    await billPatch(famId, async (bill, state) => {
+      const k = (state?.kids || []).find((x) => x.id === kid); if (!k) throw new Hinweis('Dieses Kind gibt es nicht mehr. Bitte laden Sie die Seite neu.');
+      const e = bill.kids[kid], name = String(k.name || 'Kind').slice(0, 40); info = { name };
+      if (e?.sub && e.st === 'past_due') throw new Hinweis(`Bei ${name} ist noch eine Zahlung offen. Bitte klären Sie das zuerst in Stripe.`);
+      if (e?.sub && BILL_OK.includes(e.st) && !(e.cancel && e.end && Date.parse(e.end) < Date.now())) {
+        if (!ziel[kid]) {
+          const x = await stripe('GET', `subscriptions/${e.sub}`), pe = x.current_period_end || x.items?.data?.[0]?.current_period_end;
+          if (!['trialing', 'active'].includes(x.status)) throw new Hinweis(`Das Abo von ${name} läuft bei Stripe nicht mehr. Bitte laden Sie die Seite neu.`);
+          if (x.cancel_at && Math.abs(x.cancel_at - pe) > 60) throw new Hinweis(`Das Abo von ${name} ist zu einem festen Datum gekündigt. Das lässt sich hier nicht verlängern.`);
+          const neu = Math.max(x.trial_end && x.status === 'trialing' ? x.trial_end : pe, Math.floor(Date.now() / 1000)) + tage * 86400;
+          if (neu * 1000 > Date.now() + 700 * 864e5) throw new Hinweis('So weit im Voraus geht es nicht. Bitte wählen Sie weniger Tage.');
+          const y = await stripe('POST', `subscriptions/${e.sub}`, { trial_end: neu, proration_behavior: 'none', ...(x.cancel_at && !x.cancel_at_period_end ? { cancel_at: neu } : {}) });
+          ziel[kid] = { neu, bz: x.status === 'active', cent: x.items?.data?.[0]?.price?.unit_amount ?? 1190, st: y.status || 'trialing', cancel: Boolean(x.cancel_at_period_end || x.cancel_at) };
+        }
+        const z = ziel[kid], iso = new Date(z.neu * 1000).toISOString();
+        e.st = 'trialing'; e.trial = iso; e.end = iso; if (z.bz) e.bz = true; e.gs = { t: new Date().toISOString(), tage };
+        Object.assign(info, { art: z.cancel ? 'ende' : 'abo', bis: iso, cent: z.cent }); return;
+      }
+      const alt = e?.st === 'promo' ? String(e.end || '').slice(0, 10) : '';
+      if (alt >= '2090') throw new Hinweis(`${name} lernt schon dauerhaft kostenlos.`);
+      if (!ziel[kid]) { const d = new Date((alt > today() ? alt : today()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + tage); ziel[kid] = d.toISOString().slice(0, 10); }
+      bill.kids[kid] = { st: 'promo', end: ziel[kid], code: e?.st === 'promo' ? e.code : 'GESCHENK', gs: { t: new Date().toISOString(), tage }, ...(e?.sub ? { altsub: e.sub } : {}) };
+      Object.assign(info, { art: 'frei', bis: ziel[kid] });
+    });
+    if (!info?.bis) throw new Hinweis('Das hat nicht geklappt. Bitte laden Sie die Seite neu.');
+    fertig.push(info);
+  }
+  return fertig;
 }
 // Bestaetigungs- und Passwortlink selbst verschicken. true = erledigt, false = bitte den bisherigen Weg nehmen
 async function linkMail(art, email, name, home, data) {
@@ -775,7 +810,7 @@ export default async function handler(req, res) {
     const [family] = await db(`families?${filter}&select=id,name,state_version,pw:state->_pw,bill:state->_bill,owner_id,owner_email,blocked,max_kids`);
     if (!family) return fail(401, 'Code unbekannt');
     if (acct && family.blocked) return fail(401, 'Bitte neu anmelden');
-    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave', 'adminMemberBlock', 'adminMemberDelete', 'adminEingang', 'adminAntwort'].includes(action)) {
+    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave', 'adminMemberBlock', 'adminMemberDelete', 'adminEingang', 'adminAntwort', 'adminSchenken'].includes(action)) {
       const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
       if (!acct || (sessUser && sessUser !== family.owner_id) || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
       if (action === 'adminList') {
@@ -812,7 +847,7 @@ export default async function handler(req, res) {
                 const fa = String(u.f || 'ohne Fach').slice(0, 30); karten[fa] = (karten[fa] || 0) + 1; gesamt++;
               }
               const ab = f.bill?.kids?.[k && k.id];
-              return { nr: i + 1, id: k && k.id, lauf: Boolean(ab?.sub && BILL_OK.includes(ab.st)), abo: ab ? { st: ab.st, ende: ab.end || null, test: ab.trial || null, gekuendigt: Boolean(ab.cancel) } : null, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
+              return { nr: i + 1, id: k && k.id, lauf: Boolean(ab?.sub && BILL_OK.includes(ab.st)), abo: ab ? { st: ab.st, ende: ab.end || null, test: ab.trial || null, gekuendigt: Boolean(ab.cancel), geschenk: ab.gs || null } : null, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
             });
           }
         } catch (e) { console.error('adm kids', e.message); }
@@ -868,6 +903,29 @@ export default async function handler(req, res) {
         try { geld = await umsatz(); } catch (e) { console.error('umsatz', e.message); geld = { fehler: /stripe 40[13]/.test(e.message) ? 'recht' : 'weg' }; }
         const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
         return res.status(200).json({ umsatz: geld, konten: { gesamt: accs.length, aktiv: accs.length - blocked, gesperrt: blocked, heute: n1, tage7: n7, tage30: n30, aktiv7: act7, mitCode: withPromo, ohneCode: accs.length - withPromo }, proTag: Object.entries(reg), kinder: { gesamt: kids, familienMitKindern: famsWithKids, schnitt: famsWithKids ? Math.round((kids / famsWithKids) * 10) / 10 : 0, klassen: Object.entries(byClass).sort(), faecher: top(byFach, 8) }, lernen: { karten: cards, schritte: plays, schritte7: plays7 }, aktionen: { eingeloest: promoUsed }, sperrliste: bans, familiencodeFamilien: codeFams });
+      }
+      if (action === 'adminSchenken') {
+        const fid = String(data.id || ''), tage = Number(data.tage), kinder = [...new Set((Array.isArray(data.kinder) ? data.kinder : []).map(String))].filter((x) => /^[\w-]{1,60}$/.test(x) && !['__proto__', 'constructor', 'prototype'].includes(x)).slice(0, 10), mitMail = data.mail === true;
+        const betreff = String(data.betreff || '').replace(/\s+/g, ' ').trim().slice(0, 120), teile = String(data.text || '').replace(/\r/g, '').trim().slice(0, 4000).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+        if (!/^[0-9a-f-]{36}$/i.test(fid)) return fail(400, 'Ungültige Angabe');
+        if (!kinder.length) return fail(400, 'Bitte wählen Sie mindestens ein Kind aus.');
+        if (!Number.isInteger(tage) || tage < 1 || tage > 365) return fail(400, 'Bitte geben Sie 1 bis 365 Tage an.');
+        if (mitMail && (!betreff || teile.length < 2)) return fail(400, 'Bitte geben Sie einen Betreff, eine Anrede und einen Text ein.');
+        const [fam] = await db(`families?id=eq.${fid}&select=id,owner_email,free_until`); if (!fam) return fail(404, 'Dieses Konto gibt es nicht mehr.');
+        if (String(fam.free_until || '') >= '2090') return fail(400, 'Diese Familie lernt schon dauerhaft kostenlos.');
+        if (mitMail && !MAIL.test(String(fam.owner_email || ''))) return fail(400, 'Zu diesem Konto gibt es keine E-Mail-Adresse.');
+        let fertig;
+        try { fertig = await gratisSchenken(fid, kinder, tage); } catch (e) { console.error('schenken', e.message); return e instanceof Hinweis ? fail(400, e.message) : fail(502, 'Das hat nicht geklappt. Bitte laden Sie die Seite neu und prüfen Sie den Stand, bevor Sie es noch einmal versuchen.'); }
+        let gesendet = null;
+        if (mitMail) {
+          const euro = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`, mehrere = fertig.length > 1, art = (a) => fertig.filter((x) => x.art === a), wer = (l) => (mehrere ? ` für ${l.map((x) => x.name).join(' und ')}` : ''), mehr = [];
+          if (art('frei').length) mehr.push(`Danach endet die kostenlose Zeit${wer(art('frei'))} von selbst. Es entsteht kein Abo, und es wird nichts abgebucht.`);
+          if (art('abo').length) mehr.push(`Sie müssen nichts tun. Die nächste Zahlung${wer(art('abo'))} kommt erst nach der geschenkten Zeit. Kündigen können Sie weiterhin jederzeit.`);
+          if (art('ende').length) mehr.push(`Ihre Kündigung${wer(art('ende'))} bleibt bestehen. Es wird nichts mehr abgebucht.`);
+          const m = schoeneMail({ titel: betreff, vorschau: `${tage === 1 ? 'Ein Tag' : tage + ' Tage'} Malefin geschenkt.`, anrede: teile[0], abs: teile.slice(1), daten: [['Unser Geschenk', `${tage} ${tage === 1 ? 'Tag' : 'Tage'} Malefin kostenlos`], ...fertig.map((x) => [`${x.name} lernt kostenlos bis`, tagBerlin(x.bis)]), ...art('abo').map((x) => [`Nächste Zahlung${mehrere ? ' für ' + x.name : ''}`, `${euro(x.cent)} am ${tagBerlin(x.bis)}`])], knopf: 'Zu Malefin', url: 'https://www.malefin.de', mehr, nach: ['Telefon: +49 151 40173911.'] });
+          gesendet = await sendMail(fam.owner_email, betreff, m.text, m.html).then(() => true, (e) => { console.error('schenkmail', e.message); return false; });
+        }
+        return res.status(200).json({ ok: true, gesendet, kinder: fertig });
       }
       if (action === 'adminAntwort') {
         // Antwort auf eine Kuendigung oder einen Widerruf. Der Empfaenger kommt immer aus dem Eingang, nie aus dem Browser.

@@ -122,6 +122,51 @@
     los.onclick = function () { los.disabled = true; ms.textContent = 'Wird gesendet ...'; post('adminAntwort', { id: z.id, betreff: be.value, text: tx.value }).then(function (r) { if (r.status !== 200) { ms.textContent = r.error || 'Das hat nicht geklappt.'; los.disabled = false; return; } load(); }).catch(function () { ms.textContent = 'Keine Verbindung.'; los.disabled = false; }); };
     row.appendChild(los); row.appendChild(no); f.appendChild(row); f.appendChild(ms); return f;
   }
+  // Gratiszeit schenken: Kinder, Dauer, Mail an das Hauptelternteil
+  function schenkFeld(a, fertig) {
+    var f = el('div', '', 'eantwort'), vor = String(a.name || '').trim().split(/\s+/)[0], an = 'Hallo ' + (vor ? vor.charAt(0).toUpperCase() + vor.slice(1) : '') + ',', haken = [];
+    f.appendChild(el('strong', '🎁 Gratiszeit schenken'));
+    var kl = el('div', '', 'ewahl'); a.kinder.forEach(function (k) {
+      var ewig = k.stand.t === 'Dauerhaft kostenlos', l = el('label'), i = el('input'); i.type = 'checkbox'; i.disabled = ewig; i.checked = !ewig && k.stand.g !== 'ohne'; l.appendChild(i); l.appendChild(document.createTextNode(k.name || 'Kind ' + k.nr)); var n = el('span', '', 'muted'); l.appendChild(n); kl.appendChild(l); haken.push({ i: i, k: k, n: n, ewig: ewig }); i.onchange = zeig;
+    }); f.appendChild(kl);
+    var tw = el('div', '', 'fchips'), ti = el('input'); ti.type = 'number'; ti.min = 1; ti.max = 365; ti.inputMode = 'numeric'; ti.value = 30;
+    [[7, '1 Woche'], [14, '2 Wochen'], [30, '30 Tage'], [90, '90 Tage']].forEach(function (x) { var b = el('button', x[1], 'fc'); b.type = 'button'; b.dataset.t = x[0]; b.onclick = function () { ti.value = x[0]; zeig(); }; tw.appendChild(b); }); f.appendChild(tw);
+    function feld(t, e, wo) { var l = el('label', t); l.appendChild(e); (wo || f).appendChild(l); return e; }
+    feld('Anzahl Tage', ti); ti.oninput = zeig;
+    function zeig() {
+      var t = Number(ti.value) || 0; tw.querySelectorAll('.fc').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.t) === t); });
+      haken.forEach(function (h) {
+        if (h.ewig) { h.n.textContent = 'lernt schon dauerhaft kostenlos'; return; }
+        var b = h.k.abo, end = b && b.ende && (h.k.lauf || b.st === 'promo') ? Date.parse(String(b.ende).length === 10 ? b.ende + 'T12:00:00' : b.ende) : 0, basis = Math.max(end, Date.now()), d = function (x) { return new Date(x).toLocaleDateString('de-DE'); };
+        h.n.textContent = (end > Date.now() ? 'jetzt bis ' + d(end) : 'zurzeit keine Gratiszeit') + (h.i.checked && t > 0 ? ' → neu bis ' + d(basis + t * 864e5) : '') + (h.k.stand.g === 'aktiv' ? ' (nächste Zahlung verschiebt sich)' : h.k.stand.g === 'ende' && h.k.lauf ? ' (bleibt gekündigt)' : '');
+      });
+    }
+    var ml = el('label', '', 'email2'), mc = el('input'); mc.type = 'checkbox'; mc.checked = true; ml.appendChild(mc); ml.appendChild(document.createTextNode('Nette E-Mail an ' + a.owner_email + ' schicken')); f.appendChild(ml);
+    var V = [
+      { n: 'Einfach eine Freude machen', b: 'Ein kleines Geschenk für Ihre Familie', t: [an, 'heute haben wir eine schöne Nachricht für Sie: Wir schenken Ihnen zusätzliche Zeit mit Malefin. Einfach so, weil wir uns freuen, dass Sie dabei sind.', 'Malefin ist aus unserem eigenen Familienalltag mit drei Kindern entstanden. Jede Familie, die uns ihr Vertrauen schenkt, bedeutet uns wirklich viel.', 'Lassen Sie es ruhig angehen. Schon ein paar Minuten am Tag helfen, und Vivi freut sich auf jeden Besuch.', 'Haben Sie eine Idee oder einen Wunsch? Schreiben Sie uns gern. Wir lesen jede Nachricht selbst.'] },
+      { n: 'Entschuldigung, etwas lief nicht rund', b: 'Entschuldigung, und ein kleines Dankeschön', t: [an, 'bei Malefin lief für Sie zuletzt nicht alles so, wie es sein sollte. Das tut uns ehrlich leid.', 'Danke, dass Sie uns davon erzählt haben. Nur so können wir es besser machen, und genau daran arbeiten wir.', 'Als kleine Wiedergutmachung schenken wir Ihnen zusätzliche Zeit mit Malefin.', 'Klappt etwas noch nicht? Dann melden Sie sich bitte direkt bei uns. Wir kümmern uns persönlich darum.'] },
+      { n: 'Danke für Ihre Rückmeldung', b: 'Danke, Sie haben uns sehr geholfen', t: [an, 'vielen Dank, dass Sie sich die Zeit genommen haben, uns Ihre Meinung zu schreiben. Solche Rückmeldungen machen Malefin jeden Tag ein Stück besser.', 'Als Dankeschön schenken wir Ihnen zusätzliche Zeit mit Malefin.', 'Wir wünschen Ihrer Familie viel Freude beim Lernen und ganz viele kleine Erfolge.'] },
+      { n: 'Eigener Text', b: 'Ein kleines Geschenk für Ihre Familie', t: [an, ''] }
+    ];
+    var mw = el('div'); f.appendChild(mw); mc.onchange = function () { mw.hidden = !mc.checked; los.textContent = mc.checked ? 'Schenken und E-Mail senden' : 'Schenken ohne E-Mail'; };
+    var se = feld('Vorlage', el('select'), mw); V.forEach(function (v, i) { var o = el('option', v.n); o.value = String(i); se.appendChild(o); });
+    var be = feld('Betreff', el('input'), mw); be.type = 'text'; be.maxLength = 120; var tx = feld('Nachricht', el('textarea'), mw); tx.maxLength = 4000;
+    function hoch() { tx.style.height = 'auto'; tx.style.height = Math.max(180, tx.scrollHeight + 6) + 'px'; }
+    var alt = '', war = '0'; function fuell() { var v = V[Number(se.value)]; be.value = v.b; tx.value = v.t.join('\n\n'); alt = tx.value; hoch(); }
+    se.onchange = function () { if (tx.value !== alt && !confirm('Ihre Änderungen am Text gehen verloren. Trotzdem wechseln?')) { se.value = war; return; } war = se.value; fuell(); }; tx.oninput = hoch; fuell(); setTimeout(hoch, 0);
+    mw.appendChild(el('p', 'Automatisch ergänzt werden: die geschenkten Tage, das neue Datum für jedes Kind, was danach passiert, und Ihre Unterschrift.', 'muted'));
+    var row = el('div', '', 'row'), los = el('button', 'Schenken und E-Mail senden', 'go'), no = el('button', 'Abbrechen'), ms = el('p', '', 'ewarum'); los.type = no.type = 'button'; ms.setAttribute('role', 'status'); no.onclick = function () { f.remove(); };
+    los.onclick = function () {
+      los.disabled = true; ms.textContent = 'Einen Moment ...';
+      post('adminSchenken', { id: a.id, kinder: haken.filter(function (h) { return h.i.checked; }).map(function (h) { return h.k.id; }), tage: Number(ti.value), mail: mc.checked, betreff: be.value, text: tx.value }).then(function (r) {
+        if (r.status !== 200) { ms.textContent = r.error || 'Das hat nicht geklappt.'; los.disabled = false; return; }
+        f.textContent = ''; f.appendChild(el('strong', '🎁 Geschenkt!')); r.kinder.forEach(function (k) { f.appendChild(el('p', k.name + ' lernt kostenlos bis ' + new Date(k.bis).toLocaleDateString('de-DE') + '.')); });
+        f.appendChild(el('p', r.gesendet === true ? 'Die E-Mail an ' + a.owner_email + ' ist raus.' : r.gesendet === false ? 'Achtung: Die Gratiszeit ist eingetragen, aber die E-Mail ging nicht raus. Bitte schreiben Sie der Familie selbst.' : 'Es wurde keine E-Mail geschickt.', r.gesendet === false ? 'ewarum' : ''));
+        var ok = el('button', 'Fertig', 'go'); ok.type = 'button'; ok.onclick = load; f.appendChild(ok); ok.focus();
+      }).catch(function () { ms.textContent = 'Keine Verbindung. Bitte laden Sie die Seite neu und prüfen Sie den Stand, bevor Sie es noch einmal versuchen.'; });
+    };
+    row.appendChild(los); row.appendChild(no); f.appendChild(row); f.appendChild(ms); zeig(); return f;
+  }
   // Kuendigungen und Widerrufe: oben was geprueft werden muss, darunter das Protokoll
   function drawEnde(j) {
     var w = $('ende'), alle = j.eingaenge || [], offen = alle.filter(function (z) { return z.offen; }), rest = alle.filter(function (z) { return !z.offen; }), warten = 0, tab = document.querySelector('[data-t="ende"]');
@@ -339,6 +384,11 @@ var ma = el('button', 'E-Mail schreiben', z.familie ? '' : 'go'); ma.type = 'but
           };
           mr.appendChild(db2); det.appendChild(mb);
         });
+        var gz = kd.filter(function (k) { return k.abo && k.abo.geschenk; }); if (gz.length) det.insertBefore(el('div', '🎁 Zuletzt geschenkt: ' + gz.map(function (k) { return k.name + ' ' + k.abo.geschenk.tage + ' Tage am ' + new Date(k.abo.geschenk.t).toLocaleDateString('de-DE'); }).join(', ')), info);
+        if (kd.length && a.owner_email && !(a.free_until && String(a.free_until) >= EWIG)) {
+          var gr = el('div', '', 'row'), gb = el('button', '🎁 Gratiszeit schenken', 'go'); gb.type = 'button'; gr.appendChild(gb); det.insertBefore(gr, det.firstChild);
+          gb.onclick = function () { var da = det.querySelector('.eantwort'); if (da) { da.remove(); return; } gr.after(schenkFeld(a)); };
+        }
         var row = el('div', '', 'row'); det.appendChild(row);
         if (a.code_family) { rows.appendChild(box); return; }
         if (a.id === j.self) { row.appendChild(el('span', 'Das ist dein eigenes Konto.', 'muted')); rows.appendChild(box); return; }
