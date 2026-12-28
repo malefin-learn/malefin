@@ -62,7 +62,7 @@
   }
   function showTab(t, reload) {
     TAB = t; sessionStorage.setItem('mf-admin-tab', t);
-    ['st', 'rows', 'promos', 'bans'].forEach(function (x) { $(x).hidden = x !== t; });
+    ['st', 'rows', 'ende', 'promos', 'bans'].forEach(function (x) { $(x).hidden = x !== t; });
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { var on = b.getAttribute('data-t') === t; b.className = on ? 'on' : ''; b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     if (t === 'st' && reload !== false) loadStats();
   }
@@ -85,6 +85,72 @@
     if (a.free_until) return gut(a.free_until);
     return { g: 'ohne', t: 'Ohne Abo', n: 'noch nicht freigeschaltet' };
   }
+  // Countdown: Restzeit bis zu einem Termin, rot sobald es knapp wird
+  function uhr(text, bis) { var e = el('div', '', 'euhr'); e.dataset.bis = String(bis); e.dataset.text = text; tick(e); return e; }
+  function tick(e) {
+    var d = Number(e.dataset.bis) - Date.now(), m = Math.floor(Math.abs(d) / 60000), t = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), z = t ? t + (t === 1 ? ' Tag ' : ' Tage ') + h + ' Std.' : h ? h + ' Std. ' + m % 60 + ' Min.' : m % 60 + ' Min.';
+    e.textContent = '⏳ ' + e.dataset.text + ': ' + (d < 0 ? 'seit ' + z + ' überfällig' : 'noch ' + z); e.classList.toggle('knapp', d < 2 * 864e5 && e.dataset.text.indexOf('Erstattung') === 0 || d < 6 * 36e5);
+  }
+  setInterval(function () { document.querySelectorAll('.euhr').forEach(tick); }, 30000);
+  // Bestaetigen: das Gesetz sagt sofort bzw. unverzueglich, 24 Stunden sind unser eigenes Ziel. Erstatten: 14 Tage ab Eingang des Widerrufs.
+  var ZIEL = 24 * 36e5, ERST = 14 * 864e5;
+  // Kuendigungen und Widerrufe: oben was geprueft werden muss, darunter das Protokoll
+  function drawEnde(j) {
+    var w = $('ende'), alle = j.eingaenge || [], offen = alle.filter(function (z) { return z.offen; }), rest = alle.filter(function (z) { return !z.offen; }), warten = 0, tab = document.querySelector('[data-t="ende"]');
+    w.textContent = '';
+    function kopf(z) {
+      var h = el('div', '', 'ekopf'), kue = z.art === 'kuendigung';
+      h.appendChild(el('span', kue ? 'Kündigung' : 'Widerruf', 'stand s-' + (kue ? 'gratis' : 'rot'))); h.appendChild(el('strong', z.name || z.email)); h.appendChild(el('span', z.email + ' · ' + fmt(z.am), 'muted')); return h;
+    }
+    function namen(z) { return z.kinder.length ? z.kinder.map(function (k) { return k.name; }).join(', ') : z.angaben.alle ? 'alle Kinder' : (z.angaben.kinder || []).join(', '); }
+    w.appendChild(el('h2', 'Bitte prüfen (' + offen.length + ')'));
+    if (offen.length) w.appendChild(el('p', 'Bitte bestätigen Sie so schnell wie möglich. Das Gesetz sagt „sofort“, die 24 Stunden sind nur unser eigenes Ziel. Den Eingang hat die Person schon automatisch bestätigt bekommen.', 'muted'));
+    if (!offen.length) w.appendChild(el('div', 'Alles erledigt. Normale Kündigungen laufen von selbst: Das Abo endet, und die Eltern haben ihre Bestätigung schon per E-Mail bekommen.', 'box'));
+    offen.forEach(function (z) {
+      var b = el('div', '', 'box eoffen'), kue = z.art === 'kuendigung', a = z.angaben, spaet = z.kinder.some(function (k) { return k.spaet; }), fehlt = !z.familie || !z.kinder.length || z.unklar.length;
+      b.appendChild(kopf(z)); b.appendChild(uhr('Bestätigen', Date.parse(z.am) + ZIEL));
+      if (!kue && z.kinder.some(function (k) { return k.bezahlt; })) b.appendChild(uhr('Erstattung', Date.parse(z.am) + ERST));
+      b.appendChild(el('p', 'Angegeben: ' + (a.alle ? 'alle Kinder' : (a.kinder || []).join(', ')) + (kue && a.wann && a.wann !== 'bald' ? ' · gewünschtes Ende: ' + fday(a.wann) : '')));
+      if (a.grund) b.appendChild(el('p', 'Grund: „' + a.grund + '“'));
+      b.appendChild(el('p', fehlt ? (z.familie ? 'Nicht jedes angegebene Kind passt zu einem Abo dieses Kontos.' : 'Zu dieser E-Mail-Adresse gibt es kein Konto.') + ' Welches Kind ist gemeint?' : !kue ? (spaet ? 'Der Vertrag ist älter als 14 Tage. Es wurde noch nichts geändert.' : 'Weitere Abbuchungen sind schon gestoppt. Mit der Bestätigung endet das Abo sofort.') : 'Zum normalen Vertragsende ist das Abo schon gekündigt. Soll es wegen des Grundes sofort enden?', 'ewarum'));
+      if (!kue && z.kinder.some(function (k) { return k.bezahlt; })) b.appendChild(el('p', 'Es wurde schon gezahlt. Bitte erstatten Sie das Geld danach in Stripe, spätestens 14 Tage nach dem Widerruf.', 'ewarum'));
+      var kand = []; j.accounts.forEach(function (c) { if (z.familie && c.id !== z.familie) return; (c.kinder || []).forEach(function (k) { if (k.lauf) kand.push({ f: c.id, k: k.id, t: (k.name || 'Kind') + (k.klasse ? ', Klasse ' + k.klasse : '') + (z.familie ? '' : ' (' + (c.owner_email || c.name) + ')') }); }); });
+      var ids = z.kinder.map(function (k) { return k.id; }), haken = [], wahl = null;
+      if (!kand.length) b.appendChild(el('p', z.familie ? 'In diesem Konto läuft kein Abo mehr.' : 'Zurzeit läuft kein Abo, das passen könnte.', 'muted'));
+      else if (z.familie) { var kl = el('div', '', 'ewahl'); kand.forEach(function (x) { var l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = ids.indexOf(x.k) >= 0; l.appendChild(i); l.appendChild(document.createTextNode(x.t)); kl.appendChild(l); haken.push([i, x]); }); b.appendChild(kl); }
+      else { wahl = el('select'); wahl.setAttribute('aria-label', 'Kind auswählen'); var o0 = el('option', 'Kind auswählen'); o0.value = ''; wahl.appendChild(o0); kand.forEach(function (x, i) { var o = el('option', x.t); o.value = String(i); wahl.appendChild(o); }); b.appendChild(wahl); }
+      var row = el('div', '', 'row'), msg = el('p', '', 'ewarum'); msg.setAttribute('role', 'status');
+      function knopf(t, tat, cls) {
+        var x = el('button', t, cls); x.type = 'button';
+        x.onclick = function () {
+          var ziele = wahl ? (wahl.value === '' ? [] : [kand[Number(wahl.value)]]) : haken.filter(function (h) { return h[0].checked; }).map(function (h) { return h[1]; });
+          msg.textContent = ''; if (tat !== 'abhaken' && !ziele.length) { msg.textContent = 'Bitte wählen Sie zuerst das Kind aus.'; return; }
+          if (!x.dataset.arm) { x.dataset.arm = '1'; x.textContent = 'Sicher? Noch einmal tippen.'; setTimeout(function () { delete x.dataset.arm; x.textContent = t; }, 6000); return; }
+          row.querySelectorAll('button').forEach(function (q) { q.disabled = true; });
+          post('adminEingang', { id: z.id, tat: tat, ziele: ziele.map(function (q) { return { f: q.f, k: q.k }; }) }).then(function (r) { if (r.status !== 200) { msg.textContent = r.error || 'Das hat nicht geklappt.'; row.querySelectorAll('button').forEach(function (q) { q.disabled = false; }); return; } if (r.gesendet === false) alert('Das Abo ist beendet, aber die E-Mail ging nicht raus. Bitte antworten Sie der Person selbst.'); load(); }).catch(function () { msg.textContent = 'Keine Verbindung.'; row.querySelectorAll('button').forEach(function (q) { q.disabled = false; }); });
+        };
+        row.appendChild(x);
+      }
+      if (kand.length) { if (!kue) knopf('Widerruf bestätigen, Abo sofort beenden', 'sofort', 'go'); else { if (fehlt) knopf('Kündigung bestätigen', 'ende', 'go'); if (a.wichtig) knopf('Sofort beenden und bestätigen', 'sofort', fehlt ? '' : 'go'); } }
+      knopf(kue && a.wichtig && !fehlt ? 'Beim Vertragsende lassen' : 'Erledigt, ohne Änderung', 'abhaken');
+      var ma = el('a', 'E-Mail schreiben', 'email'); ma.href = 'mailto:' + encodeURIComponent(z.email); row.appendChild(ma);
+      b.appendChild(row); b.appendChild(msg); b.appendChild(el('p', 'Beim Bestätigen bekommt die Person automatisch eine E-Mail mit dem Vertragsende. Bei „' + (kue && a.wichtig && !fehlt ? 'Beim Vertragsende lassen' : 'Erledigt, ohne Änderung') + '“ geht keine E-Mail raus, bitte schreiben Sie ihr dann selbst.', 'muted'));
+      w.appendChild(b);
+    });
+    w.appendChild(el('h2', 'Erledigt (' + rest.length + ')'));
+    if (rest.length) { var pb = el('div', '', 'box eliste'); rest.forEach(function (z) {
+      var r = el('div', '', 'ezeile'), enden = z.kinder.filter(function (k) { return k.ende; }).map(function (k) { return fday(k.ende.slice(0, 10)); }).filter(function (x, i, l) { return l.indexOf(x) === i; });
+      r.appendChild(kopf(z)); r.appendChild(el('div', namen(z) + (enden.length ? ' · Vertragsende ' + enden.join(', ') : '') + ' · ' + (!z.erledigt ? 'automatisch bestätigt' : z.wie === 'abhaken' ? 'von Hand erledigt, ohne Änderung' : 'von Ihnen bestätigt am ' + fmt(z.erledigt)))); 
+      if (z.art === 'widerruf' && z.wie === 'sofort' && z.kinder.some(function (k) { return k.bezahlt; })) {
+        if (z.erstattet) r.appendChild(el('div', 'Geld erstattet am ' + fmt(z.erstattet))); else {
+          warten++; r.appendChild(uhr('Erstattung', Date.parse(z.am) + ERST)); var er = el('button', 'Ich habe das Geld in Stripe erstattet'); er.type = 'button'; er.style.justifySelf = 'start';
+          er.onclick = function () { er.disabled = true; post('adminEingang', { id: z.id, tat: 'erstattet' }).then(function (x) { if (x.status !== 200) { alert(x.error || 'Das hat nicht geklappt.'); er.disabled = false; } else load(); }); }; r.appendChild(er);
+        }
+      }
+      pb.appendChild(r); }); w.appendChild(pb); }
+    var n = offen.length + warten; tab.textContent = 'Kündigungen'; if (n) tab.appendChild(el('span', String(n), 'punkt'));
+    return n;
+  }
   function load() {
     post('adminList').then(function (j) {
       if (j.status === 401) { sessionStorage.removeItem(KEY); return showLogin('Bitte neu anmelden.'); }
@@ -101,6 +167,8 @@
       [['alle', j.accounts.length, 'Eltern', 'alle Konten'], ['kinder', kinder, 'Kinder', 'alle zusammen'], ['gratis', zahl.gratis, 'Gratiszeitraum', 'lernen noch kostenlos'], ['aktiv', zahl.aktiv, 'Aktive Abos', 'zahlen jeden Monat'], ['ende', zahl.ende, 'Gekündigt', 'gekündigt oder beendet'], ['ohne', zahl.ohne, 'Ohne Abo', 'per Code oder nicht gestartet']].forEach(function (x) {
         var b = wahl(el('button', '', 'abo-' + x[0]), x[0]); b.appendChild(el('b', String(x[1]))); b.appendChild(el('strong', x[2])); b.appendChild(el('small', x[3])); kz.appendChild(b);
       });
+      var nOffen = drawEnde(j);
+      if (nOffen) { var hin = el('button', (nOffen === 1 ? '1 Kündigung oder Widerruf wartet' : nOffen + ' Kündigungen oder Widerrufe warten') + ' auf Sie. Jetzt prüfen', 'ehin'); hin.type = 'button'; hin.onclick = function () { showTab('ende'); }; rows.appendChild(hin); }
       rows.appendChild(kz);
       var tb = el('div', '', 'tbar'), si = el('input'); si.type = 'search'; si.placeholder = 'Suchen nach Eltern, Kind oder E-Mail'; si.setAttribute('aria-label', 'Konten suchen'); si.value = FQ; tb.appendChild(si);
       var chips = el('div', '', 'fchips'); [['code', 'Mit Aktionscode'], ['gesperrt', 'Gesperrt (' + nOff + ')'], ['unbest', 'E-Mail nicht bestätigt (' + nPend + ')']].forEach(function (c) { chips.appendChild(wahl(el('button', c[1], 'fc'), c[0])); });

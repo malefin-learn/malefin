@@ -275,7 +275,7 @@ async function vertragBeenden(v) {
       if (!ziel.length && laufend.length === 1 && v.namen.length === 1) { ziel = [laufend[0]]; erg.offen = []; }
     }
     for (const { k, e } of ziel) {
-      const x = await stripe('GET', `subscriptions/${e.sub}`), info = { name: String(k.name || 'Kind').slice(0, 40), seit: x.created ? new Date(x.created * 1000).toISOString() : null };
+      const x = await stripe('GET', `subscriptions/${e.sub}`), info = { id: k.id, name: String(k.name || 'Kind').slice(0, 40), seit: x.created ? new Date(x.created * 1000).toISOString() : null };
       if (!BILL_OK.includes(x.status)) { info.beendet = true; erg.kinder.push(info); continue; }
       // Verspaeteter Widerruf: nichts veraendern, das pruefen wir von Hand
       if (v.art === 'widerruf' && x.created && x.created * 1000 < v.am.getTime() - 15 * 864e5) { info.spaet = true; erg.kinder.push(info); continue; }
@@ -311,10 +311,40 @@ async function endeMails(v, erg) {
   const an = [...new Set([v.email, erg.inhaber].filter(Boolean).map((x) => String(x).toLowerCase()))];
   for (const x of an) await sendMail(x, fest ? `Kündigungsbestätigung: Ihr Malefin-Abo${enden.length === 1 ? ` endet am ${enden[0]}` : ''}` : k ? 'Ihre Kündigung bei Malefin: Eingangsbestätigung' : 'Ihr Widerruf bei Malefin: Eingangsbestätigung', m.text, m.html).catch((e) => console.error('endemail', e.message));
   const tun = [];
-  if (fehlt) tun.push('ACHTUNG: Nicht alles konnte zugeordnet werden. Bitte Abo in Stripe suchen, beenden und der Person antworten.');
-  if (k && v.wichtig) tun.push('Außerordentliche Kündigung: Bitte den Grund prüfen und antworten. Zum normalen Ende ist das Abo schon gekündigt.');
-  if (!k) { if (erg.kinder.some((x) => x.spaet)) tun.push('Der Vertrag ist älter als 14 Tage. Bitte prüfen, es wurde nichts geändert.'); if (erg.kinder.some((x) => x.ende)) tun.push('Weitere Abbuchungen sind gestoppt. Bitte das Abo in Stripe sofort beenden.'); if (erg.kinder.some((x) => x.bezahlt)) tun.push('Es wurde schon gezahlt: Bitte in Stripe innerhalb von 14 Tagen erstatten.'); }
-  await sendMail(process.env.NOTIFY_TO, `${k ? 'Kündigung' : 'Widerruf'}: ${v.name || v.email} (${gemeint})`, `${wort} bei Malefin\n\n${daten.map(([x, y]) => `${x}: ${y}`).join('\n')}\n\n${tun.length ? 'Zu tun:\n' + tun.map((x) => '- ' + x).join('\n') : 'Sie müssen nichts tun, das Abo endet von selbst.'}\n`).catch((e) => console.error('endenotify', e.message));
+  if (fehlt) tun.push('Nicht alles konnte zugeordnet werden. Bitte das passende Kind auswählen und bestätigen.');
+  if (k && v.wichtig) tun.push('Außerordentliche Kündigung: Bitte den Grund prüfen. Zum normalen Ende ist das Abo schon gekündigt.');
+  if (!k) { tun.push(erg.kinder.some((x) => x.spaet) ? 'Der Vertrag ist älter als 14 Tage. Bitte prüfen, es wurde nichts geändert.' : 'Bitte den Widerruf bestätigen, damit das Abo sofort endet. Weitere Abbuchungen sind schon gestoppt.'); if (erg.kinder.some((x) => x.bezahlt)) tun.push('Es wurde schon gezahlt: Bitte in Stripe innerhalb von 14 Tagen erstatten.'); }
+  if (tun.length) tun.push('Das geht mit einem Knopf in der Verwaltung unter „Kündigungen“: https://www.malefin.de/admin.html');
+  await sendMail(process.env.NOTIFY_TO, `${tun.length ? 'Bitte prüfen, ' : ''}${k ? 'Kündigung' : 'Widerruf'}: ${v.name || v.email} (${gemeint})`, `${wort} bei Malefin\n\n${daten.map(([x, y]) => `${x}: ${y}`).join('\n')}\n\n${tun.length ? 'Zu tun:\n' + tun.map((x) => '- ' + x).join('\n') : 'Sie müssen nichts tun, das Abo endet von selbst.'}\n`).catch((e) => console.error('endenotify', e.message));
+}
+// Muss von Hand geprueft werden? Alles andere ist mit der automatischen Bestaetigung fertig.
+const eingangOffen = (z) => !z.erledigt_am && (z.art === 'widerruf' || Boolean(z.angaben?.wichtig) || !z.family_id || !z.ergebnis || !z.ergebnis.kinder?.length || Boolean(z.ergebnis.offen?.length));
+// Knopf in der Verwaltung: Abo beenden (sofort oder zum Vertragsende) und der Person die Bestaetigung schicken
+async function eingangBestaetigen(z, ziele, sofort) {
+  const wann = z.angaben?.wann, fertig = [], an = new Set([String(z.email).toLowerCase()]);
+  for (const { f, k } of ziele) {
+    const [fam] = await db(`families?id=eq.${encodeURIComponent(f)}&select=id,owner_email`); if (!fam) throw new Error('familie fehlt');
+    let info = null;
+    await billPatch(f, async (bill, state) => {
+      const e = bill.kids[k], kind = (state?.kids || []).find((x) => x.id === k); if (!e?.sub) throw new Error('kein abo');
+      const x = await stripe('GET', `subscriptions/${e.sub}`); info = { id: k, name: String(kind?.name || 'Kind').slice(0, 40), bezahlt: x.status !== 'trialing' };
+      if (!BILL_OK.includes(x.status)) { info.beendet = true; e.st = x.status; e.cancel = true; return; }
+      if (sofort) { await stripe('DELETE', `subscriptions/${e.sub}`); info.beendet = true; info.ende = new Date().toISOString(); e.st = 'canceled'; e.cancel = true; e.end = info.ende; return; }
+      const pe = endeZum(x), ziel = endeZum(x, wann && wann !== 'bald' ? wann : null), schon = x.cancel_at || (x.cancel_at_period_end ? pe : null);
+      if (!(schon && schon <= ziel)) await stripe('POST', `subscriptions/${e.sub}`, ziel > pe ? { cancel_at: ziel, proration_behavior: 'none' } : { cancel_at_period_end: 'true' });
+      const ende = schon && schon <= ziel ? schon : ziel; info.ende = new Date(ende * 1000).toISOString(); e.cancel = true; e.end = info.ende; e.spaet = ende > pe ? true : undefined;
+    });
+    if (!info) throw new Error('kein abo'); fertig.push(info); if (fam.owner_email) an.add(String(fam.owner_email).toLowerCase());
+  }
+  const k = z.art === 'kuendigung', v1 = vorname(z.name), zahlt = fertig.some((x) => x.bezahlt), am = tagBerlin(z.created_at);
+  const m = schoeneMail({ titel: k ? 'Ihre Kündigung ist bestätigt' : 'Ihr Widerruf ist bestätigt', vorschau: 'Alle Einzelheiten auf einen Blick.', anrede: v1 ? `Hallo ${v1},` : 'Hallo,',
+    abs: [`hiermit bestätigen wir ${k ? 'Ihre Kündigung' : 'Ihren Widerruf'} vom ${am}. Bitte heben Sie diese E-Mail auf.`],
+    daten: [['Eingegangen am', `${am} um ${uhrBerlin(z.created_at)} Uhr`], ...fertig.map((x) => [`Vertragsende für ${x.name}`, x.ende ? tagBerlin(x.ende) : 'bereits beendet'])],
+    knopf: 'Zu Malefin', url: 'https://www.malefin.de',
+    mehr: [sofort ? 'Es wird nichts mehr abgebucht.' : 'Bis zum Vertragsende können Sie Malefin wie gewohnt nutzen. Danach wird nichts mehr abgebucht.', ...(!k && zahlt ? ['Was Sie schon gezahlt haben, erstatten wir Ihnen spätestens 14 Tage nach Eingang Ihres Widerrufs auf dem Weg, auf dem Sie gezahlt haben.'] : [])], nach: ['Telefon: +49 151 40173911.'] });
+  let gesendet = true;
+  for (const x of an) await sendMail(x, `${k ? 'Kündigungsbestätigung' : 'Widerrufsbestätigung'}: Ihr Malefin-Abo`, m.text, m.html).catch((e) => { gesendet = false; console.error('eingangmail', e.message); });
+  return { fertig, gesendet };
 }
 // Bestaetigungs- und Passwortlink selbst verschicken. true = erledigt, false = bitte den bisherigen Weg nehmen
 async function linkMail(art, email, name, home, data) {
@@ -745,7 +775,7 @@ export default async function handler(req, res) {
     const [family] = await db(`families?${filter}&select=id,name,state_version,pw:state->_pw,bill:state->_bill,owner_id,owner_email,blocked,max_kids`);
     if (!family) return fail(401, 'Code unbekannt');
     if (acct && family.blocked) return fail(401, 'Bitte neu anmelden');
-    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave', 'adminMemberBlock', 'adminMemberDelete'].includes(action)) {
+    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave', 'adminMemberBlock', 'adminMemberDelete', 'adminEingang'].includes(action)) {
       const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
       if (!acct || (sessUser && sessUser !== family.owner_id) || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
       if (action === 'adminList') {
@@ -782,7 +812,7 @@ export default async function handler(req, res) {
                 const fa = String(u.f || 'ohne Fach').slice(0, 30); karten[fa] = (karten[fa] || 0) + 1; gesamt++;
               }
               const ab = f.bill?.kids?.[k && k.id];
-              return { nr: i + 1, abo: ab ? { st: ab.st, ende: ab.end || null, test: ab.trial || null, gekuendigt: Boolean(ab.cancel) } : null, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
+              return { nr: i + 1, id: k && k.id, lauf: Boolean(ab?.sub && BILL_OK.includes(ab.st)), abo: ab ? { st: ab.st, ende: ab.end || null, test: ab.trial || null, gekuendigt: Boolean(ab.cancel) } : null, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
             });
           }
         } catch (e) { console.error('adm kids', e.message); }
@@ -796,7 +826,9 @@ export default async function handler(req, res) {
             .map((u) => ({ id: u.id, email: u.email, name: String(u.user_metadata?.name || '').slice(0, 60), created_at: u.created_at, promo: String(u.user_metadata?.promo || '').slice(0, 40) }))
             .sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
         } catch (e) { console.error('pending', e.message); }
-        return res.status(200).json({ self: family.id, bans, promos, pending, accounts: all.map((r) => ({ ...r, last: last[r.id] || null, kinder: kidsOf[r.id] || [], members: mems.filter((m) => m.family_id === r.id) })) });
+        let eingaenge = [];
+        try { eingaenge = (await db('vertrag_eingaenge?select=*&order=created_at.desc&limit=200')).map((z) => ({ id: z.id, art: z.art, name: z.name, email: z.email, am: z.created_at, angaben: z.angaben || {}, familie: z.family_id, kinder: z.ergebnis?.kinder || [], unklar: z.ergebnis?.offen || [], erstattet: z.ergebnis?.erstattet || null, erledigt: z.erledigt_am || null, wie: z.erledigt_art || null, offen: eingangOffen(z) })); } catch (e) { console.error('eingaenge', e.message); }
+        return res.status(200).json({ eingaenge, self: family.id, bans, promos, pending, accounts: all.map((r) => ({ ...r, last: last[r.id] || null, kinder: kidsOf[r.id] || [], members: mems.filter((m) => m.family_id === r.id) })) });
       }
       if (action === 'adminStats') {
         // Nur Zahlen, keine Namen von Kindern. Die Kinderdaten werden hier nur gezaehlt.
@@ -836,6 +868,31 @@ export default async function handler(req, res) {
         try { geld = await umsatz(); } catch (e) { console.error('umsatz', e.message); geld = { fehler: /stripe 40[13]/.test(e.message) ? 'recht' : 'weg' }; }
         const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
         return res.status(200).json({ umsatz: geld, konten: { gesamt: accs.length, aktiv: accs.length - blocked, gesperrt: blocked, heute: n1, tage7: n7, tage30: n30, aktiv7: act7, mitCode: withPromo, ohneCode: accs.length - withPromo }, proTag: Object.entries(reg), kinder: { gesamt: kids, familienMitKindern: famsWithKids, schnitt: famsWithKids ? Math.round((kids / famsWithKids) * 10) / 10 : 0, klassen: Object.entries(byClass).sort(), faecher: top(byFach, 8) }, lernen: { karten: cards, schritte: plays, schritte7: plays7 }, aktionen: { eingeloest: promoUsed }, sperrliste: bans, familiencodeFamilien: codeFams });
+      }
+      if (action === 'adminEingang') {
+        const zid = String(data.id || ''), tat = String(data.tat || '');
+        if (!/^[0-9a-f-]{36}$/i.test(zid) || !['ende', 'sofort', 'abhaken', 'erstattet'].includes(tat)) return fail(400, 'Ungültige Angabe');
+        const ziele = (Array.isArray(data.ziele) ? data.ziele : []).slice(0, 10).map((x) => ({ f: String(x?.f || ''), k: String(x?.k || '') })).filter((x) => /^[0-9a-f-]{36}$/i.test(x.f) && /^[\w-]{1,60}$/.test(x.k) && !['__proto__', 'constructor', 'prototype'].includes(x.k));
+        if (['ende', 'sofort'].includes(tat) && !ziele.length) return fail(400, 'Bitte wählen Sie das Kind aus.');
+        if (tat === 'erstattet') {
+          const [z] = await db(`vertrag_eingaenge?id=eq.${zid}&select=*`);
+          if (!z || z.art !== 'widerruf') return fail(404, 'Nicht gefunden.');
+          await db(`vertrag_eingaenge?id=eq.${zid}`, 'PATCH', { ergebnis: { ...(z.ergebnis || {}), erstattet: new Date().toISOString() } });
+          return res.status(200).json({ ok: true });
+        }
+        // Zuerst belegen, damit zwei Klicks nicht zweimal wirken
+        const [z] = await db(`vertrag_eingaenge?id=eq.${zid}&erledigt_am=is.null`, 'PATCH', { erledigt_am: new Date().toISOString(), erledigt_art: tat });
+        if (!z) return fail(409, 'Das wurde schon erledigt.');
+        if (tat === 'abhaken') return res.status(200).json({ ok: true });
+        try {
+          const r = await eingangBestaetigen(z, ziele, tat === 'sofort' || z.art === 'widerruf');
+          await db(`vertrag_eingaenge?id=eq.${zid}`, 'PATCH', { family_id: z.family_id || ziele[0].f, ergebnis: { ...(z.ergebnis || {}), kinder: r.fertig, offen: [] } }).catch((e) => console.error('eingang3', e.message));
+          return res.status(200).json({ ok: true, gesendet: r.gesendet });
+        } catch (e) {
+          console.error('eingang4', e.message);
+          await db(`vertrag_eingaenge?id=eq.${zid}`, 'PATCH', { erledigt_am: null, erledigt_art: null }).catch(() => {});
+          return fail(502, 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal oder sehen Sie in Stripe nach.');
+        }
       }
       if (action === 'promoSave') {
         const code = String(data.code || '').trim().toUpperCase();
@@ -1117,9 +1174,10 @@ export default async function handler(req, res) {
         const e = bill.kids[kid]; if (!e?.sub) return;
         await stripe('POST', `subscriptions/${e.sub}`, action === 'billResume' && e.spaet ? { cancel_at: '' } : { cancel_at_period_end: action === 'billCancel' ? 'true' : 'false' });
         if (action === 'billResume' && e.spaet) await billSyncEntry(e);
-        if (action === 'billCancel' && !e.cancel && e.end) beendet = [{ name: (row0?.state?.kids || []).find((k) => k.id === kid)?.name || 'Ihr Kind', ende: e.end }];
+        if (action === 'billCancel' && !e.cancel && e.end) beendet = [{ id: kid, name: (row0?.state?.kids || []).find((k) => k.id === kid)?.name || 'Ihr Kind', ende: e.end }];
         e.cancel = action === 'billCancel';
       });
+      if (beendet) await db('vertrag_eingaenge', 'POST', { art: 'kuendigung', name: String(family.name || '').slice(0, 80), email: String(family.owner_email || ''), family_id: family.id, angaben: { alle: false, kinder: beendet.map((x) => x.name), wann: 'bald', wichtig: false, grund: '', weg: 'bereich' }, ergebnis: { kinder: beendet, offen: [] } }).catch((e) => console.error('eingang5', e.message));
       if (beendet) await endeMails({ art: 'kuendigung', name: family.name, email: family.owner_email, wann: 'bald', am: new Date(), weg: 'im Eltern-Bereich' }, { konto: true, kinder: beendet, offen: [] });
       await aboZaehl(family.id, neuAbo);
       if (action === 'billSync') for (const e of Object.values(r?.bill?.kids || {})) if (e.sub && !e.vm && ['trialing', 'active'].includes(e.st)) await vertragsMail(family, e.sub);
