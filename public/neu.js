@@ -131,6 +131,7 @@
   open.onclick = function () { d = gs ? { promo: gs } : {}; show(); stepData(); };
   loginCard.appendChild(open);
   // Kurzes Formular oben auf der Startseite: Name und E-Mail werden uebernommen, der Rest folgt hier
+  window.mfGutscheinSetzen = function (c) { if (!gs) gs = c; window.mfGutschein = gs; if (!d.promo) d.promo = gs; };
   window.mfRegStart = function (name, mail) { d = { name: name, mail: mail, promo: gs }; show(); stepData(); box.scrollIntoView({ block: 'start' }); };
   if (inv && !link.token && !link.err) {
     post('inviteInfo', { token: inv }).then(function (j) {

@@ -208,7 +208,7 @@
     var w = btn('Weiter zu den Zahlungsdaten', function () { weiter(m); }); o.appendChild(w); bx.appendChild(o); bx.appendChild(m);
     var cn = btn('Abbrechen', zu, 'btn mute'); cn.style.marginTop = '10px'; bx.appendChild(cn); try { w.focus(); } catch (e) {}
   }
-  function aboVor(inp) { var pl = window.mfPlan && window.mfPlan(); if (pl && pl.abo) inp.value = pl.code; }
+  function aboVor(inp) { var pl = window.mfPlan && window.mfPlan(); if (pl && pl.abo) inp.value = pl.code; else if (!pl && window.mfAktionCode && window.mfAktionCode() && (window.KIDS || []).filter(function (k) { return !(window.isPh && window.isPh(k)); }).length < 2) inp.value = window.mfAktionCode(); }
   window.mfBillGo = function (kidId, msg, tries, code) {
     tries = tries || 0;
     if (msg) msg.textContent = 'Einen Moment, Sie werden zur Zahlung weitergeleitet ...';
