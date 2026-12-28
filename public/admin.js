@@ -384,7 +384,7 @@ var ma = el('button', 'E-Mail schreiben', z.familie ? '' : 'go'); ma.type = 'but
           };
           mr.appendChild(db2); det.appendChild(mb);
         });
-        var gz = kd.filter(function (k) { return k.abo && k.abo.geschenk; }); if (gz.length) det.insertBefore(el('div', '🎁 Zuletzt geschenkt: ' + gz.map(function (k) { return k.name + ' ' + k.abo.geschenk.tage + ' Tage am ' + new Date(k.abo.geschenk.t).toLocaleDateString('de-DE'); }).join(', ')), info);
+        var gz = kd.filter(function (k) { return k.abo && k.abo.geschenk; }); if (gz.length) det.insertBefore(el('div', '🎁 Geschenkt: ' + gz.map(function (k) { return k.name + ': ' + k.abo.geschenke.map(function (g) { return g.tage + (g.tage === 1 ? ' Tag' : ' Tage') + ' am ' + new Date(g.t).toLocaleDateString('de-DE'); }).join(', '); }).join(' · ')), info);
         if (kd.length && a.owner_email && !(a.free_until && String(a.free_until) >= EWIG)) {
           var gr = el('div', '', 'row'), gb = el('button', '🎁 Gratiszeit schenken', 'go'); gb.type = 'button'; gr.appendChild(gb); det.insertBefore(gr, det.firstChild);
           gb.onclick = function () { var da = det.querySelector('.eantwort'); if (da) { da.remove(); return; } gr.after(schenkFeld(a)); };

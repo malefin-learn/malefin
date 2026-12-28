@@ -354,7 +354,9 @@ async function gratisSchenken(famId, kinder, tage) {
     let info = null;
     await billPatch(famId, async (bill, state) => {
       const k = (state?.kids || []).find((x) => x.id === kid); if (!k) throw new Hinweis('Dieses Kind gibt es nicht mehr. Bitte laden Sie die Seite neu.');
-      const e = bill.kids[kid], name = String(k.name || 'Kind').slice(0, 40); info = { name };
+      const e = bill.kids[kid], name = String(k.name || 'Kind').slice(0, 40), jetzt = new Date().toISOString(); info = { name };
+      // Nichts geht verloren: jedes Geschenk und der Stand davor bleiben in der Liste gsl erhalten
+      const liste = [...(e?.gsl || (e?.gs ? [e.gs] : [])), { t: jetzt, tage, vorher: e ? { st: e.st, end: e.end || null, ...(e.code ? { code: e.code } : {}), ...(e.sub ? { sub: e.sub } : {}) } : null }].slice(-50);
       if (e?.sub && e.st === 'past_due') throw new Hinweis(`Bei ${name} ist noch eine Zahlung offen. Bitte klären Sie das zuerst in Stripe.`);
       if (e?.sub && BILL_OK.includes(e.st) && !(e.cancel && e.end && Date.parse(e.end) < Date.now())) {
         if (!ziel[kid]) {
@@ -367,13 +369,15 @@ async function gratisSchenken(famId, kinder, tage) {
           ziel[kid] = { neu, bz: x.status === 'active', cent: x.items?.data?.[0]?.price?.unit_amount ?? 1190, st: y.status || 'trialing', cancel: Boolean(x.cancel_at_period_end || x.cancel_at) };
         }
         const z = ziel[kid], iso = new Date(z.neu * 1000).toISOString();
-        e.st = 'trialing'; e.trial = iso; e.end = iso; if (z.bz) e.bz = true; e.gs = { t: new Date().toISOString(), tage };
+        e.st = 'trialing'; e.trial = iso; e.end = iso; if (z.bz) e.bz = true; e.gs = { t: jetzt, tage }; e.gsl = liste;
         Object.assign(info, { art: z.cancel ? 'ende' : 'abo', bis: iso, cent: z.cent }); return;
       }
       const alt = e?.st === 'promo' ? String(e.end || '').slice(0, 10) : '';
       if (alt >= '2090') throw new Hinweis(`${name} lernt schon dauerhaft kostenlos.`);
       if (!ziel[kid]) { const d = new Date((alt > today() ? alt : today()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + tage); ziel[kid] = d.toISOString().slice(0, 10); }
-      bill.kids[kid] = { st: 'promo', end: ziel[kid], code: e?.st === 'promo' ? e.code : 'GESCHENK', gs: { t: new Date().toISOString(), tage }, ...(e?.sub ? { altsub: e.sub } : {}) };
+      // Alle Angaben bleiben stehen, auch eine offene Bezahlseite. Nur ein beendetes Abo wandert nach altsub, damit der Abgleich mit Stripe die Gratiszeit nicht aufhebt.
+      const { sub, cancel, trial, spaet, ...rest } = e || {};
+      bill.kids[kid] = { ...rest, st: 'promo', end: ziel[kid], code: e?.st === 'promo' ? e.code : 'GESCHENK', gs: { t: jetzt, tage }, gsl: liste, ...(sub ? { altsub: sub, ...(e.chk ? { chk: undefined, altchk: e.chk } : {}) } : {}) };
       Object.assign(info, { art: 'frei', bis: ziel[kid] });
     });
     if (!info?.bis) throw new Hinweis('Das hat nicht geklappt. Bitte laden Sie die Seite neu.');
@@ -847,7 +851,7 @@ export default async function handler(req, res) {
                 const fa = String(u.f || 'ohne Fach').slice(0, 30); karten[fa] = (karten[fa] || 0) + 1; gesamt++;
               }
               const ab = f.bill?.kids?.[k && k.id];
-              return { nr: i + 1, id: k && k.id, lauf: Boolean(ab?.sub && BILL_OK.includes(ab.st)), abo: ab ? { st: ab.st, ende: ab.end || null, test: ab.trial || null, gekuendigt: Boolean(ab.cancel), geschenk: ab.gs || null } : null, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
+              return { nr: i + 1, id: k && k.id, lauf: Boolean(ab?.sub && BILL_OK.includes(ab.st)), abo: ab ? { st: ab.st, ende: ab.end || null, test: ab.trial || null, gekuendigt: Boolean(ab.cancel), geschenk: ab.gs || null, geschenke: (ab.gsl || (ab.gs ? [ab.gs] : [])).map((g) => ({ t: g.t, tage: g.tage })) } : null, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
             });
           }
         } catch (e) { console.error('adm kids', e.message); }
