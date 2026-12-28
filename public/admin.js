@@ -94,6 +94,34 @@
   setInterval(function () { document.querySelectorAll('.euhr').forEach(tick); }, 30000);
   // Bestaetigen: das Gesetz sagt sofort bzw. unverzueglich, 24 Stunden sind unser eigenes Ziel. Erstatten: 14 Tage ab Eingang des Widerrufs.
   var ZIEL = 24 * 36e5, ERST = 14 * 864e5;
+  // Antwortvorlagen. Gruss, Unterschrift, Telefon und Anschrift haengt der Server an.
+  function vorlagen(z) {
+    var kue = z.art === 'kuendigung', was = kue ? 'Ihre Kündigung' : 'Ihr Widerruf', wasA = kue ? 'Ihre Kündigung' : 'Ihren Widerruf', tag = new Date(z.am).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), an = 'Guten Tag ' + (z.name || '') + ',';
+    var wege = 'So erreichen Sie uns am schnellsten:\n• Antworten Sie einfach auf diese E-Mail.\n• Rufen Sie uns an oder schreiben Sie uns eine Nachricht: +49\u00a0151\u00a040173911.', wegd = 'Machen Sie sich wegen des Datums keine Sorgen: ' + was + ' ist am ' + tag + ' bei uns eingegangen, und dieses Datum gilt.';
+    var hilft = 'Damit wir das schnell klären können, hilft uns eine dieser Angaben:\n• die E-Mail-Adresse, mit der Sie sich bei Malefin angemeldet haben\n• der Vorname oder Spitzname Ihres Kindes bei Malefin\n• ein Screenshot der Bestätigung oder der Abbuchung. Bankdaten machen Sie darauf bitte unkenntlich. Ihr Passwort brauchen wir nie.';
+    return [
+      { k: 'konto', n: 'Kein Konto gefunden', b: 'Kurze Rückfrage zu ' + (kue ? 'Ihrer Kündigung' : 'Ihrem Widerruf'), t: [an, 'vielen Dank für Ihre Nachricht. Wir haben ' + wasA + ' vom ' + tag + ' erhalten und möchten uns gern gleich darum kümmern.', 'Leider können wir die E-Mail-Adresse ' + z.email + ' keinem Malefin-Konto zuordnen. Vielleicht haben Sie sich damals mit einer anderen Adresse angemeldet.', hilft, wege, wegd] },
+      { k: 'kind', n: 'Kind nicht gefunden', b: 'Kurze Rückfrage zu ' + (kue ? 'Ihrer Kündigung' : 'Ihrem Widerruf'), t: [an, 'vielen Dank für Ihre Nachricht. Wir haben ' + wasA + ' vom ' + tag + ' erhalten.', 'Ihr Konto haben wir gefunden, aber wir sind nicht sicher, welches Kind gemeint ist. Angegeben war: ' + (z.angaben.alle ? 'alle Kinder' : (z.angaben.kinder || []).join(', ')) + '.', 'Schreiben Sie uns bitte kurz den Namen, unter dem Ihr Kind bei Malefin angelegt ist. Dann erledigen wir den Rest für Sie.', wege, wegd] },
+      { k: 'grund', n: 'Rückfrage zum wichtigen Grund', b: 'Kurze Rückfrage zu Ihrer Kündigung', t: [an, 'vielen Dank für Ihre Nachricht. Es tut uns leid, dass Sie Malefin nicht mehr nutzen möchten.', 'Ihr Abo ist zum Ende des laufenden Zeitraums bereits gekündigt. Danach wird nichts mehr abgebucht.', 'Sie möchten, dass das Abo schon früher endet. Damit wir das prüfen können: Erzählen Sie uns bitte kurz, was passiert ist. Ein paar Sätze genügen.', wege] },
+      { k: 'frist', n: 'Widerrufsfrist ist vorbei', b: 'Zu Ihrem Widerruf', t: [an, 'vielen Dank für Ihre Nachricht. Wir haben Ihren Widerruf vom ' + tag + ' erhalten und geprüft.', 'Ein Widerruf ist in den ersten 14 Tagen nach Vertragsschluss möglich. Diese Zeit ist bei Ihrem Vertrag nach unseren Unterlagen schon vorbei.', 'Sie können das Abo aber jederzeit kündigen. Antworten Sie einfach mit „Bitte kündigen“, dann erledigen wir das für Sie. Es endet dann zum Ende des laufenden Zeitraums.', 'Sehen Sie das anders oder haben wir etwas übersehen? Dann melden Sie sich bitte, wir schauen es uns gern gemeinsam an.', wege] },
+      { k: 'frei', n: 'Eigener Text', b: 'Zu ' + (kue ? 'Ihrer Kündigung' : 'Ihrem Widerruf'), t: [an, ''] }
+    ];
+  }
+  function feldVon(b) { return b.querySelector('.eantwort'); }
+  function antwortFeld(z) {
+    var f = el('div', '', 'eantwort'), V = vorlagen(z), start = !z.familie ? 'konto' : z.unklar.length || !z.kinder.length ? 'kind' : z.art === 'widerruf' ? (z.kinder.some(function (k) { return k.spaet; }) ? 'frist' : 'frei') : z.angaben.wichtig ? 'grund' : 'frei';
+    function feld(t, e) { var l = el('label', t); l.appendChild(e); f.appendChild(l); return e; }
+    f.appendChild(el('p', 'An: ' + z.email)); var se = feld('Vorlage', el('select')); V.forEach(function (v) { if (v.k === 'grund' && z.art !== 'kuendigung' || v.k === 'frist' && z.art !== 'widerruf') return; var o = el('option', v.n); o.value = v.k; se.appendChild(o); });
+    var be = feld('Betreff', el('input')); be.type = 'text'; be.maxLength = 120; var tx = feld('Nachricht', el('textarea')); tx.maxLength = 4000;
+    function fuell() { var v = V.filter(function (x) { return x.k === se.value; })[0]; be.value = v.b; tx.value = v.t.join('\n\n'); alt = tx.value; hoch(); }
+    function hoch() { tx.style.height = 'auto'; tx.style.height = Math.max(180, tx.scrollHeight + 6) + 'px'; }
+    var alt = '', war = start; se.value = start; fuell(); setTimeout(hoch, 0); tx.oninput = hoch;
+    se.onchange = function () { if (tx.value !== alt && !confirm('Ihre Änderungen am Text gehen verloren. Trotzdem wechseln?')) { se.value = war; return; } war = se.value; fuell(); };
+    f.appendChild(el('p', 'Darunter stehen automatisch „Herzliche Grüße, Vivien & Vincent“, Telefon, Anschrift und das Malefin-Logo oben. Antworten landen bei kontakt@malefin.de.', 'muted'));
+    var row = el('div', '', 'row'), los = el('button', 'E-Mail senden', 'go'), no = el('button', 'Abbrechen'), ms = el('p', '', 'ewarum'); los.type = no.type = 'button'; ms.setAttribute('role', 'status'); no.onclick = function () { f.remove(); };
+    los.onclick = function () { los.disabled = true; ms.textContent = 'Wird gesendet ...'; post('adminAntwort', { id: z.id, betreff: be.value, text: tx.value }).then(function (r) { if (r.status !== 200) { ms.textContent = r.error || 'Das hat nicht geklappt.'; los.disabled = false; return; } load(); }).catch(function () { ms.textContent = 'Keine Verbindung.'; los.disabled = false; }); };
+    row.appendChild(los); row.appendChild(no); f.appendChild(row); f.appendChild(ms); return f;
+  }
   // Kuendigungen und Widerrufe: oben was geprueft werden muss, darunter das Protokoll
   function drawEnde(j) {
     var w = $('ende'), alle = j.eingaenge || [], offen = alle.filter(function (z) { return z.offen; }), rest = alle.filter(function (z) { return !z.offen; }), warten = 0, tab = document.querySelector('[data-t="ende"]');
@@ -112,13 +140,13 @@
       if (!kue && z.kinder.some(function (k) { return k.bezahlt; })) b.appendChild(uhr('Erstattung', Date.parse(z.am) + ERST));
       b.appendChild(el('p', 'Angegeben: ' + (a.alle ? 'alle Kinder' : (a.kinder || []).join(', ')) + (kue && a.wann && a.wann !== 'bald' ? ' · gewünschtes Ende: ' + fday(a.wann) : '')));
       if (a.grund) b.appendChild(el('p', 'Grund: „' + a.grund + '“'));
-      b.appendChild(el('p', fehlt ? (z.familie ? 'Nicht jedes angegebene Kind passt zu einem Abo dieses Kontos.' : 'Zu dieser E-Mail-Adresse gibt es kein Konto.') + ' Welches Kind ist gemeint?' : !kue ? (spaet ? 'Der Vertrag ist älter als 14 Tage. Es wurde noch nichts geändert.' : 'Weitere Abbuchungen sind schon gestoppt. Mit der Bestätigung endet das Abo sofort.') : 'Zum normalen Vertragsende ist das Abo schon gekündigt. Soll es wegen des Grundes sofort enden?', 'ewarum'));
+      b.appendChild(el('p', fehlt ? (z.familie ? 'Nicht jedes angegebene Kind passt zu einem Abo dieses Kontos.' : 'Zu dieser E-Mail-Adresse gibt es kein Konto. Schreiben Sie der Person am besten kurz.') + (z.familie ? ' Welches Kind ist gemeint?' : '') : !kue ? (spaet ? 'Der Vertrag ist älter als 14 Tage. Es wurde noch nichts geändert.' : 'Weitere Abbuchungen sind schon gestoppt. Mit der Bestätigung endet das Abo sofort.') : 'Zum normalen Vertragsende ist das Abo schon gekündigt. Soll es wegen des Grundes sofort enden?', 'ewarum'));
       if (!kue && z.kinder.some(function (k) { return k.bezahlt; })) b.appendChild(el('p', 'Es wurde schon gezahlt. Bitte erstatten Sie das Geld danach in Stripe, spätestens 14 Tage nach dem Widerruf.', 'ewarum'));
-      var kand = []; j.accounts.forEach(function (c) { if (z.familie && c.id !== z.familie) return; (c.kinder || []).forEach(function (k) { if (k.lauf) kand.push({ f: c.id, k: k.id, t: (k.name || 'Kind') + (k.klasse ? ', Klasse ' + k.klasse : '') + (z.familie ? '' : ' (' + (c.owner_email || c.name) + ')') }); }); });
-      var ids = z.kinder.map(function (k) { return k.id; }), haken = [], wahl = null;
+      var kand = []; j.accounts.forEach(function (c) { if (z.familie && c.id !== z.familie) return; (c.kinder || []).forEach(function (k) { if (k.lauf && !(kue && k.abo && k.abo.gekuendigt && !(a.wichtig && z.familie))) kand.push({ f: c.id, k: k.id, t: (k.name || 'Kind') + (k.klasse ? ', Klasse ' + k.klasse : '') + (z.familie ? '' : ' (' + (c.owner_email || c.name) + ')') }); }); });
+      var ids = z.kinder.map(function (k) { return k.id; }), haken = [], wahl = null, hand = null;
       if (!kand.length) b.appendChild(el('p', z.familie ? 'In diesem Konto läuft kein Abo mehr.' : 'Zurzeit läuft kein Abo, das passen könnte.', 'muted'));
       else if (z.familie) { var kl = el('div', '', 'ewahl'); kand.forEach(function (x) { var l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = ids.indexOf(x.k) >= 0; l.appendChild(i); l.appendChild(document.createTextNode(x.t)); kl.appendChild(l); haken.push([i, x]); }); b.appendChild(kl); }
-      else { wahl = el('select'); wahl.setAttribute('aria-label', 'Kind auswählen'); var o0 = el('option', 'Kind auswählen'); o0.value = ''; wahl.appendChild(o0); kand.forEach(function (x, i) { var o = el('option', x.t); o.value = String(i); wahl.appendChild(o); }); b.appendChild(wahl); }
+      else { wahl = el('select'); wahl.setAttribute('aria-label', 'Kind auswählen'); var o0 = el('option', 'Kind auswählen'); o0.value = ''; wahl.appendChild(o0); kand.forEach(function (x, i) { var o = el('option', x.t); o.value = String(i); wahl.appendChild(o); }); hand = el('div', '', 'ehand'); hand.hidden = true; hand.appendChild(el('p', 'Hier stehen alle ' + (kue ? 'noch nicht gekündigten' : 'laufenden') + ' Abos. Wählen Sie nur eins aus, wenn Sie sicher wissen, dass es dieser Person gehört.')); hand.appendChild(wahl); b.appendChild(hand); }
       var row = el('div', '', 'row'), msg = el('p', '', 'ewarum'); msg.setAttribute('role', 'status');
       function knopf(t, tat, cls) {
         var x = el('button', t, cls); x.type = 'button';
@@ -126,15 +154,18 @@
           var ziele = wahl ? (wahl.value === '' ? [] : [kand[Number(wahl.value)]]) : haken.filter(function (h) { return h[0].checked; }).map(function (h) { return h[1]; });
           msg.textContent = ''; if (tat !== 'abhaken' && !ziele.length) { msg.textContent = 'Bitte wählen Sie zuerst das Kind aus.'; return; }
           if (!x.dataset.arm) { x.dataset.arm = '1'; x.textContent = 'Sicher? Noch einmal tippen.'; setTimeout(function () { delete x.dataset.arm; x.textContent = t; }, 6000); return; }
-          row.querySelectorAll('button').forEach(function (q) { q.disabled = true; });
-          post('adminEingang', { id: z.id, tat: tat, ziele: ziele.map(function (q) { return { f: q.f, k: q.k }; }) }).then(function (r) { if (r.status !== 200) { msg.textContent = r.error || 'Das hat nicht geklappt.'; row.querySelectorAll('button').forEach(function (q) { q.disabled = false; }); return; } if (r.gesendet === false) alert('Das Abo ist beendet, aber die E-Mail ging nicht raus. Bitte antworten Sie der Person selbst.'); load(); }).catch(function () { msg.textContent = 'Keine Verbindung.'; row.querySelectorAll('button').forEach(function (q) { q.disabled = false; }); });
+          b.querySelectorAll('.row button, .ehand button').forEach(function (q) { q.disabled = true; });
+          post('adminEingang', { id: z.id, tat: tat, ziele: ziele.map(function (q) { return { f: q.f, k: q.k }; }) }).then(function (r) { if (r.status !== 200) { msg.textContent = r.error || 'Das hat nicht geklappt.'; b.querySelectorAll('.row button, .ehand button').forEach(function (q) { q.disabled = false; }); return; } if (r.gesendet === false) alert('Das Abo ist beendet, aber die E-Mail ging nicht raus. Bitte antworten Sie der Person selbst.'); load(); }).catch(function () { msg.textContent = 'Keine Verbindung.'; b.querySelectorAll('.row button, .ehand button').forEach(function (q) { q.disabled = false; }); });
         };
-        row.appendChild(x);
+        (hand && tat !== 'abhaken' ? hand : row).appendChild(x);
       }
       if (kand.length) { if (!kue) knopf('Widerruf bestätigen, Abo sofort beenden', 'sofort', 'go'); else { if (fehlt) knopf('Kündigung bestätigen', 'ende', 'go'); if (a.wichtig) knopf('Sofort beenden und bestätigen', 'sofort', fehlt ? '' : 'go'); } }
       knopf(kue && a.wichtig && !fehlt ? 'Beim Vertragsende lassen' : 'Erledigt, ohne Änderung', 'abhaken');
-      var ma = el('a', 'E-Mail schreiben', 'email'); ma.href = 'mailto:' + encodeURIComponent(z.email); row.appendChild(ma);
-      b.appendChild(row); b.appendChild(msg); b.appendChild(el('p', 'Beim Bestätigen bekommt die Person automatisch eine E-Mail mit dem Vertragsende. Bei „' + (kue && a.wichtig && !fehlt ? 'Beim Vertragsende lassen' : 'Erledigt, ohne Änderung') + '“ geht keine E-Mail raus, bitte schreiben Sie ihr dann selbst.', 'muted'));
+var ma = el('button', 'E-Mail schreiben', z.familie ? '' : 'go'); ma.type = 'button'; ma.setAttribute('aria-expanded', 'false'); if (z.familie) row.appendChild(ma); else row.insertBefore(ma, row.firstChild);
+      if (hand) { var zu = el('button', 'Abo von Hand zuordnen'); zu.type = 'button'; zu.setAttribute('aria-expanded', 'false'); zu.onclick = (function (h, q) { return function () { h.hidden = !h.hidden; q.setAttribute('aria-expanded', String(!h.hidden)); }; })(hand, zu); row.insertBefore(zu, row.children[1]); b.appendChild(row); b.appendChild(hand); }
+      ma.onclick = (function (z, b, ma) { return function () { if (feldVon(b)) { feldVon(b).remove(); ma.setAttribute('aria-expanded', 'false'); return; } b.appendChild(antwortFeld(z)); ma.setAttribute('aria-expanded', 'true'); b.querySelector('.eantwort textarea').focus(); }; })(z, b, ma);
+      if (z.antwort) b.insertBefore(el('p', '✉️ Zuletzt geschrieben am ' + fmt(z.antwort.am) + ': „' + z.antwort.betreff + '“', 'muted'), b.children[2]);
+      if (!hand) b.appendChild(row); b.appendChild(msg); b.appendChild(el('p', 'Beim Bestätigen bekommt die Person automatisch eine E-Mail mit dem Vertragsende. Bei „' + (kue && a.wichtig && !fehlt ? 'Beim Vertragsende lassen' : 'Erledigt, ohne Änderung') + '“ geht keine E-Mail raus, bitte antworten Sie ihr dann über „E-Mail schreiben“.', 'muted'));
       w.appendChild(b);
     });
     w.appendChild(el('h2', 'Erledigt (' + rest.length + ')'));

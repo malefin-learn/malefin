@@ -178,7 +178,7 @@ const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const vorname = (n) => (/^[\p{L}][\p{L}'’-]{0,24}(?=\s|$)/u.exec(String(n || '').trim()) || [''])[0];
 function schoeneMail({ titel, vorschau, anrede, abs, knopf, url, schritte, nach, daten, mehr, anhang }) {
   const F = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-  const p = (t, s = '') => `<p style="margin:0 0 16px;${F};font-size:17px;line-height:1.55;color:#0b1730;${s}">${esc(t)}</p>`;
+  const p = (t, s = '') => `<p style="margin:0 0 16px;${F};font-size:17px;line-height:1.55;color:#0b1730;${s}">${esc(t).replace(/\n/g, '<br>')}</p>`;
   const li = (schritte || []).map((s, i) => `<tr><td valign="top" style="padding:0 14px 14px 0"><div style="width:30px;height:30px;border-radius:15px;background:#0b1730;color:#f6cf74;${F};font-size:16px;font-weight:700;line-height:30px;text-align:center">${i + 1}</div></td><td valign="top" style="padding:3px 0 14px;${F};font-size:17px;line-height:1.45;color:#0b1730">${esc(s)}</td></tr>`).join('');
   // daten = Tabelle [Name, Wert], mehr = Absaetze nach dem Knopf, anhang = Rechtstexte im vollen Wortlaut [{ titel, teile: [['h'|'p', Text]] }]
   const tab = daten ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#fffaf0;border:1px solid #f1e2bd;border-radius:16px">${daten.map(([k, v], i) => `<tr><td style="padding:12px 18px;${i ? 'border-top:1px solid #f1e2bd;' : ''}${F}"><span style="display:block;font-size:14px;line-height:1.4;color:#4d5872">${esc(k)}</span><strong style="display:block;font-size:17px;line-height:1.4;color:#0b1730">${esc(v)}</strong></td></tr>`).join('')}</table>` : '';
@@ -775,7 +775,7 @@ export default async function handler(req, res) {
     const [family] = await db(`families?${filter}&select=id,name,state_version,pw:state->_pw,bill:state->_bill,owner_id,owner_email,blocked,max_kids`);
     if (!family) return fail(401, 'Code unbekannt');
     if (acct && family.blocked) return fail(401, 'Bitte neu anmelden');
-    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave', 'adminMemberBlock', 'adminMemberDelete', 'adminEingang'].includes(action)) {
+    if (['adminList', 'adminStats', 'adminBlock', 'adminDelete', 'adminBan', 'adminUnban', 'promoSave', 'adminMemberBlock', 'adminMemberDelete', 'adminEingang', 'adminAntwort'].includes(action)) {
       const admins = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
       if (!acct || (sessUser && sessUser !== family.owner_id) || !admins.includes(String(family.owner_email || '').toLowerCase())) return fail(403, 'Kein Zugriff.');
       if (action === 'adminList') {
@@ -827,7 +827,7 @@ export default async function handler(req, res) {
             .sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
         } catch (e) { console.error('pending', e.message); }
         let eingaenge = [];
-        try { eingaenge = (await db('vertrag_eingaenge?select=*&order=created_at.desc&limit=200')).map((z) => ({ id: z.id, art: z.art, name: z.name, email: z.email, am: z.created_at, angaben: z.angaben || {}, familie: z.family_id, kinder: z.ergebnis?.kinder || [], unklar: z.ergebnis?.offen || [], erstattet: z.ergebnis?.erstattet || null, erledigt: z.erledigt_am || null, wie: z.erledigt_art || null, offen: eingangOffen(z) })); } catch (e) { console.error('eingaenge', e.message); }
+        try { eingaenge = (await db('vertrag_eingaenge?select=*&order=created_at.desc&limit=200')).map((z) => ({ id: z.id, art: z.art, name: z.name, email: z.email, am: z.created_at, angaben: z.angaben || {}, familie: z.family_id, kinder: z.ergebnis?.kinder || [], unklar: z.ergebnis?.offen || [], erstattet: z.ergebnis?.erstattet || null, antwort: z.ergebnis?.antworten?.at(-1) || null, erledigt: z.erledigt_am || null, wie: z.erledigt_art || null, offen: eingangOffen(z) })); } catch (e) { console.error('eingaenge', e.message); }
         return res.status(200).json({ eingaenge, self: family.id, bans, promos, pending, accounts: all.map((r) => ({ ...r, last: last[r.id] || null, kinder: kidsOf[r.id] || [], members: mems.filter((m) => m.family_id === r.id) })) });
       }
       if (action === 'adminStats') {
@@ -868,6 +868,17 @@ export default async function handler(req, res) {
         try { geld = await umsatz(); } catch (e) { console.error('umsatz', e.message); geld = { fehler: /stripe 40[13]/.test(e.message) ? 'recht' : 'weg' }; }
         const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
         return res.status(200).json({ umsatz: geld, konten: { gesamt: accs.length, aktiv: accs.length - blocked, gesperrt: blocked, heute: n1, tage7: n7, tage30: n30, aktiv7: act7, mitCode: withPromo, ohneCode: accs.length - withPromo }, proTag: Object.entries(reg), kinder: { gesamt: kids, familienMitKindern: famsWithKids, schnitt: famsWithKids ? Math.round((kids / famsWithKids) * 10) / 10 : 0, klassen: Object.entries(byClass).sort(), faecher: top(byFach, 8) }, lernen: { karten: cards, schritte: plays, schritte7: plays7 }, aktionen: { eingeloest: promoUsed }, sperrliste: bans, familiencodeFamilien: codeFams });
+      }
+      if (action === 'adminAntwort') {
+        // Antwort auf eine Kuendigung oder einen Widerruf. Der Empfaenger kommt immer aus dem Eingang, nie aus dem Browser.
+        const zid = String(data.id || ''), betreff = String(data.betreff || '').replace(/\s+/g, ' ').trim().slice(0, 120), teile = String(data.text || '').replace(/\r/g, '').trim().slice(0, 4000).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+        if (!/^[0-9a-f-]{36}$/i.test(zid)) return fail(400, 'Ungültige Angabe');
+        if (!betreff || teile.length < 2) return fail(400, 'Bitte geben Sie einen Betreff, eine Anrede und einen Text ein.');
+        const [z] = await db(`vertrag_eingaenge?id=eq.${zid}&select=*`); if (!z) return fail(404, 'Nicht gefunden.');
+        const m = schoeneMail({ titel: betreff, vorschau: teile[1].replace(/\n/g, ' ').slice(0, 110), anrede: teile[0], abs: teile.slice(1), knopf: 'Jetzt antworten', url: `mailto:kontakt@malefin.de?subject=${encodeURIComponent('Antwort: ' + betreff)}`, nach: ['Telefon: +49 151 40173911.'] });
+        try { await sendMail(z.email, betreff, m.text, m.html); } catch (e) { console.error('antwort', e.message); return fail(502, 'Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es noch einmal.'); }
+        await db(`vertrag_eingaenge?id=eq.${zid}`, 'PATCH', { ergebnis: { ...(z.ergebnis || {}), antworten: [...(z.ergebnis?.antworten || []), { am: new Date().toISOString(), betreff }].slice(-10) } }).catch((e) => console.error('antwort2', e.message));
+        return res.status(200).json({ ok: true });
       }
       if (action === 'adminEingang') {
         const zid = String(data.id || ''), tat = String(data.tat || '');
