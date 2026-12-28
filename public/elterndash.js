@@ -48,7 +48,8 @@
     });
     var nb = wie(tmp.querySelectorAll('.kgrid .btn'), '+ Kind'); 
     if (!ks.length && nb) { leer(bd, nb); nb = null; }
-    if (nb) { nb.className = ks.length ? 'edz edlin' : 'btn'; var nw = neu('div', '', ks.length ? '' : 'edmit'); nb.addEventListener('click', function () { setTimeout(function () { if (window.EDIT === 'new') window.scrollTo(0, 0); }, 0); }); nw.appendChild(nb); bd.appendChild(nw); }
+    // Weiteres Kind: goldene Kachel neben den Kindern
+    if (nb) { nb.className = 'edplus'; nb.textContent = ''; nb.appendChild(neu('span', '+', 'pl')); nb.appendChild(neu('b', 'Weiteres Kind hinzufügen')); nb.addEventListener('click', function () { setTimeout(function () { if (window.EDIT === 'new') window.scrollTo(0, 0); }, 0); }); g.appendChild(nb); }
     var duo = tmp.querySelector('.eduo'); if (duo && duo.childNodes.length) { var d = klapp('set', '⚙️ Einstellungen', 'Zweites Elternteil, Abo, Kündigung, Hilfe', true); d.classList.add('edlin'); d.appendChild(duo); bd.appendChild(d); }
   };
 

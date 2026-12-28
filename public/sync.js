@@ -345,6 +345,7 @@
       if (e.cancel) r.appendChild(btn('Kündigung zurücknehmen', function () { api('billResume', { kidId: k.id }).then(function (j) { keepBill(j); if (window.eRender) eRender(); }); }, 'btn mute'));
       else { var kb = btn('Abo kündigen', function () {}, 'btn mute'); window.arm(kb, function () { api('billCancel', { kidId: k.id }).then(function (j) { if (j.error) { m.textContent = j.error; return; } keepBill(j); if (window.eRender) eRender(); }).catch(function () { m.textContent = 'Keine Verbindung.'; }); }); r.appendChild(kb); }
     }
+    if (e.st === 'trialing' || e.st === 'active') { var vw = el('p', '', 'muted'), va = document.createElement('a'); va.href = '/widerrufen.html'; va.textContent = 'Vertrag für ' + k.name + ' widerrufen'; va.onclick = function () { try { sessionStorage.setItem('mf-vertragkind', k.name); } catch (x) {} }; vw.appendChild(va); vw.appendChild(document.createTextNode(' (innerhalb von 14 Tagen nach Abschluss)')); c.appendChild(r); c.appendChild(m); c.appendChild(vw); f.appendChild(c); return f; }
     c.appendChild(r); c.appendChild(m); f.appendChild(c); return f;
   };
   function refreshBill(force) {
