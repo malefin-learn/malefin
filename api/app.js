@@ -735,14 +735,20 @@ export default async function handler(req, res) {
         // Je Kind: Vorname, Klasse, Anzahl je Fach, keine Themen
         const kidsOf = {};
         try {
-          for (const f of await db('families?select=id,kids:state->kids&limit=2000')) {
+          let frisch = 0;
+          for (const f of await db('families?select=id,kids:state->kids,bill:state->_bill&limit=2000')) {
+            // Abgelaufene Staende einmal bei Stripe nachfragen (es gibt keinen Webhook), hoechstens 15 je Aufruf
+            if (billOn() && frisch < 15 && Object.values(f.bill?.kids || {}).some((e) => e.sub && BILL_OK.includes(e.st) && e.end && Date.parse(e.end) < Date.now() && Date.now() - (e.t || 0) > 600_000)) {
+              frisch++; try { const r = await billPatch(f.id, async (b) => { for (const e of Object.values(b.kids)) if (e.sub) await billSyncEntry(e); }); if (r?.bill) f.bill = r.bill; } catch (e) { console.error('adm abo', e.message); }
+            }
             kidsOf[f.id] = (Array.isArray(f.kids) ? f.kids : []).map((k, i) => {
               const karten = {}; let gesamt = 0;
               for (const u of (k && k.up) || []) {
                 if (!u || u.by === 'Malefin') continue;
                 const fa = String(u.f || 'ohne Fach').slice(0, 30); karten[fa] = (karten[fa] || 0) + 1; gesamt++;
               }
-              return { nr: i + 1, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
+              const ab = f.bill?.kids?.[k && k.id];
+              return { nr: i + 1, abo: ab ? { st: ab.st, ende: ab.end || null, test: ab.trial || null, gekuendigt: Boolean(ab.cancel) } : null, name: String((k && k.name) || '').trim().slice(0, 40), klasse: Number(k && k.klasse) || null, alter: Number(k && k.alter) || null, gesamt, karten };
             });
           }
         } catch (e) { console.error('adm kids', e.message); }

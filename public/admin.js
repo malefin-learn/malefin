@@ -56,6 +56,15 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); }; });
 
+  // Abo-Stand eines Kindes in Worten. laeuft = zaehlt als aktives Abo
+  function aboTxt(b) {
+    if (!b) return null; var vorbei = b.ende && Date.parse(b.ende) < Date.now(), t = function (x) { return fday(String(x).slice(0, 10)); };
+    if (b.st === 'trialing' || b.st === 'active') { if (b.gekuendigt) return { t: vorbei ? 'Abo beendet' : 'Gekündigt, läuft bis ' + t(b.ende), laeuft: !vorbei, off: true }; return b.st === 'trialing' ? { t: 'Kostenlos bis ' + t(b.test || b.ende) + ', dann Abo', laeuft: true } : { t: 'Abo läuft, nächste Zahlung ' + t(b.ende), laeuft: true }; }
+    if (b.st === 'past_due') return { t: 'Zahlung fehlgeschlagen', laeuft: true, off: true };
+    if (b.st === 'promo') return { t: vorbei ? 'Gutschein abgelaufen' : String(b.ende) >= '2090' ? 'Gutschein, dauerhaft kostenlos' : 'Gutschein bis ' + t(b.ende) };
+    return { t: b.st === 'pending' ? 'Noch nicht freigeschaltet' : 'Abo beendet', off: true };
+  }
+  function abos(a) { return (a.kinder || []).filter(function (k) { var x = aboTxt(k.abo); return x && x.laeuft; }).length; }
   function load() {
     post('adminList').then(function (j) {
       if (j.status === 401) { sessionStorage.removeItem(KEY); return showLogin('Bitte neu anmelden.'); }
@@ -64,9 +73,9 @@
       try { localStorage.setItem('va-disable', '1'); } catch (e) {} // eigene Geraete nicht in der Besucherzaehlung
       var rows = $('rows'); rows.textContent = '';
       var tb = el('div', '', 'tbar'), si = el('input'); si.type = 'search'; si.placeholder = 'Suchen nach Name oder E-Mail'; si.setAttribute('aria-label', 'Konten suchen'); si.value = FQ; tb.appendChild(si);
-      var chips = el('div', '', 'fchips'); [['alle', 'Alle'], ['aktiv', 'Aktiv'], ['gesperrt', 'Gesperrt'], ['code', 'Mit Aktionscode'], ['unbest', 'Nicht bestätigt (' + (j.pending || []).length + ')']].forEach(function (c) { var b = el('button', c[1], 'fc' + (FS === c[0] ? ' on' : '')); b.type = 'button'; b.onclick = function () { FS = c[0]; chips.querySelectorAll('.fc').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); filt(); }; chips.appendChild(b); });
+      var chips = el('div', '', 'fchips'); [['alle', 'Alle'], ['aktiv', 'Aktiv'], ['gesperrt', 'Gesperrt'], ['abo', 'Aktive Abos (' + j.accounts.filter(abos).length + ')'], ['code', 'Mit Aktionscode'], ['unbest', 'Nicht bestätigt (' + (j.pending || []).length + ')']].forEach(function (c) { var b = el('button', c[1], 'fc' + (FS === c[0] ? ' on' : '')); b.type = 'button'; b.onclick = function () { FS = c[0]; chips.querySelectorAll('.fc').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); filt(); }; chips.appendChild(b); });
       tb.appendChild(chips); var cnt = el('span', '', 'muted'); tb.appendChild(cnt); rows.appendChild(tb);
-      function filt() { FQ = si.value.trim().toLowerCase(); var n = 0; rows.querySelectorAll('.card2').forEach(function (b) { var ok = (!FQ || b.dataset.q.indexOf(FQ) >= 0) && (FS === 'alle' ? b.dataset.st !== 'unbest' : (FS === 'code' ? b.dataset.code === '1' : b.dataset.st === FS)); b.hidden = !ok; if (ok) n++; }); cnt.textContent = n + ' angezeigt'; }
+      function filt() { FQ = si.value.trim().toLowerCase(); var n = 0; rows.querySelectorAll('.card2').forEach(function (b) { var ok = (!FQ || b.dataset.q.indexOf(FQ) >= 0) && (FS === 'alle' ? b.dataset.st !== 'unbest' : (FS === 'abo' ? b.dataset.abo === '1' : FS === 'code' ? b.dataset.code === '1' : b.dataset.st === FS)); b.hidden = !ok; if (ok) n++; }); cnt.textContent = n + ' angezeigt'; }
       si.oninput = filt; setTimeout(filt, 0);
       (j.pending || []).forEach(function (u) {
         var pb2 = el('div', '', 'box acc card2'); pb2.dataset.q = ((u.name || '') + ' ' + (u.email || '')).toLowerCase(); pb2.dataset.st = 'unbest'; pb2.dataset.code = '';
@@ -78,7 +87,7 @@
         ph.appendChild(pm); pb2.appendChild(ph); rows.appendChild(pb2);
       });
       var off = j.accounts.filter(function (a) { return a.blocked; }).length;
-      $('sum').textContent = j.accounts.length + ' Konten' + (off ? ', davon ' + off + ' gesperrt' : '') + ((j.pending || []).length ? ' · ' + j.pending.length + ' nicht bestätigt' : '') + '.';
+      $('sum').textContent = j.accounts.length + ' Konten' + (off ? ', davon ' + off + ' gesperrt' : '') + ((j.pending || []).length ? ' · ' + j.pending.length + ' nicht bestätigt' : '') + ' · ' + (function (n) { return n + (n === 1 ? ' Kind im Abo' : ' Kinder im Abo'); })(j.accounts.reduce(function (s, a) { return s + abos(a); }, 0)) + '.';
       var pb = $('promos'); pb.textContent = '';
       pb.appendChild(el('h2', 'Aktionscodes'));
       var uses = {}; j.accounts.forEach(function (a) { if (a.promo_code) uses[a.promo_code] = (uses[a.promo_code] || 0) + 1; });
@@ -133,12 +142,13 @@
       j.accounts.forEach(function (a) {
         var box = el('div', '', 'box acc card2');
         var kd = a.kinder || [], tot = kd.reduce(function (s, k) { return s + k.gesamt; }, 0);
-        box.dataset.q = ((a.name || '') + ' ' + (a.owner_email || '')).toLowerCase(); box.dataset.st = a.blocked ? 'gesperrt' : 'aktiv'; box.dataset.code = a.promo_code ? '1' : '';
+        box.dataset.q = ((a.name || '') + ' ' + (a.owner_email || '')).toLowerCase(); box.dataset.st = a.blocked ? 'gesperrt' : 'aktiv'; box.dataset.code = a.promo_code ? '1' : ''; box.dataset.abo = abos(a) ? '1' : '';
         var head = el('div', '', 'ahead'); head.tabIndex = 0; head.setAttribute('role', 'button'); head.setAttribute('aria-expanded', 'false');
         var av = el('div', ((a.name || a.owner_email || '?').trim().charAt(0) || '?').toUpperCase(), 'avatar'); head.appendChild(av);
         var mid = el('div', '', 'amid'); var nm = el('div'); nm.appendChild(el('strong', a.name || '(ohne Namen)')); nm.appendChild(document.createTextNode(' '));
         nm.appendChild(el('span', a.blocked ? 'gesperrt' : 'aktiv', 'tag' + (a.blocked ? ' off' : '')));
         if (a.promo_code) { nm.appendChild(document.createTextNode(' ')); nm.appendChild(el('span', a.promo_code, 'tag code')); }
+        if (abos(a)) { nm.appendChild(document.createTextNode(' ')); nm.appendChild(el('span', abos(a) === 1 ? 'Abo' : abos(a) + ' Abos', 'tag')); }
         mid.appendChild(nm); mid.appendChild(el('div', a.code_family ? 'Familiencode-Zugang (ohne E-Mail-Konto)' : a.owner_email, 'muted'));
         mid.appendChild(el('div', 'Zuletzt aktiv: ' + ago(a.last), 'muted')); head.appendChild(mid);
         var kp = el('div', '', 'akpi');
@@ -152,13 +162,14 @@
             var ch = el('span', '', 'kch'); var fs = Object.keys(k.karten).sort(function (x, y) { return k.karten[y] - k.karten[x]; });
             if (!fs.length) ch.appendChild(el('span', 'noch keine Lernkarten', 'muted'));
             fs.forEach(function (f) { var c = el('span', '', 'fch'); c.appendChild(document.createTextNode(f + ' ')); c.appendChild(el('b', String(k.karten[f]))); ch.appendChild(c); });
+            var at = aboTxt(k.abo); if (at) kr.appendChild(el('span', at.t, 'tag' + (at.off ? ' off' : '')));
             kr.appendChild(ch); kw.appendChild(kr);
           }); box.__kw = kw;
         }
         var det = el('div', '', 'accbody'); det.hidden = true; box.appendChild(det);
         if (box.__kw) det.appendChild(box.__kw);
         var info = el('div', '', 'muted'); info.textContent = 'Registriert: ' + fmt(a.created_at) + ' · Letzte Anmeldung: ' + fmt(a.last); det.appendChild(info);
-        if (a.promo_code) det.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · ' + (!a.free_until && a.free_days ? a.free_days + ' Gratistage, noch nicht begonnen' : String(a.free_until) >= '2090' ? 'dauerhaft kostenlos' : 'kostenlos bis ' + fday(a.free_until)) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
+        if (a.promo_code) det.appendChild(el('div', 'Aktionscode ' + a.promo_code + ' · ' + ((j.promos || []).some(function (p) { return p.code === a.promo_code && p.abo; }) ? a.free_days + ' Gratistage je Kind, danach Abo' + (kd.some(function (k) { return k.abo && k.abo.st !== 'pending'; }) ? '' : ', noch kein Kind angelegt') : !a.free_until && a.free_days ? a.free_days + ' Gratistage, noch nicht begonnen' : String(a.free_until) >= '2090' ? 'dauerhaft kostenlos' : 'kostenlos bis ' + fday(a.free_until)) + ' · bis zu ' + a.max_kids + ' Kinder', 'muted'));
         det.appendChild(el('div', 'Angezeigt werden Vorname, Klasse und Alter des Kindes und die Anzahl der Lernkarten je Fach, keine Themen.', 'muted'));
         function tg() { det.hidden = !det.hidden; box.classList.toggle('open', !det.hidden); head.setAttribute('aria-expanded', String(!det.hidden)); }
         head.onclick = tg; head.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } };

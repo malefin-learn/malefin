@@ -24,6 +24,19 @@
     w.setAttribute('role', 'img'); w.setAttribute('aria-label', tx); var f = document.createDocumentFragment(); f.appendChild(w); f.appendChild(neu('div', tx, 'muted edwt')); return f;
   }
 
+  // Das Wichtigste zu einem Kind: [Bild, Text]
+  function wichtig(k) {
+    var g = geuebt(k)[0], l = [], n = g ? -window.dayDiff(g.d) : 0, e = (k.evs || []).filter(function (x) { return window.dayDiff(x.d) >= 0; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0], m = k.mem || [], w = m.filter(function (x) { return x.st === 'wackelt'; })[0], s = m.filter(function (x) { return x.st === 'sitzt'; }).length;
+    var kt = (k.up || []).filter(function (u) { return !u.builtin && !u.arch; }).length;
+    l.push(['🕒', g ? 'Zuletzt geübt: ' + (n <= 0 ? 'heute' : n === 1 ? 'gestern' : n < 7 ? 'vor ' + n + ' Tagen' : 'am ' + window.fmt(g.d)) + ', ' + g.f : 'Noch nicht geübt. Alles ist freiwillig.']);
+    l.push(['📚', kt ? kt + (kt === 1 ? ' Lernkarte' : ' Lernkarten') : 'Noch keine Lernkarte']);
+    if (e) { var d = window.dayDiff(e.d); l.push(['📝', (e.t === 'arbeit' ? 'Klassenarbeit' : 'Test') + (e.f ? ' ' + e.f : '') + (d === 0 ? ' heute' : d === 1 ? ' morgen' : ' in ' + d + ' Tagen')]); }
+    if (s) l.push(['✅', s + (s === 1 ? ' Thema sitzt' : ' Themen sitzen')]);
+    if (w) l.push(['🌱', 'Wackelt noch: ' + w.th]);
+    return l;
+  }
+  function infos(c, l, abo) { var u = neu('ul', '', 'edinf'); l.forEach(function (x) { var i = neu('li'), b = neu('span', x[0]); b.setAttribute('aria-hidden', 'true'); i.appendChild(b); i.appendChild(neu('span', x[1])); u.appendChild(i); }); c.appendChild(u); if (abo) c.appendChild(neu('div', abo, 'edabo')); }
+
   // 1. Startseite
   function anstehend(k) {
     var l = [];
@@ -42,9 +55,11 @@
     if (an.length) { var b = neu('div', '', 'edan'); an.forEach(function (x) { var z = kn('', function () { geh(x.k, x.z); }, 'edz'), m = neu('span', '', 'g'); z.appendChild(neu('span', x.i, 'ic')); m.appendChild(neu('b', x.t)); m.appendChild(neu('small', x.s)); z.appendChild(m); z.appendChild(neu('span', '›', 'pf')); b.appendChild(z); }); bd.appendChild(b); }
     var g = neu('div', '', 'edkids'); bd.appendChild(g);
     ks.forEach(function (k) {
-      var c = neu('div', '', 'edkid'), h = kn('', function () { geh(k, 'ueb'); }, 'edz'), m = neu('span', '', 'g'); h.setAttribute('aria-label', k.name + ' öffnen'); h.appendChild(avatar(k)); m.appendChild(neu('b', k.name)); m.appendChild(neu('small', 'Klasse ' + k.klasse)); h.appendChild(m); h.appendChild(neu('span', '›', 'pf')); c.appendChild(h);
-      c.appendChild(woche(k)); if (window.mfBillLine) { var bl = window.mfBillLine(k); if (bl.nodeType === 1) bl.classList.add('edwt'); c.appendChild(bl); }
-      c.appendChild(kn('✨ Lernkarte erstellen', function () { neueKarte(k); }, 'btn mute')); g.appendChild(c);
+      var c = neu('div', '', 'edkid'), h = kn('', function () { geh(k, 'ueb'); }, 'edkopf'), bl = window.mfBillLine && window.mfBillLine(k); h.setAttribute('aria-label', k.name + ' öffnen');
+      h.appendChild(avatar(k)); h.appendChild(neu('b', k.name)); h.appendChild(neu('small', 'Klasse ' + k.klasse + (k.alter ? ' · ' + k.alter + ' Jahre' : ''))); c.appendChild(h);
+      var ic = (k.faecher || []).map(function (f) { return window.FI[f] || ''; }).filter(Boolean); if (ic.length) { var fr = neu('div', ic.join(' '), 'edfae'); fr.setAttribute('role', 'img'); fr.setAttribute('aria-label', 'Fächer: ' + k.faecher.join(', ')); c.appendChild(fr); }
+      infos(c, wichtig(k), bl && bl.nodeType === 1 ? bl.textContent : '');
+      var ak = neu('div', '', 'edakt'); ak.appendChild(kn(k.name + ' öffnen', function () { geh(k, 'ueb'); })); ak.appendChild(kn('✨ Lernkarte erstellen', function () { neueKarte(k); }, 'btn mute')); c.appendChild(ak); g.appendChild(c);
     });
     var nb = wie(tmp.querySelectorAll('.kgrid .btn'), '+ Kind'); 
     if (!ks.length && nb) { leer(bd, nb); nb = null; }
@@ -62,11 +77,10 @@
     var v = neu('div', '', 'edvi'); v.appendChild(neu('p', 'Ich bin Vivi. Wen darf ich kennenlernen?')); v.appendChild(window.viviFace(150, 'grin')); h.appendChild(v); bd.appendChild(h);
     var r = neu('div', '', 'edzwei'), a = neu('section'), o = neu('ol', '', 'edsch'); a.appendChild(neu('h2', 'So geht es weiter'));
     [['Kind anlegen', 'Name, Klasse und Bundesland. Den Stundenplan können Sie gleich mit eintragen.'], ['Lernkarte erstellen', 'Ein Thema, ein Foto vom Heft oder ein Stichwort genügt.'], ['Ihr Kind übt', 'Es meldet sich mit Spitzname und Passwort an, und Vivi hilft.']].forEach(function (x) { var i = neu('li'), d = neu('div'); d.appendChild(neu('b', x[0])); d.appendChild(neu('span', x[1])); i.appendChild(d); o.appendChild(i); }); a.appendChild(o); r.appendChild(a);
-    var b = neu('section', '', 'edbsp'), k = neu('div', '', 'edkid'), z = neu('div', '', 'edz'), m = neu('span', '', 'g'), w = neu('div', '', 'edwo'); b.appendChild(neu('h2', 'Das sehen Sie bald hier'));
-    k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Beispiel: Maxi, Klasse 3, hat an drei Tagen geübt. Einmaleins mit 7 sitzt, Wörter mit ck wackeln noch.');
-    z.appendChild(neu('span', 'M', 'edav')); m.appendChild(neu('b', 'Maxi')); m.appendChild(neu('small', 'Klasse 3')); z.appendChild(m); z.appendChild(neu('span', 'Beispiel', 'edmu')); k.appendChild(z);
-    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(function (t, i) { w.appendChild(neu('span', t, i < 3 ? 'ja' : '')); }); k.appendChild(w); k.appendChild(neu('div', 'Diese Woche an 3 Tagen geübt', 'muted edwt'));
-    [['✅', 'Das sitzt', 'Einmaleins mit 7'], ['🌱', 'Das wackelt noch', 'Wörter mit ck']].forEach(function (x) { var e = neu('div', '', 'edze'), t = neu('span'); e.appendChild(neu('span', x[0], 'ic')); t.appendChild(neu('small', x[1])); t.appendChild(neu('b', x[2])); e.appendChild(t); k.appendChild(e); }); b.appendChild(k); r.appendChild(b); bd.appendChild(r);
+    var b = neu('section', '', 'edbsp'), k = neu('div', '', 'edkid'), h2 = neu('div', '', 'edkopf'); b.appendChild(neu('h2', 'Das sehen Sie bald hier'));
+    k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Beispiel: Maxi, Klasse 3, zuletzt heute Mathe geübt, 4 Lernkarten, Wörter mit ck wackeln noch.');
+    k.appendChild(neu('span', 'Beispiel', 'edmu')); h2.appendChild(neu('span', 'M', 'edav')); h2.appendChild(neu('b', 'Maxi')); h2.appendChild(neu('small', 'Klasse 3 · 8 Jahre')); k.appendChild(h2); k.appendChild(neu('div', '🔢 📖 🌳 ⚽ 🎨', 'edfae'));
+    infos(k, [['🕒', 'Zuletzt geübt: heute, Mathe'], ['📚', '4 Lernkarten'], ['✅', '3 Themen sitzen'], ['🌱', 'Wackelt noch: Wörter mit ck']]); b.appendChild(k); r.appendChild(b); bd.appendChild(r);
   }
 
   // 2. So laeuft es
