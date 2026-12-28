@@ -2469,8 +2469,7 @@ function upDetail(k,u,kids){var c=el('div','','card');c.appendChild(btn('← Zur
  var h=el('h2',(FI[u.f]||'')+' '+u.title);h.style.marginTop='12px';c.appendChild(h);
  c.appendChild(el('div',[kids.length>1?k.name:'',u.f,u.by==='Malefin'?'von Malefin erstellt':u.by==='Lehrkraft'?'von der Lehrkraft':'',ts(new Date(u.ts)),u.arch?'erledigt (archiviert)':'',u.aufg&&u.aufg.length?u.aufg.length+' Übungsaufgaben':'',u.seen?'vom Kind angesehen':'noch nicht angesehen'].filter(Boolean).join(' · '),'muted'));
  function opt(icon,title,desc,fn){var b=el('button','','btn mute');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0';b.appendChild(el('b',icon+' '+title));b.appendChild(el('div',desc,'muted'));b.onclick=fn;c.appendChild(b);}
- var pvw=null;
- opt('👁','Vorschau','So sieht '+k.name+' die Lernkarte.',function(){if(pvw){pvw.remove();pvw=null;return;}if(!u.text){pvw=el('div','Zu dieser Datei gibt es noch keinen lesbaren Text.','priv');}else{var cd=upCard(u,{});pvw=el('div','','priv');pvw.appendChild(el('b','So sieht '+k.name+' die Lernkarte'));cd.wo.forEach(function(x){pvw.appendChild(el('div',x));});pvw.appendChild(el('div','Merksatz: '+cd.merk));cd.bsp.forEach(function(b){pvw.appendChild(el('div',b.t+': '+b.s.join(' ')));});cd.st.forEach(function(x){pvw.appendChild(el('div','Stolperstein: '+x));});}c.appendChild(pvw);});
+ opt('👁','Vorschau','So sieht '+k.name+' die Lernkarte.',function(){mfKartenVorschau(k,u);});
  if(!u.builtin){
   opt('✏️','Text ändern','Sätze, Beispiele und Stolpersteine korrigieren.',function(){UEDIT=u.id;eRender();});
   if(u.t!=='Vokabelliste')opt('➕','Neuen Stoff hinzufügen','Foto oder Stichworte ergänzen. Die Karte und der Fortschritt bleiben, es kommt nur Neues dazu.',function(){UADD={id:u.id,title:u.title};UFA=u.f;UKS=k.id;upDiscard();UDONE=null;UMSG='';ETAB='neu';eRender();window.scrollTo(0,0);});
@@ -2539,7 +2538,7 @@ document.addEventListener('visibilitychange',function(){if(KC)save();});window.a
 <script src="/antwort.js"></script>
 <script src="/malen.js"></script>
 <script src="/hilfe.js"></script>
-<script src="/elterndash.js"></script>
+<script src="/vorschau.js"></script><script src="/elterndash.js"></script>
 <script src="/sync.js"></script>
 <script src="/neu.js"></script>
 <script src="/tour.js"></script>
