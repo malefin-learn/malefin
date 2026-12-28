@@ -61,6 +61,7 @@
       if (j.status === 401) { sessionStorage.removeItem(KEY); return showLogin('Bitte neu anmelden.'); }
       if (j.status !== 200) { sessionStorage.removeItem(KEY); return showLogin(j.error || 'Das hat nicht geklappt.'); }
       $('login').hidden = true; $('list').hidden = false; $('out').hidden = false;
+      try { localStorage.setItem('va-disable', '1'); } catch (e) {} // eigene Geraete nicht in der Besucherzaehlung
       var rows = $('rows'); rows.textContent = '';
       var tb = el('div', '', 'tbar'), si = el('input'); si.type = 'search'; si.placeholder = 'Suchen nach Name oder E-Mail'; si.setAttribute('aria-label', 'Konten suchen'); si.value = FQ; tb.appendChild(si);
       var chips = el('div', '', 'fchips'); [['alle', 'Alle'], ['aktiv', 'Aktiv'], ['gesperrt', 'Gesperrt'], ['code', 'Mit Aktionscode'], ['unbest', 'Nicht bestätigt (' + (j.pending || []).length + ')']].forEach(function (c) { var b = el('button', c[1], 'fc' + (FS === c[0] ? ' on' : '')); b.type = 'button'; b.onclick = function () { FS = c[0]; chips.querySelectorAll('.fc').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); filt(); }; chips.appendChild(b); });
