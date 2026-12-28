@@ -176,26 +176,70 @@ async function sendMail(to, subject, text, html) {
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Nur ein echter Vorname kommt in die Anrede, damit niemand ueber das Namensfeld fremde Texte verschickt
 const vorname = (n) => (/^[\p{L}][\p{L}'’-]{0,24}(?=\s|$)/u.exec(String(n || '').trim()) || [''])[0];
-function schoeneMail({ titel, vorschau, anrede, abs, knopf, url, schritte, nach }) {
+function schoeneMail({ titel, vorschau, anrede, abs, knopf, url, schritte, nach, daten, mehr, anhang }) {
   const F = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
   const p = (t, s = '') => `<p style="margin:0 0 16px;${F};font-size:17px;line-height:1.55;color:#0b1730;${s}">${esc(t)}</p>`;
   const li = (schritte || []).map((s, i) => `<tr><td valign="top" style="padding:0 14px 14px 0"><div style="width:30px;height:30px;border-radius:15px;background:#0b1730;color:#f6cf74;${F};font-size:16px;font-weight:700;line-height:30px;text-align:center">${i + 1}</div></td><td valign="top" style="padding:3px 0 14px;${F};font-size:17px;line-height:1.45;color:#0b1730">${esc(s)}</td></tr>`).join('');
+  // daten = Tabelle [Name, Wert], mehr = Absaetze nach dem Knopf, anhang = Rechtstexte im vollen Wortlaut [{ titel, teile: [['h'|'p', Text]] }]
+  const tab = daten ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#fffaf0;border:1px solid #f1e2bd;border-radius:16px">${daten.map(([k, v], i) => `<tr><td style="padding:12px 18px;${i ? 'border-top:1px solid #f1e2bd;' : ''}${F}"><span style="display:block;font-size:14px;line-height:1.4;color:#4d5872">${esc(k)}</span><strong style="display:block;font-size:17px;line-height:1.4;color:#0b1730">${esc(v)}</strong></td></tr>`).join('')}</table>` : '';
+  const anh = (anhang || []).map((x) => `<tr><td style="padding:26px 28px 6px;border-top:1px solid #f1e2bd"><h2 style="margin:0 0 12px;${F};font-size:21px;line-height:1.3;color:#0b1730">${esc(x.titel)}</h2>${x.teile.map(([t, s]) => t === 'h' ? `<h3 style="margin:18px 0 6px;${F};font-size:16px;line-height:1.35;color:#0b1730">${esc(s)}</h3>` : `<p style="margin:0 0 10px;${F};font-size:14px;line-height:1.55;color:#33405e">${esc(s)}</p>`).join('')}</td></tr>`).join('');
   const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only}</style><title>${esc(titel)}</title></head><body style="margin:0;padding:0;background:#fbf3de">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(vorschau)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf3de"><tr><td align="center" style="padding:20px 12px 28px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;overflow:hidden">
 <tr><td style="background:#fbdf9d;font-size:0;line-height:0"><img src="https://www.malefin.de/img/mail-kopf.png" width="560" alt="Malefin" style="display:block;width:100%;height:auto;border:0;${F};font-size:28px;line-height:1.4;font-weight:700;color:#0b1730"></td></tr>
 <tr><td style="padding:28px 28px 8px"><h1 style="margin:0 0 18px;${F};font-size:27px;line-height:1.25;font-weight:800;color:#0b1730">${esc(titel)}</h1>
-${p(anrede)}${abs.map((t) => p(t)).join('')}
+${p(anrede)}${abs.map((t) => p(t)).join('')}${tab}
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:8px 0 22px"><tr><td align="center" bgcolor="#0b1730" style="border-radius:16px;background:#0b1730"><a href="${esc(url)}" style="display:block;padding:17px 20px;${F};font-size:18px;font-weight:700;line-height:1.3;color:#ffffff;text-decoration:none;border-radius:16px">${esc(knopf)}</a></td></tr></table>
-${li ? p('So geht es danach weiter:', 'font-weight:700;margin-bottom:14px') + `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px">${li}</table>` : ''}
+${(mehr || []).map((t) => p(t)).join('')}${li ? p('So geht es danach weiter:', 'font-weight:700;margin-bottom:14px') + `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px">${li}</table>` : ''}
 ${p('Haben Sie Fragen? Antworten Sie einfach auf diese E-Mail. Sie landet direkt bei uns.')}
 <p style="margin:22px 0 20px;${F};font-size:17px;line-height:1.5;color:#0b1730">Herzliche Grüße<br><strong style="font-size:19px">Vivien &amp; Vincent</strong> 💛<br><span style="color:#5b6680;font-size:15px">Eltern von drei Kindern und Gründer von Malefin</span></p></td></tr>
-<tr><td style="padding:18px 28px 24px;background:#fffaf0;border-top:1px solid #f1e2bd"><p style="margin:0 0 12px;${F};font-size:14px;line-height:1.5;color:#4d5872">${nach.map(esc).join(' ')}</p>
+${anh}<tr><td style="padding:18px 28px 24px;background:#fffaf0;border-top:1px solid #f1e2bd"><p style="margin:0 0 12px;${F};font-size:14px;line-height:1.5;color:#4d5872">${nach.map(esc).join(' ')}</p>
 <p style="margin:0;${F};font-size:13px;line-height:1.5;color:#4d5872"><strong>Malefin</strong>, Lernen, das zu dir passt.<br>Vivien Haburg und Vincent Haburg, Grimaustraße 30, 12439 Berlin<br><a href="https://www.malefin.de" style="color:#7a5410">www.malefin.de</a> · <a href="mailto:kontakt@malefin.de" style="color:#7a5410">kontakt@malefin.de</a> · <a href="https://www.malefin.de/impressum.html" style="color:#7a5410">Impressum</a> · <a href="https://www.malefin.de/datenschutz.html" style="color:#7a5410">Datenschutz</a></p></td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `${titel}\n\n${anrede}\n\n${abs.join('\n\n')}\n\n${knopf}:\n${url}\n\n${schritte ? 'So geht es danach weiter:\n' + schritte.map((s, i) => `${i + 1}. ${s}`).join('\n') + '\n\n' : ''}Haben Sie Fragen? Antworten Sie einfach auf diese E-Mail. Sie landet direkt bei uns.\n\nHerzliche Grüße\nVivien & Vincent 💛\nEltern von drei Kindern und Gründer von Malefin\n\n${nach.join(' ')}\n\nMalefin, Lernen, das zu dir passt.\nVivien Haburg und Vincent Haburg, Grimaustraße 30, 12439 Berlin\nhttps://www.malefin.de · kontakt@malefin.de\n`;
+  const text = `${titel}\n\n${anrede}\n\n${abs.join('\n\n')}\n\n${daten ? daten.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n\n' : ''}${knopf}:\n${url}\n\n${mehr ? mehr.join('\n\n') + '\n\n' : ''}${schritte ? 'So geht es danach weiter:\n' + schritte.map((s, i) => `${i + 1}. ${s}`).join('\n') + '\n\n' : ''}Haben Sie Fragen? Antworten Sie einfach auf diese E-Mail. Sie landet direkt bei uns.\n\nHerzliche Grüße\nVivien & Vincent 💛\nEltern von drei Kindern und Gründer von Malefin\n\n${(anhang || []).map((x) => `---\n${x.titel}\n\n${x.teile.map(([t, s]) => (t === 'h' ? '\n' : '') + s).join('\n')}\n\n`).join('')}${nach.join(' ')}\n\nMalefin, Lernen, das zu dir passt.\nVivien Haburg und Vincent Haburg, Grimaustraße 30, 12439 Berlin\nhttps://www.malefin.de · kontakt@malefin.de\n`;
   return { html, text };
+}
+// Rechtstext unserer eigenen Seite als Text, damit die Mail immer den aktuellen vollen Wortlaut enthaelt
+async function rechtstext(seite) {
+  const r = await fetch(`https://www.malefin.de/${seite}.html`);
+  const h = r.ok ? await r.text() : '';
+  const m = /<main[^>]*>([\s\S]*?)<\/main>/.exec(h);
+  const teile = m ? [...m[1].matchAll(/<(h2|p|li)[^>]*>([\s\S]*?)<\/\1>/g)].map((x) => [x[1] === 'h2' ? 'h' : 'p', x[2].replace(/<[^>]+>/g, '').replace(/&shy;/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim()]).filter((x) => x[1]) : [];
+  if (teile.length < 4) throw new Error(`rechtstext ${seite}`);
+  return teile;
+}
+// Vertragsbestaetigung (§ 312f BGB) nach jedem neuen Abo, genau einmal. Der Merker steht bei Stripe am Abo selbst.
+async function vertragsMail(family, sub) {
+  if (!process.env.SMTP_PASS || !sub || !MAIL.test(String(family.owner_email || ''))) return;
+  let gesetzt = false;
+  try {
+    const x = await stripe('GET', `subscriptions/${sub}`);
+    if (x.metadata?.mail || (x.created && x.created * 1000 < Date.now() - 2 * 864e5) || !['trialing', 'active'].includes(x.status)) return;
+    const [agb, widerruf] = await Promise.all([rechtstext('agb'), rechtstext('widerruf')]);
+    await stripe('POST', `subscriptions/${sub}`, { metadata: { mail: new Date().toISOString() } }); gesetzt = true;
+    const tagDe = (s) => new Date(s * 1000).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
+    const cent = x.items?.data?.[0]?.price?.unit_amount ?? 1190, preis = `${(cent / 100).toFixed(2).replace('.', ',')} €`;
+    const test = x.status === 'trialing' && x.trial_end, v = vorname(family.name), start = x.created || Date.now() / 1000;
+    const m = schoeneMail({
+      titel: 'Ihr Malefin-Abo ist bestätigt', vorschau: test ? `Kostenlos bis ${tagDe(x.trial_end)}. Alle Einzelheiten auf einen Blick.` : 'Alle Einzelheiten auf einen Blick.', anrede: v ? `Hallo ${v},` : 'Hallo,',
+      abs: ['vielen Dank für Ihr Vertrauen! Hiermit bestätigen wir Ihren Vertrag. Bitte heben Sie diese E-Mail auf.'],
+      daten: [['Leistung', 'Malefin, Lernplattform für Grundschulkinder, Zugang für 1 Kind'], ['Abgeschlossen am', tagDe(start)], ...(test ? [['Kostenlos bis', tagDe(x.trial_end)], ['Erste Zahlung', `${preis} am ${tagDe(x.trial_end)}`]] : []), ['Preis', `${preis} im Monat (Endpreis, keine Umsatzsteuer nach § 19 UStG)`], ['Laufzeit', 'monatlich, verlängert sich jeweils um einen Monat, jederzeit kündbar'], ['Zahlung', 'monatlich im Voraus über Stripe'], ...(x.metadata?.code ? [['Gutscheincode', String(x.metadata.code)]] : [])],
+      knopf: 'Zu Malefin', url: 'https://www.malefin.de',
+      mehr: [...(test ? [`Kündigen Sie vor dem ${tagDe(x.trial_end)}, zahlen Sie nichts.`] : []), 'So kündigen Sie: Melden Sie sich als Elternteil an, öffnen Sie das Profil Ihres Kindes und tippen Sie auf „Abo kündigen“. Oder schreiben Sie uns einfach an kontakt@malefin.de.', 'Weiter unten finden Sie die Widerrufsbelehrung und unsere AGB im vollen Wortlaut.'],
+      anhang: [{ titel: 'Widerrufsbelehrung', teile: widerruf }, { titel: 'Allgemeine Geschäftsbedingungen', teile: agb }],
+      nach: ['Sie erhalten diese E-Mail, weil Sie bei Malefin ein Abo abgeschlossen haben. Telefon: +49 151 40173911.'],
+    });
+    await sendMail(family.owner_email, 'Ihr Malefin-Abo: Bestätigung und alle Einzelheiten', m.text, m.html);
+    // Nachricht an uns selbst, wie bei neuen Registrierungen
+    let laufend = null;
+    try { laufend = 1; for (const f of await db('families?select=id,bill:state->_bill&limit=2000')) for (const e of Object.values(f.bill?.kids || {})) if (e.sub && e.sub !== sub && ['trialing', 'active'].includes(e.st) && !e.cancel) laufend++; } catch (e) { laufend = null; console.error('abozahl', e.message); }
+    await sendMail(process.env.NOTIFY_TO, `🎉 Neues Kind im Abo: ${v || 'eine Familie'}${test ? ', kostenlos bis ' + tagDe(x.trial_end) : ''}`, `Bei Malefin läuft ein neues Abo.\n\nElternteil: ${family.name || '(ohne Namen)'}\nE-Mail: ${family.owner_email}\nGutscheincode: ${x.metadata?.code || 'keiner'}\n${test ? `Kostenlos bis: ${tagDe(x.trial_end)}\nErste Zahlung: ${preis} am ${tagDe(x.trial_end)}` : `Preis: ${preis} im Monat`}\n${laufend ? `\nKinder im Abo insgesamt (ohne gekündigte): ${laufend}\n` : ''}\nZeit: ${new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}\n`).catch((e) => console.error('abonotify', e.message));
+  } catch (e) {
+    console.error('vertragsmail', e.message);
+    // Merker zuruecknehmen, damit es beim naechsten Oeffnen des Eltern-Bereichs noch einmal versucht wird
+    if (gesetzt) await stripe('POST', `subscriptions/${sub}`, { metadata: { mail: '' } }).catch(() => {});
+  }
 }
 // Bestaetigungs- und Passwortlink selbst verschicken. true = erledigt, false = bitte den bisherigen Weg nehmen
 async function linkMail(art, email, name, home, data) {
@@ -331,6 +375,7 @@ async function billSyncEntry(e) {
     const pe = x.current_period_end || x.items?.data?.[0]?.current_period_end;
     e.st = x.status; e.cancel = Boolean(x.cancel_at_period_end || x.cancel_at);
     e.end = pe ? new Date(pe * 1000).toISOString() : null; e.trial = x.trial_end ? new Date(x.trial_end * 1000).toISOString() : null;
+    e.vm = Boolean(x.metadata?.mail) || Boolean(x.created && x.created * 1000 < Date.now() - 2 * 864e5);
     if (x.metadata?.code) { e.ac = String(x.metadata.code); e.ad = Number(x.metadata.days) || null; }
   }
   e.t = Date.now();
@@ -851,6 +896,7 @@ export default async function handler(req, res) {
       }
       if (action === 'billSlotCheck') {
         const r = await slotSession(family, row0, data.cs);
+        if (r?.sub) await vertragsMail(family, r.sub);
         return res.status(200).json({ ok: Boolean(r?.sub), used: Boolean(r?.used) });
       }
       if (action === 'billSlotUse') {
@@ -860,6 +906,7 @@ export default async function handler(req, res) {
         let neuAbo = [];
         const out = await billPatch(family.id, async (bill) => { bill.kids[kid] = { sub: r.sub, chk: String(data.cs), st: 'trialing' }; await billSyncEntry(bill.kids[kid]); neuAbo = aboMerk(bill); });
         await aboZaehl(family.id, neuAbo);
+        if (out?.bill?.kids?.[kid] && !out.bill.kids[kid].vm) await vertragsMail(family, r.sub);
         return res.status(200).json({ bill: billView({ _bill: out?.bill }, isFreeAcct(family.owner_email)) });
       }
       if (action === 'billStart') {
@@ -932,6 +979,7 @@ export default async function handler(req, res) {
         e.cancel = action === 'billCancel';
       });
       await aboZaehl(family.id, neuAbo);
+      if (action === 'billSync') for (const e of Object.values(r?.bill?.kids || {})) if (e.sub && !e.vm && ['trialing', 'active'].includes(e.st)) await vertragsMail(family, e.sub);
       return res.status(200).json({ bill: billView({ _bill: r?.bill }, isFreeAcct(family.owner_email)) });
     }
     if (action === 'putState') {
