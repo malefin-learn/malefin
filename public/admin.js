@@ -22,6 +22,18 @@
     var k = j.konten, g = el('div', '', 'kpis');
     [[k.gesamt, 'Konten gesamt'], [k.heute, 'neu heute'], [k.tage7, 'neu in 7 Tagen'], [k.tage30, 'neu in 30 Tagen'], [k.aktiv7, 'angemeldet in 7 Tagen'], [k.gesperrt, 'gesperrt']].forEach(function (x) { g.appendChild(kpi(x[0], x[1])); });
     b.appendChild(g);
+    if (j.umsatz) {
+      var u = j.umsatz, euro = function (c) { return (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }); };
+      b.appendChild(el('h3', 'Umsatz der Abos'));
+      if (u.fehler) b.appendChild(el('div', u.fehler === 'recht' ? 'Stripe erlaubt Malefin noch nicht, die Zahlungen zu lesen.' : 'Stripe antwortet gerade nicht. Bitte später noch einmal öffnen.', 'muted'));
+      else {
+        var ug = el('div', '', 'kpis'), mo = u.monate, uh = function (t) { b.appendChild(el('div', t, 'muted uhin')); };
+        [[euro(mo[mo.length - 1][1]), 'dieser Monat'], [euro(mo[mo.length - 2][1]), 'letzter Monat'], [euro(u.gesamt), 'insgesamt'], [euro(u.aktiv), 'pro Monat aus ' + u.aktivN + (u.aktivN === 1 ? ' aktiven Abo' : ' aktiven Abos')], [euro(u.gratis), 'pro Monat möglich aus ' + u.gratisN + (u.gratisN === 1 ? ' Kind' : ' Kindern') + ' im Gratiszeitraum']].forEach(function (x) { ug.appendChild(kpi(x[0], x[1])); }); b.appendChild(ug);
+        var um = Math.max.apply(null, mo.map(function (x) { return x[1]; }).concat([1])), ul = el('div', '', 'umon');
+        mo.forEach(function (x) { var r = el('div', '', 'hb'), n = el('span', new Date(x[0] + '-15T12:00:00').toLocaleDateString('de-DE', { month: 'short', year: 'numeric' })); n.style.cssText = 'width:90px'; r.appendChild(n); if (x[1] > 0) { var e = el('em'); e.style.width = Math.max(1, Math.round(x[1] / um * 50)) + '%'; r.appendChild(e); } r.appendChild(el('span', euro(x[1]))); ul.appendChild(r); }); b.appendChild(ul);
+        uh((u.naechste ? 'Nächste Abbuchung: ' + new Date(u.naechste).toLocaleDateString('de-DE') + '. ' : 'Zurzeit ist keine Abbuchung geplant. ') + 'Gezählt wird nur, was wirklich bezahlt wurde, Erstattungen sind abgezogen' + (u.erstattet ? ' (' + euro(u.erstattet) + ')' : '') + '. Die Gebühren von Stripe sind noch nicht abgezogen.' + (u.voll ? '' : ' Es gibt sehr viele Zahlungen, die ältesten fehlen hier.'));
+      }
+    }
     b.appendChild(el('h3', 'Registrierungen, letzte 14 Tage'));
     var mx = Math.max.apply(null, j.proTag.map(function (x) { return x[1]; }).concat([1]));
     var bars = el('div', '', 'bars'), lab = el('div', '', 'bl');

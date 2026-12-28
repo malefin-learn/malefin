@@ -13,7 +13,7 @@
     hs.forEach(function (x) {
       var f = document.createElement('div'), n = x; f.className = 'afeld';
       do { var w = n.nextElementSibling; f.appendChild(n); n = w; } while (n && n.tagName !== 'H3' && n.tagName !== 'P');
-      if (f.querySelector('.bars')) f.className += ' breit'; g.appendChild(f);
+      var geld = x.textContent.indexOf('Umsatz') === 0; if (geld || f.querySelector('.bars')) f.className += ' breit'; if (geld) { f.className += ' geld'; g.className += ' mitgeld'; } g.appendChild(f);
     });
     st.querySelectorAll('.bars i').forEach(function (i) { var v = (/: (\d+)$/.exec(i.title) || [])[1]; if (v === undefined) return; if (v === '0') i.className = 'null'; else { var u = document.createElement('u'); u.textContent = v; i.appendChild(u); } });
   }

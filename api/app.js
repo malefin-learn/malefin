@@ -437,6 +437,38 @@ async function stripe(method, path, params) {
   return j;
 }
 const billView = (state, free) => ({ on: billOn(), test: TEST_MODE, cap: TEST_MODE && !free ? TEST_MAX_KIDS : 0, kids: Object.fromEntries(Object.entries(state?._bill?.kids || {}).map(([id, e]) => [id, { st: e.st, end: e.end || null, trial: e.trial || null, cancel: Boolean(e.cancel), days: e.ad || null }])) });
+// Umsatz fuer die Verwaltung, direkt aus Stripe. Nur Summen, keine Namen. Betraege in Cent.
+async function stripeAlle(path) {
+  const alle = []; let nach = '';
+  for (let i = 0; i < 30; i++) {
+    const r = await stripe('GET', `${path}&limit=100${nach}`); alle.push(...(r.data || []));
+    if (!r.has_more || !r.data?.length) return { alle, voll: true };
+    nach = `&starting_after=${r.data[r.data.length - 1].id}`;
+  }
+  return { alle, voll: false };
+}
+async function umsatz() {
+  if (!billOn()) return null;
+  const monat = (d) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }).slice(0, 7);
+  const [z, ab] = await Promise.all([stripeAlle('charges?'), stripeAlle('subscriptions?status=all')]);
+  const [jahr, mon] = monat(Date.now()).split('-').map(Number), monate = {};
+  for (let i = 5; i >= 0; i--) monate[new Date(Date.UTC(jahr, mon - 1 - i, 15)).toISOString().slice(0, 7)] = 0;
+  let gesamt = 0, erstattet = 0, zahlungen = 0;
+  for (const c of z.alle) {
+    if (!c.paid || !c.captured || c.currency !== 'eur') continue;
+    const n = (c.amount_captured ?? c.amount) - (c.amount_refunded || 0), m = monat(c.created * 1000);
+    gesamt += n; erstattet += c.amount_refunded || 0; zahlungen++; if (m in monate) monate[m] += n;
+  }
+  const o = { aktivN: 0, aktiv: 0, gratisN: 0, gratis: 0, naechste: null };
+  for (const x of ab.alle) {
+    if (x.cancel_at_period_end || x.cancel_at || !['active', 'trialing'].includes(x.status)) continue;
+    const c = (x.items?.data || []).reduce((sum, i) => sum + (i.price?.unit_amount || 0) * (i.quantity || 1), 0);
+    if (x.status === 'active') { o.aktivN++; o.aktiv += c; } else { o.gratisN++; o.gratis += c; }
+    const wann = x.trial_end && x.status === 'trialing' ? x.trial_end : x.current_period_end || x.items?.data?.[0]?.current_period_end;
+    if (wann && wann * 1000 > Date.now() && (!o.naechste || wann < o.naechste)) o.naechste = wann;
+  }
+  return { monate: Object.entries(monate), gesamt, erstattet, zahlungen, ...o, naechste: o.naechste ? new Date(o.naechste * 1000).toISOString() : null, voll: z.voll && ab.voll };
+}
 async function billSyncEntry(e) {
   if (!e.sub && e.chk) {
     const c = await stripe('GET', `checkout/sessions/${e.chk}`);
@@ -798,8 +830,10 @@ export default async function handler(req, res) {
         let promoUsed = 0, bans = 0;
         try { for (const p of await db('promo_codes?select=used&limit=200')) promoUsed += Number(p.used) || 0; } catch (e) { console.error('st promos', e.message); }
         try { bans = (await db('blocked_emails?select=email&limit=2000')).length; } catch (e) { console.error('st bans', e.message); }
+        let geld = null;
+        try { geld = await umsatz(); } catch (e) { console.error('umsatz', e.message); geld = { fehler: /stripe 40[13]/.test(e.message) ? 'recht' : 'weg' }; }
         const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
-        return res.status(200).json({ konten: { gesamt: accs.length, aktiv: accs.length - blocked, gesperrt: blocked, heute: n1, tage7: n7, tage30: n30, aktiv7: act7, mitCode: withPromo, ohneCode: accs.length - withPromo }, proTag: Object.entries(reg), kinder: { gesamt: kids, familienMitKindern: famsWithKids, schnitt: famsWithKids ? Math.round((kids / famsWithKids) * 10) / 10 : 0, klassen: Object.entries(byClass).sort(), faecher: top(byFach, 8) }, lernen: { karten: cards, schritte: plays, schritte7: plays7 }, aktionen: { eingeloest: promoUsed }, sperrliste: bans, familiencodeFamilien: codeFams });
+        return res.status(200).json({ umsatz: geld, konten: { gesamt: accs.length, aktiv: accs.length - blocked, gesperrt: blocked, heute: n1, tage7: n7, tage30: n30, aktiv7: act7, mitCode: withPromo, ohneCode: accs.length - withPromo }, proTag: Object.entries(reg), kinder: { gesamt: kids, familienMitKindern: famsWithKids, schnitt: famsWithKids ? Math.round((kids / famsWithKids) * 10) / 10 : 0, klassen: Object.entries(byClass).sort(), faecher: top(byFach, 8) }, lernen: { karten: cards, schritte: plays, schritte7: plays7 }, aktionen: { eingeloest: promoUsed }, sperrliste: bans, familiencodeFamilien: codeFams });
       }
       if (action === 'promoSave') {
         const code = String(data.code || '').trim().toUpperCase();

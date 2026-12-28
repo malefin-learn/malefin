@@ -64,3 +64,6 @@ main{padding:0 14px 50px}.top{padding:9px 14px;gap:8px}.top>div:last-child{flex-
 .stand{border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;white-space:nowrap}.s-gratis{background:#fff0c9;color:#7a5410}.s-aktiv{background:#e2f3e6;color:#17652a}.s-ende,.s-rot{background:#fde8e6;color:#b3261e}.s-ohne{background:#eceff6;color:#4d5872}
 @media(max-width:900px){.abok{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.abok{gap:8px}.abok button{padding:12px 10px;border-radius:16px}.abok b{font-size:26px}.abok strong{font-size:14px;overflow-wrap:anywhere;hyphens:auto}.abok small{display:none}.kliste{padding:0 14px 13px}.kzeile .kn{min-width:0;flex:1 1 auto}.kzeile .muted{flex:1 1 100%}}
+#st .umon{margin-top:18px}#st .uhin{margin-top:14px}#st .geld .kpi b{white-space:nowrap}
+@media(min-width:761px){#st .geld .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}#st .mitgeld .afeld:nth-child(even):last-child{grid-column:auto}#st .mitgeld .afeld:nth-child(odd):last-child{grid-column:1/-1}}
+@media(max-width:760px){#st .geld .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#st .geld .kpi b{font-size:22px}#st .geld .kpi:first-child{grid-column:1/-1}}
