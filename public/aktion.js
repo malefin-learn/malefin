@@ -1,5 +1,5 @@
 // Eroeffnungsaktion: 10 statt 5 Tage kostenlos mit START2027, bis einschliesslich 31.01.2027 (Berlin). Danach zeigt diese Datei nichts mehr.
-// Nur Ergaenzung: Die Startseite bleibt, wie sie ist. Vorschau auf bekannten Geraeten: /?aktion=zeigen
+// Nur Ergaenzung: Die Startseite bleibt, wie sie ist. Vorschau auf Kindergeraeten: /?aktion=zeigen
 (function () {
   var CODE = 'START2027', ENDE = '2027-01-31', TAGE = 10;
   function heute() { try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
@@ -39,9 +39,10 @@
   var qp = W.querySelector('.qp'); if (qp) qp.appendChild(document.createTextNode(' Die ' + TAGE + ' Tage gelten mit dem Code ' + CODE + ' bis 31.01.2027.'));
   [].forEach.call(document.querySelectorAll('#sp-preise h3'), function (h) { if (h.querySelector('.ak-neu')) h.after(neu('p', 'Mit Code ' + CODE + ' bis 31.01.2027', 'ak-code')); });
 
+  var BLATT = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>', HAKEN = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function kopiere(wo, k) {
-    function gut() { k.textContent = 'Kopiert ✓'; k.classList.add('ok'); k.setAttribute('aria-label', 'Code ' + CODE + ' wurde kopiert'); setTimeout(function () { k.textContent = 'Kopieren'; k.classList.remove('ok'); k.setAttribute('aria-label', 'Code ' + CODE + ' kopieren'); }, 3000); }
-    function alt() { var i = neu('input'); i.value = CODE; i.readOnly = true; i.style.cssText = 'position:absolute;opacity:0;pointer-events:none'; wo.appendChild(i); i.select(); i.setSelectionRange(0, 99); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} i.remove(); k.focus({ preventScroll: true }); if (ok) gut(); else k.textContent = 'Bitte abtippen'; }
+    function gut() { k.innerHTML = HAKEN; k.classList.add('ok'); k.setAttribute('aria-label', 'Code ' + CODE + ' wurde kopiert'); setTimeout(function () { k.innerHTML = BLATT; k.classList.remove('ok'); k.setAttribute('aria-label', 'Code ' + CODE + ' kopieren'); }, 3000); }
+    function alt() { var i = neu('input'); i.value = CODE; i.readOnly = true; i.style.cssText = 'position:absolute;opacity:0;pointer-events:none'; wo.appendChild(i); i.select(); i.setSelectionRange(0, 99); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} i.remove(); k.focus({ preventScroll: true }); if (ok) gut(); else k.hidden = true; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CODE).then(gut, alt); else alt();
   }
 
@@ -58,7 +59,7 @@
       var sl = neu('p', '', 'ak-slogan'); sl.innerHTML = 'Lernen,<br>das zu <em>dir<svg viewBox="0 0 120 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C30 3 70 3 116 9"/></svg></em><br>passt.'; li.appendChild(sl); o.appendChild(li);
       var h = neu('h2', '', 'ak-kreis'); h.id = 'akh'; h.innerHTML = '<small>Zur Eröffnung</small><b>' + TAGE + '</b><span>Tage<br>kostenlos</span>'; o.appendChild(h); c.appendChild(o);
       var vz = neu('div', '', 'ak-vivi'); if (window.viviFace) vz.appendChild(window.viviFace(84, 'grin')); vz.appendChild(neu('p', 'Hallo, ich bin Vivi. Schön, dass du da bist!')); c.appendChild(vz);
-      var ti = neu('div', '', 'ak-ticket'); ti.appendChild(neu('span', 'Ihr Code')); var cz = neu('div', '', 'ak-cz'), kp = neu('button', 'Kopieren', 'ak-kop'); kp.type = 'button'; kp.setAttribute('aria-label', 'Code ' + CODE + ' kopieren'); kp.onclick = function () { kopiere(ti, kp); }; cz.appendChild(neu('b', CODE)); cz.appendChild(kp); ti.appendChild(cz); var st = neu('span'); st.innerHTML = '<s>5 Tage</s> ' + TAGE + ' Tage, für bis zu 2 Kinder. ' + noch + '.'; ti.appendChild(st); c.appendChild(ti);
+      var ti = neu('div', '', 'ak-ticket'); ti.appendChild(neu('span', 'Ihr Code')); var cz = neu('div', '', 'ak-cz'), kp = neu('button', '', 'ak-kop'); kp.innerHTML = BLATT; kp.title = 'Code kopieren'; kp.type = 'button'; kp.setAttribute('aria-label', 'Code ' + CODE + ' kopieren'); kp.onclick = function () { kopiere(ti, kp); }; cz.appendChild(neu('b', CODE)); cz.appendChild(kp); ti.appendChild(cz); var st = neu('span'); st.innerHTML = '<s>5 Tage</s> ' + TAGE + ' Tage, für bis zu 2 Kinder. ' + noch + '.'; ti.appendChild(st); c.appendChild(ti);
       var l = neu('button', 'Jetzt Elternkonto anlegen', 'ak-los'); l.type = 'button'; l.onclick = function () { D.close(); los(); }; c.appendChild(l);
       var sp = neu('button', 'Erst einmal umsehen', 'ak-spaet'); sp.type = 'button'; sp.onclick = function () { D.close(); }; c.appendChild(sp);
       c.appendChild(neu('p', 'Das Elternkonto ist immer kostenlos. Den Code lösen Sie beim Anlegen Ihres Kindes ein, dann beginnen die ' + TAGE + ' Tage. Dabei geben Sie Ihre Zahlungsdaten an. Ab Tag ' + (TAGE + 1) + ' läuft das Abo für 11,90\u00a0€ pro Kind und Monat weiter, jederzeit kündbar. Wer vorher kündigt, zahlt nichts.', 'ak-klein'));
@@ -66,9 +67,9 @@
     }
     if (D.showModal && !D.open) { D.showModal(); D.scrollTop = 0; var b = D.querySelector('.ak-los'); if (b) b.focus({ preventScroll: true }); }
   }
-  // Einmal am Tag, nicht bei Links aus E-Mails, Einladungen und auf Geraeten, die Malefin schon nutzen (Kinder sollen kein Angebot sehen)
+  // Bei jedem Besuch, nicht bei Links aus E-Mails, Einladungen und dort, wo zuletzt ein Kind angemeldet war (Kinder sollen kein Angebot sehen)
   var vor = Q.get('aktion') === 'zeigen', da = false, reg = document.getElementById('reg');
-  try { da = !!localStorage.getItem('mf-mode') || localStorage.getItem('mf-aktion') === heute(); } catch (e) {}
+  try { da = localStorage.getItem('mf-mode') === 'kind'; } catch (e) {}
   if (!vor && (da || Q.get('einladung') || Q.get('bill') || (reg && !reg.hidden) || /access_token|error/.test(location.hash))) return;
-  setTimeout(function () { if (sessionStorage.getItem('mf-code') || (reg && !reg.hidden) || (document.activeElement && document.activeElement.tagName === 'INPUT')) return; zeig(); try { localStorage.setItem('mf-aktion', heute()); } catch (e) {} }, 1200);
+  setTimeout(function () { if (sessionStorage.getItem('mf-code') || (reg && !reg.hidden) || (document.activeElement && document.activeElement.tagName === 'INPUT')) return; zeig(); }, 1200);
 })();
