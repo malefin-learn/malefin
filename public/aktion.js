@@ -24,7 +24,7 @@
     var L = document.getElementById('sp-login'), f = document.getElementById('qreg'), n = document.getElementById('qname');
     if (!L || !f || !n) { location.href = '/?gutschein=' + CODE; return; }
     var reg = document.getElementById('reg'); if (!reg || reg.hidden) L.classList.add('neu');
-    if (!f.querySelector('.qgs')) f.insertBefore(neu('p', '🎁 Gutschein ' + CODE + ' ist schon eingetragen.', 'qgs'), f.querySelector('label'));
+    if (!f.querySelector('.qgs')) f.insertBefore(neu('p', '🎁 Ihren Code ' + CODE + ' lösen Sie ein, wenn Sie Ihr Kind anlegen. Er steht dort schon bereit.', 'qgs'), f.querySelector('label'));
     L.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); n.focus({ preventScroll: true });
   }
 
@@ -60,9 +60,9 @@
       var h = neu('h2', '', 'ak-kreis'); h.id = 'akh'; h.innerHTML = '<small>Zur Eröffnung</small><b>' + TAGE + '</b><span>Tage<br>kostenlos</span>'; o.appendChild(h); c.appendChild(o);
       var vz = neu('div', '', 'ak-vivi'); if (window.viviFace) vz.appendChild(window.viviFace(84, 'grin')); vz.appendChild(neu('p', 'Hallo, ich bin Vivi. Schön, dass du da bist!')); c.appendChild(vz);
       var ti = neu('div', '', 'ak-ticket'); ti.appendChild(neu('span', 'Ihr Code')); ti.appendChild(neu('b', CODE)); var st = neu('span'); st.innerHTML = '<s>5 Tage</s> ' + TAGE + ' Tage, für bis zu 2 Kinder. ' + noch + '.'; ti.appendChild(st); c.appendChild(ti);
-      var l = neu('button', 'Code einlösen und starten', 'ak-los'); l.type = 'button'; l.onclick = function () { D.close(); los(); }; c.appendChild(l);
+      var l = neu('button', 'Jetzt Elternkonto anlegen', 'ak-los'); l.type = 'button'; l.onclick = function () { D.close(); los(); }; c.appendChild(l);
       var sp = neu('button', 'Erst einmal umsehen', 'ak-spaet'); sp.type = 'button'; sp.onclick = function () { D.close(); }; c.appendChild(sp);
-      c.appendChild(neu('p', 'Die Tage beginnen, wenn Sie Ihr Kind anlegen. Dabei geben Sie Ihre Zahlungsdaten an. Ab Tag ' + (TAGE + 1) + ' läuft das Abo für 11,90\u00a0€ pro Kind und Monat weiter, jederzeit kündbar. Wer vorher kündigt, zahlt nichts.', 'ak-klein'));
+      c.appendChild(neu('p', 'Das Elternkonto ist immer kostenlos. Den Code lösen Sie beim Anlegen Ihres Kindes ein, dann beginnen die ' + TAGE + ' Tage. Dabei geben Sie Ihre Zahlungsdaten an. Ab Tag ' + (TAGE + 1) + ' läuft das Abo für 11,90\u00a0€ pro Kind und Monat weiter, jederzeit kündbar. Wer vorher kündigt, zahlt nichts.', 'ak-klein'));
       D.appendChild(c); D.addEventListener('click', function (e) { if (e.target === D) D.close(); }); document.body.appendChild(D);
     }
     if (D.showModal && !D.open) { D.showModal(); D.scrollTop = 0; var b = D.querySelector('.ak-los'); if (b) b.focus({ preventScroll: true }); }

@@ -10,7 +10,7 @@
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href="#sp-login"]'); if (a) { anmelden(); } }, true);
   // Anmeldung fuer Eltern oder Kind direkt waehlen, das vorhandene Anmeldefeld wird umgeschaltet
   q.querySelectorAll('[data-wer]').forEach(function (b) { b.onclick = function () { var kind = b.dataset.wer === 'kind', f = function () { return document.getElementById('mfpw').hidden; }; anmelden(); if (kind === f()) document.getElementById('mfother').click(); var i = document.getElementById(kind ? 'kname' : 'lmail'); L.scrollIntoView({ block: 'nearest' }); if (i) i.focus({ preventScroll: true }); }; });
-  if (window.mfGutschein) { var gh = neu('p', '🎁 Gutschein ' + window.mfGutschein + ' ist schon eingetragen.', 'qgs'); q.insertBefore(gh, q.querySelector('label')); }
+  if (window.mfGutschein) { var gh = neu('p', '🎁 Ihren Code ' + window.mfGutschein + ' lösen Sie ein, wenn Sie Ihr Kind anlegen. Er steht dort schon bereit.', 'qgs'); q.insertBefore(gh, q.querySelector('label')); }
   q.addEventListener('submit', function (e) { e.preventDefault(); if (window.mfRegStart) window.mfRegStart(document.getElementById('qname').value.trim(), document.getElementById('qmail').value.trim()); });
   // Leiste unten erst zeigen, wenn das Formular nicht mehr im Bild ist
   if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { document.body.classList.toggle('formda', l[l.length - 1].isIntersecting); }).observe(L);
