@@ -1,14 +1,10 @@
-/* Eroeffnungsaktion START2027: Laufband, Karte im Kopf, Pop-up. Schaltet sich ueber aktion.js nach dem 31.01.2027 ab. */
+/* Eroeffnungsaktion START2027: Laufband, Pop-up. Schaltet sich ueber aktion.js nach dem 31.01.2027 ab. */
 .ak-band{display:block;width:100%;border:0;margin:0;padding:0;overflow:hidden;cursor:pointer;background:linear-gradient(90deg,#0b1730,#1b2f63 50%,#0b1730);color:#fff;font:700 16px/1 'SpHead',Poppins,Inter,sans-serif;height:44px;text-align:left;text-decoration:none;border-bottom:3px solid #e2b560;position:relative;z-index:2;border-radius:0;min-height:0}
 #login-wrap .sp-top .ak-band,.sp-top .ak-band{color:#fff;font-size:16px}
 .ak-lauf{display:inline-flex;white-space:nowrap;align-items:center;height:41px;animation:aklauf 26s linear infinite;will-change:transform}
 .ak-lauf span{display:inline-flex;align-items:center;gap:10px;padding-right:44px}.ak-lauf s{opacity:.7;font-weight:600}.ak-lauf em{font-style:normal;color:#ffd977;font-size:19px}.ak-lauf mark{background:#ffd977;color:#0b1730;border-radius:8px;padding:6px 10px;letter-spacing:.04em}
 .ak-band:hover .ak-lauf,.ak-band:focus-visible .ak-lauf{animation-play-state:paused}.ak-band:focus-visible{outline:3px solid #ffd977;outline-offset:-4px}
 @keyframes aklauf{to{transform:translateX(-25%)}}
-.ak-karte{position:relative;display:flex;align-items:center;gap:16px;margin:18px 0;padding:16px 18px;border-radius:20px;background:#0b1730;color:#fff;box-shadow:0 0 0 3px #e2b560,0 14px 34px rgba(11,23,48,.28);max-width:560px;text-align:left}
-.ak-karte .z{font:700 58px/.9 'SpHead',Poppins,sans-serif;color:#ffd977;flex:none}.ak-karte .t{flex:1;min-width:0;font-size:16px;line-height:1.4}.ak-karte .t b{display:block;font:700 21px/1.2 'SpHead',Poppins,sans-serif}.ak-karte .t s{opacity:.75}.ak-karte small{display:block;font-size:14px;color:#d5dcec;margin-top:4px}
-.ak-karte button{flex:none;border:0;border-radius:14px;padding:13px 16px;min-height:48px;background:linear-gradient(135deg,#f3cf7c,#d99a26);color:#0b1730;font:700 16px/1.1 'SpHead',Poppins,sans-serif;cursor:pointer}
-@media(max-width:600px){.ak-karte{flex-wrap:wrap;gap:12px 14px}.ak-karte button{width:100%}}
 .ak-alt{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#c93a3f;opacity:.65;font-weight:400}.ak-neu{color:#96620c;font-weight:800}
 #sp-preise .ak-code{display:inline-block;margin:4px 0 8px!important;padding:6px 12px;border-radius:10px;background:#0b1730;color:#ffd977;font-weight:700;font-size:15px;line-height:1.35}
 .ak-pop{border:0;padding:0;margin:auto;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;border-radius:26px;background:linear-gradient(168deg,#fff3d2 0%,#fbdf9d 46%,#eab84f 100%);color:#0b1730;box-shadow:0 0 0 4px #0b1730,0 30px 80px rgba(0,0,0,.45);font-size:16px;line-height:1.45}
@@ -23,6 +19,6 @@
 .ak-ticket{margin:14px 0 0;padding:10px 14px;border-radius:18px;background:#fffdf6;border:2px dashed #96620c}.ak-ticket span{display:block;font-size:15px;font-weight:600;line-height:1.35}.ak-ticket s{color:#6b5a35;text-decoration-color:#c93a3f;text-decoration-thickness:2px}.ak-ticket b{display:block;font:700 34px/1.15 'SpHead',Poppins,sans-serif;letter-spacing:.02em}
 .ak-los{width:100%;margin:14px 0 0;border:0;border-radius:18px;padding:15px;min-height:56px;background:#0b1730;color:#fff;font:700 19px/1.2 'SpHead',Poppins,sans-serif;cursor:pointer}
 .ak-spaet{margin:4px 0 0;border:0;background:none;color:#0b1730;text-decoration:underline;font-size:16px;font-weight:600;min-height:44px;cursor:pointer;padding:6px 14px}
-.ak-klein{margin:4px 0 0;font-size:14px;line-height:1.4;color:#33290f}.ak-pop button:focus-visible{outline:3px solid #fff;outline-offset:3px}.ak-karte button:focus-visible{outline:3px solid #ffd977;outline-offset:3px}
+.ak-klein{margin:4px 0 0;font-size:14px;line-height:1.4;color:#33290f}.ak-pop button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.ak-lauf{animation:none}.ak-pop[open]{animation:none}.ak-in .ak-k{display:none}}
 @media print{.ak-band,.ak-pop{display:none}}

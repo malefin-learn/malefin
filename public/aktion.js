@@ -28,14 +28,6 @@
     L.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); n.focus({ preventScroll: true });
   }
 
-  // Grosse Karte im Kopf der Startseite
-  var tx = W.querySelector('.sp-text'), hv = W.querySelector('.hv');
-  if (tx && hv) {
-    var k = neu('div', '', 'ak-karte'), t = neu('div', '', 't'), b = neu('button', 'Jetzt sichern'); b.type = 'button'; b.onclick = los;
-    k.appendChild(neu('span', String(TAGE), 'z')); t.innerHTML = '<b>Tage kostenlos <s>statt 5</s></b>mit dem Code <strong>' + CODE + '</strong><small>' + noch + '. Ab Tag ' + (TAGE + 1) + ': 11,90\u00a0€ pro Kind und Monat, jederzeit kündbar.</small>';
-    k.appendChild(t); k.appendChild(b); tx.insertBefore(k, hv);
-  }
-
   // Aus 5 Tagen werden 10: die 5 bleibt durchgestrichen sichtbar
   [W.querySelector('.qp'), document.getElementById('sp-preise')].forEach(function (a) {
     if (!a) return; var w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT), l = [], n; while ((n = w.nextNode())) if (/(^|\s)5 (Tage|kostenlosen)/.test(n.nodeValue)) l.push(n);
