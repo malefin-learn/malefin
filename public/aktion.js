@@ -67,9 +67,19 @@
     }
     if (D.showModal && !D.open) { D.showModal(); D.scrollTop = 0; var b = D.querySelector('.ak-los'); if (b) b.focus({ preventScroll: true }); }
   }
-  // Bei jedem Besuch, nicht bei Links aus E-Mails, Einladungen und dort, wo zuletzt ein Kind angemeldet war (Kinder sollen kein Angebot sehen)
-  var vor = Q.get('aktion') === 'zeigen', da = false, reg = document.getElementById('reg');
-  try { da = localStorage.getItem('mf-mode') === 'kind'; } catch (e) {}
-  if (!vor && (da || Q.get('einladung') || Q.get('bill') || (reg && !reg.hidden) || /access_token|error/.test(location.hash))) return;
-  setTimeout(function () { if (sessionStorage.getItem('mf-code') || (reg && !reg.hidden) || (document.activeElement && document.activeElement.tagName === 'INPUT')) return; zeig(); }, 1200);
+  // Bei jedem Besuch, nicht bei Links aus E-Mails und Einladungen. War zuletzt ein Kind angemeldet, erst wenn auf Eltern umgeschaltet wird (Kinder sollen kein Angebot sehen).
+  var vor = Q.get('aktion') === 'zeigen', reg = document.getElementById('reg'), fertig = false, weg = 0;
+  if (!vor && (Q.get('einladung') || Q.get('bill') || (reg && !reg.hidden) || /access_token|error/.test(location.hash))) return;
+  function kind() { var k = document.getElementById('mfpw'), da = false; try { da = localStorage.getItem('mf-mode') === 'kind'; } catch (e) {} return da && !(k && k.hidden) || (k && !k.hidden && W.classList.contains('bekannt')); }
+  function tippt() { var a = document.activeElement; return (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && W.contains(a)) || ['lmail', 'lpw', 'kname', 'pw', 'qname', 'qmail'].some(function (i) { var e = document.getElementById(i); return e && e.offsetParent && e.value; }); }
+  function versuch() {
+    if (fertig || W.hidden || document.hidden || sessionStorage.getItem('mf-code') || (reg && !reg.hidden) || (!vor && kind()) || tippt()) return;
+    fertig = true; zeig();
+  }
+  setTimeout(versuch, 1200);
+  // Nachholen: Umschalten auf Eltern, Feld wieder verlassen, zurueck ueber Safari oder nach laengerer Pause
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#mfother')) setTimeout(versuch, 350); });
+  W.addEventListener('focusout', function () { setTimeout(versuch, 1500); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { fertig = false; setTimeout(versuch, 800); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) weg = Date.now(); else { if (weg && Date.now() - weg > 15 * 60000) fertig = false; setTimeout(versuch, 800); } });
 })();
