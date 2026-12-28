@@ -55,6 +55,7 @@
     if (!pl) return f;
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Dein Gutscheincode'));
     var d = pl.until ? new Date(pl.until + 'T12:00:00').toLocaleDateString('de-DE') : '';
+    if (pl.abo) { c.appendChild(el('p', pl.code + ': ' + pl.days + ' Tage je Kind kostenlos, für bis zu ' + pl.maxKids + ' Kinder. Danach 11,90 € im Monat, jederzeit kündbar.', 'muted')); f.appendChild(c); return f; }
     c.appendChild(el('p', pl.code + ': ' + (!pl.until && pl.days ? pl.days + (pl.days === 1 ? ' Tag' : ' Tage') + ' kostenlos, ab dem Anlegen des ersten Kindes,' : pl.until >= '2090' ? 'dauerhaft kostenlos' : 'kostenlos bis ' + d) + ' für bis zu ' + pl.maxKids + ' Kinder.', 'muted'));
     f.appendChild(c); return f;
   };
@@ -196,12 +197,24 @@
     return 'Abo beendet';
   }
   window.mfBillLine = function (k) { var t = billText(k); return t ? el('div', t, 'muted') : document.createDocumentFragment(); };
-  window.mfBillGo = function (kidId, msg, tries) {
+  // Gutschein mit Abo danach: vor der Bezahlseite klar sagen, was kostenlos ist und ab wann gezahlt wird
+  function aboSchritt(bx, code, tage, weiter, zu) {
+    bx.textContent = '';
+    bx.appendChild(el('h2', tage + ' Tage kostenlos')); bx.firstChild.style.marginTop = '0';
+    var o = el('div', '', 'bopt'); o.appendChild(el('b', 'Gutscheincode ' + code));
+    o.appendChild(el('p', 'Die ersten ' + tage + ' Tage kosten nichts. Ab Tag ' + (tage + 1) + ' läuft das Abo automatisch für 11,90 € im Monat weiter. Sie können jederzeit kündigen. Wer in den ersten ' + tage + ' Tagen kündigt, zahlt nichts.', 'muted'));
+    o.appendChild(el('p', 'Die Zahlungsdaten geben Sie jetzt sicher bei Stripe ein.', 'muted'));
+    var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
+    var w = btn('Weiter zu den Zahlungsdaten', function () { weiter(m); }); o.appendChild(w); bx.appendChild(o); bx.appendChild(m);
+    var cn = btn('Abbrechen', zu, 'btn mute'); cn.style.marginTop = '10px'; bx.appendChild(cn); try { w.focus(); } catch (e) {}
+  }
+  function aboVor(inp) { var pl = window.mfPlan && window.mfPlan(); if (pl && pl.abo) inp.value = pl.code; }
+  window.mfBillGo = function (kidId, msg, tries, code) {
     tries = tries || 0;
     if (msg) msg.textContent = 'Einen Moment, Sie werden zur Zahlung weitergeleitet ...';
-    api('billStart', { kidId: kidId }).then(function (j) {
+    api('billStart', code ? { kidId: kidId, code: code } : { kidId: kidId }).then(function (j) {
       if (j.url) { location.href = j.url; return; }
-      if (j.wait && tries < 15) { setTimeout(function () { window.mfBillGo(kidId, msg, tries + 1); }, 1500); return; }
+      if (j.wait && tries < 15) { setTimeout(function () { window.mfBillGo(kidId, msg, tries + 1, code); }, 1500); return; }
       if (j.free || j.already) { if (msg) msg.textContent = j.free ? 'Für dieses Kind ist keine Zahlung nötig.' : 'Für dieses Kind läuft schon ein Abo.'; refreshBill(true); return; }
       if (msg) msg.textContent = j.error || 'Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es im Profil des Kindes noch einmal.';
     }).catch(function () { if (msg) msg.textContent = 'Keine Verbindung.'; });
@@ -232,11 +245,12 @@
     var gc = el('div', '', 'bopt');
     gc.appendChild(el('b', 'Gutscheincode'));
     var lab = el('label', 'Ihr Gutscheincode'); lab.setAttribute('for', 'bgc'); gc.appendChild(lab);
-    var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'bgc'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; gc.appendChild(inp);
+    var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'bgc'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; aboVor(inp); gc.appendChild(inp);
     gc.appendChild(btn('Code einlösen', function () {
       if (!inp.value.trim()) { m.textContent = 'Bitte geben Sie einen Gutscheincode ein.'; return; }
       m.textContent = 'Einen Moment ...';
       api('billCode', { kidId: k.id, code: inp.value }).then(function (j) {
+        if (j.status === 200 && j.abo) { var ac = inp.value.trim().toUpperCase(); aboSchritt(bx, ac, j.days, function (mm) { window.mfBillGo(k.id, mm, 0, ac); }, close); return; }
         if (j.status !== 200 || !j.bill) { m.textContent = j.error || 'Der Code konnte nicht eingelöst werden.'; return; }
         keepBill(j); close(); try { if (window.eRender) eRender(); } catch (e) {}
       }).catch(function () { m.textContent = 'Keine Verbindung.'; });
@@ -251,7 +265,7 @@
   window.mfBillNeed = function (n) {
     if (!bill().on) return false;
     var pl = window.mfPlan && window.mfPlan(), today = new Date().toISOString().slice(0, 10);
-    var free = pl && (pl.until ? pl.until >= today : pl.days) && n < (pl.maxKids || 0);
+    var free = pl && !pl.abo && (pl.until ? pl.until >= today : pl.days) && n < (pl.maxKids || 0);
     if (!free) { var cs = ''; try { cs = localStorage.getItem('mf-slotcs') || ''; } catch (e) {} if (cs) { window.mfBillSlot = { mode: 'slot', cs: cs }; return false; } }
     return !free;
   };
@@ -271,12 +285,13 @@
     var gc = el('div', '', 'bopt');
     gc.appendChild(el('b', 'Gutscheincode'));
     var lab = el('label', 'Ihr Gutscheincode'); lab.setAttribute('for', 'bgc'); gc.appendChild(lab);
-    var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'bgc'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; gc.appendChild(inp);
+    var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'bgc'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; aboVor(inp); gc.appendChild(inp);
     gc.appendChild(btn('Code prüfen und weiter', function () {
       if (!inp.value.trim()) { m.textContent = 'Bitte geben Sie einen Gutscheincode ein.'; return; }
       m.textContent = 'Einen Moment ...';
       api('billCodeCheck', { code: inp.value }).then(function (j) {
         if (j.status !== 200 || !j.ok) { m.textContent = j.error || 'Der Code konnte nicht geprüft werden.'; return; }
+        if (j.abo) { var ac = inp.value.trim().toUpperCase(); aboSchritt(bx, ac, j.days, function (mm) { mm.textContent = 'Einen Moment, Sie werden zu Stripe weitergeleitet ...'; api('billSlotStart', { code: ac }).then(function (x) { if (x.url) { location.href = x.url; return; } mm.textContent = x.error || 'Die Zahlung konnte nicht gestartet werden.'; }).catch(function () { mm.textContent = 'Keine Verbindung.'; }); }, close); return; }
         window.mfBillSlot = { mode: 'code', code: inp.value.trim() }; close(); done();
       }).catch(function () { m.textContent = 'Keine Verbindung.'; });
     }, 'btn mute'));
@@ -321,7 +336,7 @@
     if (!b.on || !e) return f;
     var c = el('div', '', 'card'); c.appendChild(el('h2', 'Abo von ' + k.name)); c.firstChild.style.marginTop = '0';
     c.appendChild(el('p', billText(k) + '.', 'muted'));
-    c.appendChild(el('p', e.st === 'promo' ? (e.end && new Date(e.end).getFullYear() >= 2090 ? 'Mit Ihrem Gutschein ist die Nutzung dauerhaft kostenlos.' : 'Mit Gutschein ist die Nutzung bis zum genannten Datum kostenlos. Danach kostet es 11,90 € im Monat, die Zahlung stellen Sie dann hier ein.') : '11,90 € pro Monat. Die ersten 5 Tage sind kostenlos. Sie können jederzeit kündigen, der laufende Monat wird noch bezahlt.', 'muted'));
+    c.appendChild(el('p', e.st === 'promo' ? (e.end && new Date(e.end).getFullYear() >= 2090 ? 'Mit Ihrem Gutschein ist die Nutzung dauerhaft kostenlos.' : 'Mit Gutschein ist die Nutzung bis zum genannten Datum kostenlos. Danach kostet es 11,90 € im Monat, die Zahlung stellen Sie dann hier ein.') : '11,90 € pro Monat. Die ersten ' + (e.days || 5) + ' Tage sind kostenlos. Sie können jederzeit kündigen, der laufende Monat wird noch bezahlt.', 'muted'));
     var m = el('p', '', 'muted'); m.setAttribute('role', 'status');
     var r = el('div', '', 'eacts');
     if (e.st === 'pending' || e.st === 'promo') { r.appendChild(btn(e.st === 'promo' ? 'Jetzt kostenpflichtig weiter' : 'Kostenpflichtig freischalten', function () { window.mfBillGo(k.id, m); })); if (e.st === 'pending') r.appendChild(btn('Gutscheincode eingeben', function () { window.mfBillChoose(k); }, 'btn mute')); }
@@ -444,7 +459,7 @@
         if (j.status === 200 && j.ok) {
           try { localStorage.setItem('mf-slotcs', mcs); } catch (e) {}
           window.mfBillSlot = { mode: 'slot', cs: mcs };
-          try { window.EDIT = 'new'; window.EMSG = 'Die Zahlung hat geklappt. Legen Sie jetzt das Kind an.'; eRender(); } catch (e) {}
+          try { window.EDIT = 'new'; window.EMSG = 'Das hat geklappt. Legen Sie jetzt das Kind an.'; eRender(); } catch (e) {}
         } else { try { window.EMSG = j.used ? 'Diese Zahlung ist schon für ein Kind verwendet.' : 'Die Zahlung wurde nicht abgeschlossen.'; eRender(); } catch (e) {} }
       }).catch(function () {});
     };

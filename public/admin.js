@@ -82,7 +82,7 @@
       pb.appendChild(el('h2', 'Aktionscodes'));
       var uses = {}; j.accounts.forEach(function (a) { if (a.promo_code) uses[a.promo_code] = (uses[a.promo_code] || 0) + 1; });
       var pn = 0;
-      function frei(p) { return p.free_days ? p.free_days + (p.free_days === 1 ? ' Gratistag' : ' Gratistage') + ' ab dem ersten Kind' : String(p.free_until) >= '2090' ? 'dauerhaft kostenlos' : 'kostenlos bis ' + fday(p.free_until); }
+      function frei(p) { return p.free_days ? p.free_days + (p.free_days === 1 ? ' Gratistag' : ' Gratistage') + ' ab dem ersten Kind' + (p.abo ? ', danach Abo' : '') : String(p.free_until) >= '2090' ? 'dauerhaft kostenlos' : 'kostenlos bis ' + fday(p.free_until); }
       function promoBox(p) {
         var n = ++pn, isNew = !p;
         var d = document.createElement('details'); d.style.cssText = 'margin:12px 0;padding-bottom:10px;border-bottom:1px solid #eee';
@@ -100,7 +100,8 @@
         if (!isNew) { fc.readOnly = true; fc.style.opacity = '.7'; }
         var la = el('label'); la.style.cssText = 'display:flex;gap:8px;align-items:center;font-weight:400'; var fa = document.createElement('input'); fa.type = 'checkbox'; fa.checked = isNew ? true : p.active; fa.style.cssText = 'width:auto;margin:0'; la.appendChild(fa); la.appendChild(document.createTextNode('Code ist aktiv')); pf.appendChild(la);
         var pm = el('p', '', 'muted'); var ps = el('button', 'Speichern', 'go'); ps.type = 'button'; ps.style.marginTop = '8px';
-        ps.onclick = function () { ps.disabled = true; post('promoSave', { code: fc.value, label: fl.value, free_days: Number(fu.value), valid_from: fv.value, valid_until: fb ? fb.value : '', max_kids: Number(fk.value), max_uses: Number(fm.value), active: fa.checked }).then(function (r) { if (r.status !== 200) { pm.textContent = r.error || 'Das hat nicht geklappt.'; ps.disabled = false; } else load(); }); };
+        ps.onclick = function () { ps.disabled = true; post('promoSave', { code: fc.value, label: fl.value, free_days: Number(fu.value), valid_from: fv.value, valid_until: fb ? fb.value : '', max_kids: Number(fk.value), max_uses: Number(fm.value), active: fa.checked, abo: fz.checked }).then(function (r) { if (r.status !== 200) { pm.textContent = r.error || 'Das hat nicht geklappt.'; ps.disabled = false; } else load(); }); };
+        var la2 = el('label'); la2.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin-top:10px'; var fz = el('input'); fz.type = 'checkbox'; fz.checked = Boolean(p && p.abo); fz.style.cssText = 'width:auto;margin-top:3px'; la2.appendChild(fz); la2.appendChild(document.createTextNode('Danach automatisch Abo (Zahlungsdaten gleich am Anfang)')); pf.appendChild(la2);
         fu.min = 1; fu.max = 3650; fu.inputMode = 'numeric'; if (isNew) fu.placeholder = 'z. B. 30';
         var rw = el('div', '', 'row'); rw.appendChild(ps);
         if (!isNew && p.used > 0) {

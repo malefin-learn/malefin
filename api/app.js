@@ -60,6 +60,33 @@ async function promoRedeem(code) {
   }
   return null;
 }
+// Gutschein mit Abo danach (promo_codes.abo): Zahlungsdaten gleich am Anfang, free_days je Kind kostenlos, danach laeuft das Abo.
+// null = kein solcher Code (dann gilt der bisherige Weg), sonst { days } oder { err }
+async function aboCode(codeIn, familyId, bill) {
+  if (!/^[A-Z0-9_-]{3,40}$/.test(codeIn)) return null;
+  const [row] = await db(`promo_codes?code=eq.${codeIn}&select=*`);
+  if (!row?.abo || !row.free_days) return null;
+  const n = (bill?.abo?.[codeIn] || []).length;
+  if (n >= row.max_kids) return { err: `Mit diesem Gutscheincode sind bis zu ${row.max_kids} Kinder möglich.` };
+  const [fr] = await db(`families?id=eq.${familyId}&select=promo_code`);
+  if (!n && fr?.promo_code !== codeIn) { const pr = await promoLookup(codeIn); if (!pr.row) return { err: pr.err }; }
+  else if (!row.active) return { err: 'Dieser Gutscheincode ist nicht mehr gültig.' };
+  return { days: row.free_days, code: codeIn };
+}
+// Merkt sich je Familie, fuer welche Abos ein Gutschein genutzt wurde (bleibt auch, wenn ein Kind entfernt wird). Liefert Codes, die neu dazukamen.
+function aboMerk(bill) {
+  const neu = [];
+  for (const e of Object.values(bill.kids || {})) if (e.ac && e.sub) {
+    bill.abo = bill.abo || {}; const l = bill.abo[e.ac] = bill.abo[e.ac] || [];
+    if (!l.includes(e.sub)) { if (!l.length) neu.push(e.ac); l.push(e.sub); }
+  }
+  return neu;
+}
+async function aboZaehl(familyId, codes) {
+  if (!codes?.length) return;
+  try { const [fr] = await db(`families?id=eq.${familyId}&select=promo_code`); for (const c of codes) if (fr?.promo_code !== c) await promoRedeem(c); } catch (e) { console.error('abozaehl', e.message); }
+}
+const aboText = (d) => `Die ersten ${d} Tage sind kostenlos. Danach kostet das Abo 11,90 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).`;
 async function familyFor(user) {
   const find = async () => (await db(`families?owner_id=eq.${encodeURIComponent(user.id)}&select=id,blocked`))[0];
   let fam = await find();
@@ -247,7 +274,7 @@ async function stripe(method, path, params) {
   if (!r.ok) throw new Error(`stripe ${r.status} ${String(j.error?.message || '').slice(0, 200)}`);
   return j;
 }
-const billView = (state, free) => ({ on: billOn(), test: TEST_MODE, cap: TEST_MODE && !free ? TEST_MAX_KIDS : 0, kids: Object.fromEntries(Object.entries(state?._bill?.kids || {}).map(([id, e]) => [id, { st: e.st, end: e.end || null, trial: e.trial || null, cancel: Boolean(e.cancel) }])) });
+const billView = (state, free) => ({ on: billOn(), test: TEST_MODE, cap: TEST_MODE && !free ? TEST_MAX_KIDS : 0, kids: Object.fromEntries(Object.entries(state?._bill?.kids || {}).map(([id, e]) => [id, { st: e.st, end: e.end || null, trial: e.trial || null, cancel: Boolean(e.cancel), days: e.ad || null }])) });
 async function billSyncEntry(e) {
   if (!e.sub && e.chk) {
     const c = await stripe('GET', `checkout/sessions/${e.chk}`);
@@ -259,6 +286,7 @@ async function billSyncEntry(e) {
     const pe = x.current_period_end || x.items?.data?.[0]?.current_period_end;
     e.st = x.status; e.cancel = Boolean(x.cancel_at_period_end || x.cancel_at);
     e.end = pe ? new Date(pe * 1000).toISOString() : null; e.trial = x.trial_end ? new Date(x.trial_end * 1000).toISOString() : null;
+    if (x.metadata?.code) { e.ac = String(x.metadata.code); e.ad = Number(x.metadata.days) || null; }
   }
   e.t = Date.now();
 }
@@ -281,7 +309,7 @@ async function kidOk(familyId, bill, id) {
   let e = bill?.kids?.[id];
   if (!e) return true;
   if (e.sub && e.end && Date.parse(e.end) + 3600e3 < Date.now() && Date.now() - (e.t || 0) > 600_000) {
-    try { const r = await billPatch(familyId, async (b) => { if (b.kids[id]) await billSyncEntry(b.kids[id]); }); e = r?.bill?.kids?.[id] || e; } catch (err) { console.error('billfresh', err.message); }
+    try { const r = await billPatch(familyId, async (b) => { if (b.kids[id]) { await billSyncEntry(b.kids[id]); aboMerk(b); } }); e = r?.bill?.kids?.[id] || e; } catch (err) { console.error('billfresh', err.message); }
   }
   return billEntryOk(e);
 }
@@ -302,6 +330,7 @@ async function parentStart(familyId, session, owner) {
   const [row] = await db(`families?id=eq.${familyId}&select=state,state_version,promo_code,free_until,free_days,max_kids,owner_email`);
   const { _pw, _bill, ...shared } = row.state || {};
   const plan = row.promo_code ? { code: row.promo_code, until: row.free_until, days: row.free_days || null, maxKids: TEST_MODE && !isFreeAcct(row.owner_email) ? Math.min(TEST_MAX_KIDS, row.max_kids || TEST_MAX_KIDS) : (TEST_MODE ? 0 : row.max_kids) } : null;
+  if (plan?.days) { try { plan.abo = Boolean((await db(`promo_codes?code=eq.${plan.code}&select=*`))[0]?.abo); } catch (e) { console.error('planabo', e.message); } }
   return { role: 'eltern', session, version: row.state_version, state: row.state ? shared : undefined, pwSet: Object.keys(_pw || {}), pwLocked: Object.keys(_pw || {}).filter((id) => _pw[id]?.locked), plan, bill: billView(row.state, isFreeAcct(row.owner_email)), owner: owner !== false };
 }
 
@@ -583,6 +612,7 @@ export default async function handler(req, res) {
         const [old] = await db(`promo_codes?code=eq.${code}&select=code,free_until,free_days`);
         // Aeltere Codes mit festem Datum duerfen ohne Gratistage gespeichert werden und behalten ihr Datum
         if (!days && (!old || old.free_days)) return fail(400, 'Bitte die Anzahl der Gratistage angeben.');
+        if (days > 365 && data.abo === true) return fail(400, 'Mit anschließendem Abo sind höchstens 365 Gratistage möglich.');
         if (days && (!Number.isInteger(days) || days < 1 || days > 3650)) return fail(400, 'Bitte 1 bis 3650 Gratistage angeben.');
         if (!Number.isInteger(mk) || mk < 0 || mk > 20 || !Number.isInteger(mu) || mu < 1 || mu > 100000) return fail(400, 'Bitte gültige Zahlen für Kinder und Einlösungen angeben.');
         const from = String(data.valid_from || '');
@@ -590,7 +620,7 @@ export default async function handler(req, res) {
         // Bei Gratistagen ist free_until der letzte Tag, an dem der Code eingeloest werden kann
         const bis = String(data.valid_until || '');
         if (days && bis && (!/^\d{4}-\d{2}-\d{2}$/.test(bis) || Number.isNaN(Date.parse(bis)) || (from && bis < from))) return fail(400, 'Bitte bei „Einlösbar bis“ ein gültiges Datum nach „Gültig ab“ angeben.');
-        const vals = { valid_from: from || null, label: String(data.label || '').slice(0, 80), ...(days ? { free_days: days, free_until: bis || '2099-12-31' } : {}), max_kids: mk, max_uses: mu, active: data.active !== false, ...(data.resetUsed === true ? { used: 0 } : {}) };
+        const vals = { valid_from: from || null, label: String(data.label || '').slice(0, 80), ...(days ? { free_days: days, free_until: bis || '2099-12-31' } : {}), max_kids: mk, max_uses: mu, active: data.active !== false, ...(typeof data.abo === 'boolean' ? { abo: Boolean(data.abo && days) } : {}), ...(data.resetUsed === true ? { used: 0 } : {}) };
         if (old) await db(`promo_codes?code=eq.${code}`, 'PATCH', vals); else await db('promo_codes', 'POST', { code, ...vals });
         if (old) {
           await db(`families?promo_code=eq.${code}`, 'PATCH', { max_kids: mk });
@@ -755,6 +785,9 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         const codeIn = String(data.code || '').trim().toUpperCase().slice(0, 40);
         if (!codeIn) return fail(400, 'Bitte geben Sie einen Gutscheincode ein.');
         if (blocked('c:' + family.id)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
+        const ab = await aboCode(codeIn, family.id, row0?.state?._bill);
+        if (ab?.err) { if (!/bis zu/.test(ab.err)) failed('c:' + family.id); return fail(400, ab.err); }
+        if (ab) return res.status(200).json({ ok: true, abo: true, days: ab.days });
         const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,free_days,max_kids`);
         if (fr?.promo_code && fr.promo_code === codeIn) {
           const n = Object.values(row0?.state?._bill?.kids || {}).filter((e) => e.st === 'promo' && e.code === codeIn).length;
@@ -771,12 +804,16 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
       if (action === 'billSlotStart') {
         const home = SITES.includes(req.headers?.origin) ? req.headers.origin : SITES[0];
         const cust = row0?.state?._bill?.cust;
+        const slCode = String(data.code || '').trim().toUpperCase().slice(0, 40);
+        const ab = slCode ? await aboCode(slCode, family.id, row0?.state?._bill) : null;
+        if (slCode && !ab?.days) return fail(400, ab?.err || 'Diesen Gutscheincode kennen wir nicht.');
+        const tage = ab ? ab.days : 5;
         const c = await stripe('POST', 'checkout/sessions', {
           mode: 'subscription', ...(cust ? { customer: cust } : { customer_email: family.owner_email || undefined }), client_reference_id: family.id, locale: 'de', payment_method_collection: 'always',
           line_items: { 0: { price: process.env.STRIPE_PRICE_ID.trim(), quantity: 1 } },
-          subscription_data: { trial_period_days: 5, metadata: { family: family.id } },
+          subscription_data: { trial_period_days: tage, metadata: { family: family.id, ...(ab ? { code: ab.code, days: ab.days } : {}) } },
           success_url: `${home}/?bill=slot&cs={CHECKOUT_SESSION_ID}`, cancel_url: `${home}/?bill=cancel`,
-            custom_text: { submit: { message: 'Die ersten 5 Tage sind kostenlos. Danach kostet das Abo 11,90 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).' } },
+            custom_text: { submit: { message: aboText(tage) } },
         });
         return res.status(200).json({ url: c.url });
       }
@@ -788,7 +825,9 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         if (!row0?.state?.kids?.some((k) => k.id === kid)) return res.status(200).json({ wait: true });
         const r = await slotSession(family, row0, data.cs);
         if (!r?.sub) return fail(400, 'Die Zahlung wurde nicht gefunden oder ist schon für ein anderes Kind verwendet.');
-        const out = await billPatch(family.id, async (bill) => { bill.kids[kid] = { sub: r.sub, chk: String(data.cs), st: 'trialing' }; await billSyncEntry(bill.kids[kid]); });
+        let neuAbo = [];
+        const out = await billPatch(family.id, async (bill) => { bill.kids[kid] = { sub: r.sub, chk: String(data.cs), st: 'trialing' }; await billSyncEntry(bill.kids[kid]); neuAbo = aboMerk(bill); });
+        await aboZaehl(family.id, neuAbo);
         return res.status(200).json({ bill: billView({ _bill: out?.bill }, isFreeAcct(family.owner_email)) });
       }
       if (action === 'billStart') {
@@ -799,15 +838,19 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         if (entry.sub && BILL_OK.includes(entry.st)) return res.status(200).json({ already: true, bill: billView(row0.state, isFreeAcct(family.owner_email)) });
         const home = SITES.includes(req.headers?.origin) ? req.headers.origin : SITES[0];
         let url = null;
+        const slCode = String(data.code || '').trim().toUpperCase().slice(0, 40);
+        const ab = slCode ? await aboCode(slCode, family.id, row0.state._bill) : null;
+        if (slCode && !ab?.days) return fail(400, ab?.err || 'Diesen Gutscheincode kennen wir nicht.');
+        const tage = ab ? ab.days : 5;
         await billPatch(family.id, async (bill) => {
           const e = bill.kids[kid]; if (!e) return;
           if (!bill.cust) bill.cust = (await stripe('POST', 'customers', { email: family.owner_email || undefined, metadata: { family: family.id } })).id;
           const c = await stripe('POST', 'checkout/sessions', {
             mode: 'subscription', customer: bill.cust, client_reference_id: family.id, locale: 'de', payment_method_collection: 'always',
             line_items: { 0: { price: process.env.STRIPE_PRICE_ID.trim(), quantity: 1 } },
-            subscription_data: { trial_period_days: 5, metadata: { family: family.id, kid } },
+            subscription_data: { trial_period_days: tage, metadata: { family: family.id, kid, ...(ab ? { code: ab.code, days: ab.days } : {}) } },
             success_url: `${home}/?bill=ok`, cancel_url: `${home}/?bill=cancel`,
-            custom_text: { submit: { message: 'Die ersten 5 Tage sind kostenlos. Danach kostet das Abo 11,90 € pro Monat und kann jederzeit gekündigt werden. Mit der Buchung akzeptieren Sie die [AGB](https://www.malefin.de/agb.html) und die [Widerrufsbelehrung](https://www.malefin.de/widerruf.html).' } },
+            custom_text: { submit: { message: aboText(tage) } },
           });
           e.chk = c.id; url = c.url;
         });
@@ -821,6 +864,9 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         const codeIn = String(data.code || '').trim().toUpperCase().slice(0, 40);
         if (!codeIn) return fail(400, 'Bitte gib einen Gutscheincode ein.');
         if (blocked('c:' + family.id)) return fail(429, 'Zu viele Versuche. Bitte in 10 Minuten noch einmal.');
+        const ab = await aboCode(codeIn, family.id, row0.state._bill);
+        if (ab?.err) { if (!/bis zu/.test(ab.err)) failed('c:' + family.id); return fail(400, ab.err); }
+        if (ab) return res.status(200).json({ abo: true, days: ab.days });
         const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,free_days,max_kids`);
         let promoEnd = null, used = null;
         if (fr?.promo_code && fr.promo_code === codeIn) {
@@ -842,15 +888,18 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
         const r = await billPatch(family.id, async (bill) => { if (bill.kids[kid]) { bill.kids[kid] = { st: 'promo', end: promoEnd, code: used }; bill.codes = { ...(bill.codes || {}), [used]: promoEnd }; } });
         return res.status(200).json({ bill: billView({ _bill: r?.bill }, isFreeAcct(family.owner_email)) });
       }
+      let neuAbo = [];
       const r = await billPatch(family.id, async (bill) => {
         if (action === 'billSync') {
           for (const e of Object.values(bill.kids)) if ((e.sub || e.chk) && (data.force || Date.now() - (e.t || 0) > 60000)) { try { await billSyncEntry(e); } catch (err) { console.error('billsync', err.message); } }
+          neuAbo = aboMerk(bill);
           return;
         }
         const e = bill.kids[kid]; if (!e?.sub) return;
         await stripe('POST', `subscriptions/${e.sub}`, { cancel_at_period_end: action === 'billCancel' ? 'true' : 'false' });
         e.cancel = action === 'billCancel';
       });
+      await aboZaehl(family.id, neuAbo);
       return res.status(200).json({ bill: billView({ _bill: r?.bill }, isFreeAcct(family.owner_email)) });
     }
     if (action === 'putState') {
@@ -878,7 +927,8 @@ Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese Adresse.
           if (fresh.length) {
             const [fr] = await db(`families?id=eq.${family.id}&select=promo_code,free_until,free_days,max_kids`);
             const until = famUntil(fr);
-            const cap = fr?.promo_code && until >= today() ? fr.max_kids || 0 : 0;
+            const mitAbo = fr?.promo_code && fr.free_days ? Boolean((await db(`promo_codes?code=eq.${fr.promo_code}&select=*`))[0]?.abo) : false;
+            const cap = fr?.promo_code && !mitAbo && until >= today() ? fr.max_kids || 0 : 0;
             fresh.forEach((id) => {
               if (!(clean.kids.findIndex((k) => k.id === id) < cap)) bill.kids[id] = { st: 'pending' };
               else if (fr.free_days) { bill.kids[id] = { st: 'promo', end: until, code: fr.promo_code }; if (!fr.free_until) freeFrom = until; }
