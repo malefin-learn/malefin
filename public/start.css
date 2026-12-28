@@ -54,7 +54,7 @@ html{scroll-behavior:smooth}
 .sp-faq{max-width:720px}.sp-faq details{background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(11,23,48,.07);margin-bottom:10px;text-align:left}
 .sp-faq summary{cursor:pointer;padding:16px 18px;font-weight:700}.sp-faq details p{margin:0;padding:0 18px 16px;color:var(--muted)}.sp-faq a{color:#8a620f}
 .sp-end{text-align:center;padding:40px 20px 56px}
-.sp-foot{background:#0b1730;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:26px}.sp-foot a{color:#cdd6ea;text-decoration:none;font-size:14px}.sp-foot a.sp-vt{color:#fff;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.sp-foot{background:#0b1730;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:26px}.sp-foot a{color:#cdd6ea;text-decoration:none;font-size:14px}.sp-foot a.sp-vt{color:#fff}
 .sp-fade{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.sp-fade.in{opacity:1;transform:none}
 @keyframes spfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(3deg)}}
 @keyframes spdraw{from{stroke-dashoffset:130}to{stroke-dashoffset:0}}

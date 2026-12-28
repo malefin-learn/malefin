@@ -24,7 +24,7 @@ mark{background:#fbf0d4;padding:0 4px;border-radius:4px}.entwurf{border:2px dash
 .grid{display:grid;gap:14px}.grid .box{margin:0}.grid span{display:block;font-size:30px;margin-bottom:6px}
 .end{text-align:center;padding:40px 0 0}.end h2{margin:10px 0 4px}.end svg{overflow:visible}
 .btn{display:inline-block;border-radius:999px;background:linear-gradient(135deg,#f0cc7f,#d9a441);color:#0b1730;font-weight:700;padding:14px 26px;text-decoration:none;box-shadow:0 10px 24px rgba(176,128,28,.35)}
-.sp-foot{background:#0b1730;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:26px}.sp-foot a{color:#cdd6ea;text-decoration:none;font-size:14px}.sp-foot a.sp-vt{color:#fff;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.sp-foot{background:#0b1730;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:26px}.sp-foot a{color:#cdd6ea;text-decoration:none;font-size:14px}.sp-foot a.sp-vt{color:#fff}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
 @media(min-width:880px){.sp-top nav .sp-opt{display:inline}}
