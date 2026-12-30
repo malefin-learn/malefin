@@ -104,3 +104,4 @@ html{scroll-behavior:smooth}
 .testbanner[hidden]{display:none}
 
 .sp-insta{margin:16px 0 0}.sp-insta a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 26px;border:2px solid #e2b560;border-radius:999px;background:#fff;color:#0b1730;font-weight:700;text-decoration:none}.sp-insta a:hover{background:#fff7e0}.sp-insta a:focus-visible{outline:3px solid #0b1730;outline-offset:3px}
+.sp-insta img{display:block;width:24px;height:24px;flex:none}
