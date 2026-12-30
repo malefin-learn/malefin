@@ -102,3 +102,5 @@ html{scroll-behavior:smooth}
 .testbanner{background:#0b1730;color:#fdf1d6;text-align:center;font-weight:600;font-size:15px;line-height:1.35;padding:8px 16px}
 @media(max-width:600px){.testbanner{font-size:13px;padding:6px 12px}}
 .testbanner[hidden]{display:none}
+
+.sp-insta{margin:16px 0 0}.sp-insta a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 26px;border:2px solid #e2b560;border-radius:999px;background:#fff;color:#0b1730;font-weight:700;text-decoration:none}.sp-insta a:hover{background:#fff7e0}.sp-insta a:focus-visible{outline:3px solid #0b1730;outline-offset:3px}
