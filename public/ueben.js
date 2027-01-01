@@ -104,6 +104,12 @@
       mind(window.lvBuild(u, window.lvOf(u)), 1300).catch(function () {}).then(function () { w.ende(); if (w.da()) sp.apply(self, a); });
       return;
     }
+    // Noch einmal ueben: erst neue Fragen derselben Stufe bauen, wenn kaum noch unbekannte da sind
+    if (u && mode === 'ueben' && opt === true && !u.builtin && !window.PREVIEW && u.text && u.t !== 'Vokabelliste' && !window.uebResume(u) && window.uebDone(u) && window.snFresh(u, window.lvOf(u)) < 8 && (u.aufg || []).length < 220) {
+      var w3 = warte(u, 'Neue Aufgaben für dich');
+      mind(Promise.race([window.lvBuild(u, window.lvOf(u)), new Promise(function (_, x) { setTimeout(x, 60000); })]), 1300).catch(function () {}).then(function () { w3.ende(); if (w3.da()) sp.apply(self, a); });
+      return;
+    }
     var rs = window.KC && window.KC.rs;
     if (u && u.builtin && KL[u.id] && !window.PREVIEW && (u.aufg || []).length && !fest(u, window.lvOf(u)) && !(rs && rs.uid === u.id && rs.mode === mode)) {
       var w2 = warte(u, 'Deine Aufgaben kommen');

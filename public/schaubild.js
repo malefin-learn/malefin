@@ -327,15 +327,22 @@
   // ---- Anzeige auf der Lernkarte: ersetzt nur das Bild oben auf der ersten Seite ----
   var AK = { t: '', u: null };
   ['openLearn', 'openSum'].forEach(function (n) { huelle(n, function (o, a) { AK = { t: a[1] || '', u: null }; try { var c = window.findCard(a[0], a[1]); if (c && c.uid) AK.u = window.upById(c.uid); } catch (e) {} var r = o.apply(this, a); try { selbst(AK.u); } catch (e) {} return r; }); });
-  // Aeltere Karten bekommen ihr eigenes Schaubild beim ersten Oeffnen, einmal je Karte und Sitzung
-  var VERS = {}; function selbst(u) { if (!u || u.builtin || u.sb || u.sbX || !u.ai || u.t === 'Vokabelliste' || VERS[u.id] || window.PREVIEW || window.k6Bild(u.f, u.title, { mini: 1 })) return; VERS[u.id] = 1; window.mfSbKarte(window.KC, u); }
+  // Aeltere Karten bekommen ihr eigenes Schaubild: sofort beim Oeffnen, die uebrigen nach und nach im Hintergrund (hoechstens 4 je Besuch)
+  var VERS = {}; function fehlt(u) { return u && !u.builtin && !u.arch && !u.sb && !u.sbX && u.ai && u.t !== 'Vokabelliste' && !VERS[u.id] && !window.k6Bild(u.f, u.title, { mini: 1 }); }
+  function hole1(k, u) { VERS[u.id] = 1; return window.mfSbKarte(k, u).then(function (ok) { if (!ok) document.querySelectorAll('[data-sbu="' + u.id + '"] .sbwarte').forEach(function (e) { e.parentNode.textContent = ''; }); return ok; }); }
+  function selbst(u) { if (fehlt(u)) hole1(window.KC, u); }
+  var NR = 0; function nachholen() { var k = window.KC, u = k && NR < 4 && (k.up || []).filter(fehlt)[0]; if (!u) return; NR++; hole1(k, u).then(function () { setTimeout(nachholen, 1500); }); }
+  window.addEventListener('load', function () { var r; try { r = window.sessionStorage.getItem('mf-role'); } catch (e) {} if (r === 'kind') setTimeout(nachholen, 6000); });
+  huelle('openAsKid', function (o, a) { var r = o.apply(this, a); setTimeout(nachholen, 3000); return r; });
   huelle('mfKartenVorschau', function (o, a) { AK = { t: a[1] && a[1].title, u: a[1] }; return o.apply(this, a); });
   window.mfSbAkt = function () { return AK; };
+  function warte(d) { d.textContent = ''; d.removeAttribute('style'); d.className = 'sbrahmen'; d.hidden = false; var w = neu('div', '', 'sbwarte'); w.setAttribute('role', 'status'); w.appendChild(neu('i')); w.appendChild(neu('b', 'Dein Schaubild wird gerade gezeichnet')); w.appendChild(neu('p', 'Das dauert etwa eine halbe Minute. Du kannst schon lesen.')); d.appendChild(w); }
+  window.mfSbWarte = function (u, d) { if (u && LAUF[u.id]) { warte(d); return true; } return false; };
   function fuell(d, f, t, o) { var b = window.k6Bild(f, t, o); if (!b) return false; d.textContent = ''; d.removeAttribute('style'); d.removeAttribute('aria-hidden'); d.className = 'sbrahmen'; d.hidden = false; d.appendChild(b); return true; }
   huelle('scene', function (o, a) {
     var d = o.apply(this, a), ak = AK, f = a[0]; Promise.resolve().then(function () {
       var k = d.parentNode, h = k && k.querySelector('h3'); if (!h || k.closest('#play') || !/Worum geht|Das Wichtigste/.test(h.textContent)) return; var u = ak.u; if (u && u.id) d.setAttribute('data-sbu', u.id);
-      if (u && u.sbX && !u.sb) return; fuell(d, f, ak.t, { sb: u && u.sb });
+      if (u && u.sbX && !u.sb) return; if (!fuell(d, f, ak.t, { sb: u && u.sb }) && u && LAUF[u.id]) warte(d);
     }); return d;
   });
 })();
