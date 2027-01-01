@@ -39,7 +39,10 @@
   new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') text(m.target); else m.addedNodes.forEach(putz); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // 3. Statt bunter Bilder: ein sachliches Schaubild, wo es hilft, sonst nichts
-  function strahl() { return '<svg viewBox="0 0 420 150" role="img" aria-label="Zahlenstrahl von 0 bis 1 in Vierteln: ein Viertel und zwei Viertel ergeben drei Viertel"><path d="M30 16V110M120 16V110M210 16V110M300 16V110M390 16V110" stroke="#3a4a70"/><rect x="30" y="24" width="90" height="30" rx="4" fill="#e9b949"/><rect x="120" y="66" width="180" height="30" rx="4" fill="#fff"/><path d="M30 110H390" stroke="#fff" stroke-width="2"/><path d="M300 103V117" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/><g font-size="15" fill="#c3cce0" text-anchor="middle"><text x="30" y="138">0</text><text x="120" y="138">1/4</text><text x="210" y="138">2/4</text><text x="300" y="138" fill="#e9b949">3/4</text><text x="390" y="138">1</text></g></svg>'; }
+  function strahl() {
+    var x = function (n) { return 30 + 60 * n; }, g = '', t = ''; for (var i = 0; i < 7; i++) { g += 'M' + x(i) + ' 16V110'; t += '<text x="' + x(i) + '" y="138"' + (i === 5 ? ' fill="#e9b949"' : '') + '>' + (i % 6 ? i + '/6' : i / 6) + '</text>'; }
+    return '<svg viewBox="0 0 420 150" role="img" aria-label="Zahlenstrahl von 0 bis 1 in Sechsteln: ein Halb und ein Drittel ergeben fünf Sechstel"><path d="' + g + '" stroke="#3a4a70"/><rect x="30" y="22" width="180" height="32" rx="4" fill="#e9b949"/><rect x="210" y="64" width="120" height="32" rx="4" fill="#fff"/><g font-size="16" font-weight="600" fill="#0b1730" text-anchor="middle"><text x="120" y="44">1/2</text><text x="270" y="86">1/3</text></g><path d="M30 110H390" stroke="#fff" stroke-width="2"/><path d="M330 103V117" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/><g font-size="15" fill="#c3cce0" text-anchor="middle">' + t + '</g></svg>';
+  }
   var TIT = ''; ['openLearn', 'openSum'].forEach(function (n) { var o = window[n]; if (o) window[n] = function (f, x) { TIT = x || ''; return o.apply(this, arguments); }; });
   window.scene = function (f) {
     var d = neu('div', '', 'k6sz'); d.hidden = true;
