@@ -60,3 +60,19 @@ window.K6KARTEN = function (karte) {
       zu(1, [['go', 'went'], ['buy', 'bought'], ['see', 'saw']]), lue(1, 'We ___ a great film yesterday.', 'watched', ['watch', 'are watching']), wahl(2, 'Welche Verneinung ist richtig?', 'He didn’t come home.', ['He didn’t came home.', 'He not came home.']), wf(2, '„Did you saw the match?“ ist richtig.', false, 'Nach did steht die Grundform: Did you see the match?'), rei(2, 'Bilde eine Frage.', ['Where', 'did', 'you', 'spend', 'your holidays?']), frei(3, 'Setze ins simple past: They (take) the bus two hours ago. Schreibe nur das Verb.', 'took')])
   ];
 };
+// Beispiel-Klassenarbeiten fuer die Vorschau (dort ist die KI aus)
+window.K6ARBEIT = {
+  d6: [
+    { t: 'text', q: 'Beschreibe den Weg des Blutes durch den Lungenkreislauf. Nutze die Wörter Herzkammer, Lunge, Sauerstoff und Vorhof.', a: 'Die rechte Herzkammer pumpt sauerstoffarmes Blut in die Lunge. Dort nimmt es Sauerstoff auf und gibt Kohlenstoffdioxid ab. Danach fließt es in den linken Vorhof.', p: 4, z: 5 },
+    { t: 'luecke', q: 'Blutgefäße, die vom Herzen wegführen, heißen ___. Blutgefäße, die zum Herzen hinführen, heißen ___.', l: ['Arterien', 'Venen'], p: 2 },
+    { t: 'kurz', q: 'Nenne die Aufgabe der Herzscheidewand.', a: 'Sie trennt die rechte von der linken Herzhälfte.', alt: [], p: 2, z: 2 },
+    { t: 'rechnen', q: 'Jana zählt in 15 Sekunden 22 Pulsschläge. Berechne ihren Puls pro Minute.', a: '88', alt: ['88 Schläge'], p: 3, z: 3 },
+    { t: 'text', q: 'Erkläre, warum das Herz beim Rennen schneller schlägt.', a: 'Die Muskeln brauchen mehr Sauerstoff und Nährstoffe. Das Herz pumpt deshalb mehr Blut pro Minute.', p: 3, z: 4 },
+    { t: 'text', q: 'Tim behauptet: „Alle Arterien führen sauerstoffreiches Blut.“ Nimm Stellung und begründe.', a: 'Das stimmt nicht. Die Lungenarterie führt sauerstoffarmes Blut vom Herzen zur Lunge.', p: 4, z: 5 }],
+  d5: [
+    { t: 'kurz', q: 'Erkläre den Begriff Übertourismus in einem Satz.', a: 'In einen Ort kommen mehr Gäste, als er verkraftet.', alt: [], p: 2, z: 2 },
+    { t: 'text', q: 'Nenne zwei Vorteile und zwei Nachteile des Tourismus für einen Küstenort.', a: 'Vorteile: Einnahmen und Arbeitsplätze. Nachteile: hoher Wasserverbrauch und steigende Mieten.', p: 4, z: 5 },
+    { t: 'luecke', q: 'Nachhaltiger Tourismus berücksichtigt Umwelt, ___ und die Menschen vor Ort.', l: ['Wirtschaft'], p: 1 },
+    { t: 'text', q: 'Deine Familie plant eine Reise an die Ostsee. Mache zwei Vorschläge, wie sie umweltfreundlich reisen kann, und begründe sie.', a: 'Zum Beispiel mit der Bahn fahren, weil dabei weniger Treibhausgase entstehen, und vor Ort das Fahrrad nehmen.', p: 4, z: 5 },
+    { t: 'text', q: 'Ein Dorf möchte ein großes Hotel in den Dünen bauen. Schreibe eine kurze Stellungnahme mit einem Argument dafür, einem dagegen und deiner Meinung.', a: 'Dafür: neue Arbeitsplätze. Dagegen: Die Dünen und ihre Tiere verlieren Lebensraum. Die eigene Meinung ist begründet.', p: 6, z: 7 }]
+};
