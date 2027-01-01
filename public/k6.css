@@ -115,19 +115,9 @@
 @media screen{.k6 #play.pltest{border:0!important;background:none!important;padding:0!important;border-radius:0!important}.k6 #play.pltest .pbar i{background:var(--k6n)!important}.k6 #play.pltest .plh :is(span,b,i){letter-spacing:0}}
 @media screen{.k6 #kfach #fbadges{background:#fff;overflow:hidden}.k6 #fbadges .fb{box-shadow:0 0 0 1px var(--k6l)!important}}
 @media screen{.k6 .k6m img{display:block;height:48px;width:auto}@media(max-width:760px){.k6 .k6m img{height:42px}}}
-/* Schaubilder */
+/* Schaubilder: Grundregeln in schaubild.css, hier nur die Plaetze im neuen Look */
 @media screen{
 .k6 .kst .k6sz:not(:empty){padding:26px 20px}
-.k6bi{width:100%;color:#fff;font-family:Geist,system-ui,sans-serif;text-align:center}.k6bi .k6gr svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;max-height:none}.k6bi svg text{font-family:Geist,system-ui,sans-serif}
-.k6 .k6bi p{margin:10px auto 0;max-width:44ch;font-size:16px!important;line-height:1.45;color:#d5dcec}.k6 .k6bi .k6fo{font-size:22px!important;font-weight:600;color:#fff;letter-spacing:-.01em;max-width:none}.k6fo i{font-style:normal;color:#74aef8}.k6b-past .k6fo b{color:#e9b949}.k6 .k6bi .k6kl{font-size:14px!important;color:#aab6d0}
-.k6kn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}.k6kn button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:9px;border:1.5px solid #5a6b94;font:500 16px/42px Geist,system-ui,sans-serif;color:#fff}.k6kn button:hover{border-color:#fff}.k6kn button[aria-pressed=true]{background:#e9b949;border-color:#e9b949;color:#0b1730}.k6kn button:focus-visible,.k6bi .gr:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.k6le{display:flex;justify-content:center;gap:22px}.k6le i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
-.k6ba{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:12px;max-width:520px;margin:10px auto 0;text-align:left;font-size:15px}.k6ba b{display:block;height:10px;border-radius:5px;background:#24355f;overflow:hidden}.k6ba i{display:block;height:100%;border-radius:5px;transition:width .35s}.k6un .k6ba:first-child{margin-top:18px}
-.k6sl{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;max-width:520px;font-size:15px}.k6sl input{flex:1;min-width:0;height:44px;accent-color:#e9b949}
-.k6sa{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 8px;padding:10px 0}.k6sa>span{display:flex;flex-direction:column;gap:7px;border-top:4px solid var(--f);padding-top:9px}.k6sa b{font-size:21px;font-weight:600;letter-spacing:-.01em}.k6sa small{font-size:14px;color:var(--f)}
-.k6herz .fl{animation:k6fl 1.3s linear infinite}.k6herz .hz{transform-box:fill-box;transform-origin:50% 50%;animation:k6hz 1s ease-in-out infinite}.k6herz.sport .fl{animation-duration:.5s}.k6herz.sport .hz{animation-duration:.45s}
-@keyframes k6fl{to{stroke-dashoffset:-20.1}}@keyframes k6hz{0%,55%,100%{transform:scale(1)}20%{transform:scale(1.05)}}
-@media(prefers-reduced-motion:reduce){.k6herz .fl,.k6herz .hz{animation:none}}
 .k6bi.mini :is(.fl,.hz){animation:none}.k6fb .k6bi.mini :is(.fl,.hz){animation-name:k6fl}.k6fb .k6bi.mini .hz{animation:k6hz 1s ease-in-out infinite}.k6fb .k6bi.mini .fl{animation:k6fl 1.3s linear infinite}
 .k6fb .k6bi svg{max-height:280px;max-width:380px}.k6fb .k6bi{margin:auto}
 .k6 .rcard>.k6bi{box-sizing:border-box;width:calc(100% + 40px);margin:-20px -20px 12px;height:150px;background:#0b1730;border-radius:13px 13px 0 0;padding:14px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}.k6 .rcard>.k6bi svg{height:122px;width:100%}.k6 .rcard>.k6b-reise{padding:0}.k6 .rcard>.k6b-reise svg{height:150px;transform:scale(1.14)}
@@ -135,4 +125,3 @@
 .k6 #fach .kst summary{border:1.5px solid var(--k6l2)!important;background:#fff!important;border-radius:10px!important;font-weight:500!important}
 .k6fb .k6sa b{font-size:20px!important}
 }
-@media screen{.k6 .k6sl,.k6 .k6sl span{color:#fff!important;font-weight:500;margin-bottom:0}.k6 .k6sl span{margin:0}}

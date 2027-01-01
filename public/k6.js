@@ -29,12 +29,12 @@
   function bild(n) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', 20); s.setAttribute('height', 20); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'k6i'); var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', IC[n]); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', 1.8); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('stroke-linecap', 'round'); s.appendChild(p); return s; }
   function text(t) {
     var v = t.nodeValue; if (!v || !EMO.test(v)) { EMO.lastIndex = 0; return; } EMO.lastIndex = 0;
-    var p = t.parentNode, w = v.replace(EMO, '').replace(/^\s+(?=\S)/, '').replace(/ {2,}/g, ' '); if (!p || /SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)) return;
+    var p = t.parentNode; if (p && p.closest && p.closest('.k6bi')) return; var w = v.replace(EMO, '').replace(/^\s+(?=\S)/, '').replace(/ {2,}/g, ' '); if (!p || /SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)) return;
     if (!w.trim() && /[🔊🔈🔉]/u.test(v)) { t.nodeValue = ''; p.insertBefore(bild('ton'), t); return; }
     if (!w.trim() && /🔒/u.test(v)) { t.nodeValue = ''; p.insertBefore(bild('zu'), t); return; }
     t.nodeValue = w; if (!w.trim() && !p.textContent.trim() && !p.children.length && p.nodeName !== 'BUTTON') p.classList.add('k6leer');
   }
-  function putz(n) { if (n.nodeType === 3) return text(n); if (n.nodeType !== 1 || n.closest('#k6wahl')) return; var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), l = [], x; while ((x = w.nextNode())) l.push(x); l.forEach(text); }
+  function putz(n) { if (n.nodeType === 3) return text(n); if (n.nodeType !== 1 || n.closest('#k6wahl,.k6bi')) return; var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), l = [], x; while ((x = w.nextNode())) l.push(x); l.forEach(text); }
   putz(document.body);
   new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') text(m.target); else m.addedNodes.forEach(putz); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -42,7 +42,7 @@
   var TIT = ''; ['openLearn', 'openSum'].forEach(function (n) { var o = window[n]; if (o) window[n] = function (f, x) { TIT = x || ''; return o.apply(this, arguments); }; });
   window.scene = function (f) {
     var d = neu('div', '', 'k6sz'); d.hidden = true;
-    Promise.resolve().then(function () { var k = d.parentNode, h = k && k.querySelector('h3'); if (!h || k.closest('#play') || !/Worum|Wichtigste|Beispiel/.test(h.textContent)) return; var b = window.k6Bild(f, TIT, { bsp: /^Beispiel/.test(h.textContent.trim()) }); if (b) { d.hidden = false; d.appendChild(b); } });
+    var ak = window.mfSbAkt(); Promise.resolve().then(function () { var k = d.parentNode, h = k && k.querySelector('h3'); if (!h || k.closest('#play') || !/Worum|Wichtigste|Beispiel/.test(h.textContent)) return; var u = ak.u, x = /^Beispiel/.test(h.textContent.trim()); if (u && u.id && !x) d.setAttribute('data-sbu', u.id); if (u && u.sbX && !u.sb) return; var b = window.k6Bild(f, ak.t, { bsp: x, sb: u && u.sb }); if (b) { d.hidden = false; d.appendChild(b); } });
     return d;
   };
 
@@ -68,7 +68,7 @@
       var s = stand(u), c = neu('section', '', 'k6f'), a = neu('div', '', 'k6ft'), o = neu('ol'); a.appendChild(neu('span', u.f + (u.seen === false ? ', neu zugewiesen' : ', als Nächstes'), 'k6neu')); a.appendChild(neu('h2', u.title));
       [['Lesen', s.g, ''], ['Üben', s.u, s.n ? s.n + ' von ' + s.von + ' Aufgaben' : s.von && !s.u ? s.von + ' Aufgaben' : ''], ['Abschlusstest', s.t, '']].forEach(function (x, i, l) { var li = neu('li', '', x[1] ? 'fertig' : l.slice(0, i).every(function (y) { return y[1]; }) ? 'dran' : ''); li.appendChild(neu('b', x[0])); li.appendChild(neu('span', x[1] ? 'Fertig' : x[2])); o.appendChild(li); }); a.appendChild(o);
       a.appendChild(kn(!s.g ? 'Jetzt lesen' : !s.u ? (s.n ? 'Weiter üben' : 'Jetzt üben') : 'Zum Abschlusstest', function () { if (!s.g) { window.goFach(u.f); window.openLearn(u.f, u.title); } else window.startPlay(u.id, s.u ? 'check' : 'ueben'); }, 'btn')); c.appendChild(a);
-      var p = neu('div', '', 'k6fb'); var gb = window.k6Bild(u.f, u.title, { mini: 1 }); if (gb) p.appendChild(gb); else { var h = window.upCard(u, {}); p.appendChild(neu('span', 'Merksatz')); p.appendChild(neu('p', h.merk)); } c.appendChild(p); r.appendChild(c);
+      var p = neu('div', '', 'k6fb'); var gb = window.k6Bild(u.f, u.title, { mini: 1, sb: u.sb }); if (gb) p.appendChild(gb); else { var h = window.upCard(u, {}); p.appendChild(neu('span', 'Merksatz')); p.appendChild(neu('p', h.merk)); } c.appendChild(p); r.appendChild(c);
     }
     var e = (k.evs || []).filter(function (x) { var n = window.dayDiff(x.d); return n >= 0 && n <= 30; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; })[0];
     if (e) {
@@ -81,7 +81,7 @@
   var WORT = { 'Meine Reise': 'Deine Lernkarten', 'Tippe auf einen Schritt. Ganz in Ruhe, du kannst überall weitermachen.': 'Wähle einen Schritt aus. Du kannst jederzeit weitermachen.', 'Ich bin Vivi. Was möchtest du heute lernen? Tippe auf ein Thema oder schreib mir dein eigenes.': 'Neues Thema lernen? Wähle eins aus oder schreib dein eigenes.' };
   function worte(w) { w.querySelectorAll('h3.sub,p.muted,.vmsg').forEach(function (e) { var t = e.textContent.trim(); if (WORT[t]) e.textContent = WORT[t]; else if (/^Wir sind im Fach /.test(t)) e.textContent = 'Neues Thema in ' + (window.CF || 'diesem Fach'); }); }
   // Kleines Schaubild oben auf jeder Lernkarte der Fachseite
-  function karten() { document.querySelectorAll('#fach .rcard:not([data-k6b])').forEach(function (c) { var t = c.querySelector('.rtit'); if (!t || !window.CF) return; c.setAttribute('data-k6b', '1'); var b = window.k6Bild(window.CF, t.textContent, { mini: 1 }); if (b) c.insertBefore(b, c.firstChild); }); }
+  function karten() { document.querySelectorAll('#fach .rcard:not([data-k6b])').forEach(function (c) { var t = c.querySelector('.rtit'); if (!t || !window.CF) return; c.setAttribute('data-k6b', '1'); var kx = window.findCard(window.CF, t.textContent), ux = kx && kx.uid && window.upById(kx.uid), b = ux && ux.sbX && !ux.sb ? null : window.k6Bild(window.CF, t.textContent, { mini: 1, sb: ux && ux.sb }); if (b) c.insertBefore(b, c.firstChild); }); }
   new MutationObserver(function () { ['kind', 'fach'].forEach(function (i) { var w = $(i); if (w) worte(w); }); karten(); }).observe(document.body, { childList: true, subtree: true }); worte(document.body);
   nach('fachBadges', faecher); nach('tab', function (t) { if (t === 'k') uebersicht(); });
   // Fachseite: erst die Lernkarten, dann das neue Thema. Der Vivi-Kasten der Startseite wandert dafuer nur optisch (CSS order)

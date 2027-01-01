@@ -262,7 +262,7 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
 <link rel="stylesheet" href="/stil.css">
 <link rel="stylesheet" href="/elterndash.css">
 <link rel="stylesheet" href="/aktion.css">
-<script src="/zaehlung.js"></script><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
+<script src="/zaehlung.js"></script><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/schaubild.css"></head>
 <body>
 <div id="login-wrap">
   <header class="sp-top"><div class="sp-bar"><span class="brand"><img class="brandimg" src="/logo.svg" alt="Malefin" width="136" height="49"></span>
@@ -1324,7 +1324,7 @@ function genTopic(f,topic,b,m,cb,quiet){var K0=KC;topic=String(topic||'').replac
   return sm.json(q+esC(K0),{modelTier:'default'});}).then(function(a){if(a&&a.fehler)throw new Error('thema');var r=cleanAi(a);if(!r)throw new Error('empty');
   var it={id:'g'+Date.now(),seen:!quiet,by:'Malefin',f:f,t:'Thema',title:(r.title||topic).slice(0,60),name:'',size:0,ts:new Date().toISOString(),bild:r.bild,aufg:r.aufg,
    text:[r.wo.join(' '),r.merk].concat(r.bsp.map(function(x){return x.t+': '+x.s.join(' ');})).join('\n').slice(0,6000),ai:{wo:r.wo,merk:r.merk,bsp:r.bsp,st:r.st,kurz:r.kurz}};if(r.hilfe&&r.hilfe.length)it.hilfe=r.hilfe;
-  K0.up.unshift(it);if(!save()){K0.up.shift();throw new Error('full');}if(quiet){if(b){b.disabled=false;b.textContent=t0;}m.textContent='Fertig: Die Lernkarte „'+it.title+'“ liegt für '+K0.name+' im Fach '+f+' bereit.';if(cb)cb(true);return;}rebuildLern();var cd=(LERN[f]||[]).filter(function(c){return c.uid===it.id;})[0];fachRender();if(cd)openLearn(f,cd.k);})
+  K0.up.unshift(it);if(!save()){K0.up.shift();throw new Error('full');}try{if(window.mfSbKarte)mfSbKarte(K0,it);}catch(e){}if(quiet){if(b){b.disabled=false;b.textContent=t0;}m.textContent='Fertig: Die Lernkarte „'+it.title+'“ liegt für '+K0.name+' im Fach '+f+' bereit.';if(cb)cb(true);return;}rebuildLern();var cd=(LERN[f]||[]).filter(function(c){return c.uid===it.id;})[0];fachRender();if(cd)openLearn(f,cd.k);})
  .catch(function(e){if(cb)cb(false);if(b){b.disabled=false;b.textContent=t0;}m.textContent=e&&e.message==='nosample'?(quiet?'Das geht nur, wenn die KI eingeschaltet ist.':'Das kann Malefin nur, wenn die KI eingeschaltet ist. Bitte frag deine Eltern.'):e&&e.message==='thema'?'Dazu kann ich keine Lernkarte bauen. Schreibe ein Thema aus der Schule auf.':e&&e.message==='full'?(quiet?'Der Speicher ist voll.':'Der Speicher ist voll. Bitte frag deine Eltern.'):'Das hat gerade nicht geklappt. Versuch es später nochmal.';});}
 function upById(id){return (KC.up||[]).filter(function(x){return x.id===id;})[0];}
 function archU(c){var u=c&&c.uid&&upById(c.uid);return u&&u.arch?u:null;}
@@ -2481,6 +2481,7 @@ function upDetail(k,u,kids){var c=el('div','','card');c.appendChild(btn('← Zur
  function opt(icon,title,desc,fn){var b=el('button','','btn mute');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0';b.appendChild(el('b',icon+' '+title));b.appendChild(el('div',desc,'muted'));b.onclick=fn;c.appendChild(b);}
  opt('👁','Vorschau','So sieht '+k.name+' die Lernkarte.',function(){mfKartenVorschau(k,u);});
  if(!u.builtin){
+  if(window.mfSbKarte&&u.ai&&u.t!=='Vokabelliste')opt('🎨',u.sb?'Anderes Schaubild':'Schaubild erstellen','Malefin zeichnet ein bewegliches Bild zum Thema. Text, Aufgaben und Fortschritt bleiben unverändert.',function(){var b=this,d=b.lastChild;b.disabled=true;d.textContent='Malefin zeichnet. Das dauert etwa eine halbe Minute.';mfSbKarte(k,u,1).then(function(ok){b.disabled=false;d.textContent=ok?'Fertig. Sehen Sie es sich oben in der Vorschau an.':'Das hat gerade nicht geklappt. Bitte später noch einmal versuchen.';});});
   opt('✏️','Text ändern','Sätze, Beispiele und Stolpersteine korrigieren.',function(){UEDIT=u.id;eRender();});
   if(u.t!=='Vokabelliste')opt('➕','Neuen Stoff hinzufügen','Foto oder Stichworte ergänzen. Die Karte und der Fortschritt bleiben, es kommt nur Neues dazu.',function(){UADD={id:u.id,title:u.title};UFA=u.f;UKS=k.id;upDiscard();UDONE=null;UMSG='';ETAB='neu';eRender();window.scrollTo(0,0);});
   if(u.t!=='Vokabelliste'&&u.text)opt('🎯','Startstufe festlegen','Leicht, Mittel, Schwer oder Experte. Ohne Einstellung startet '+k.name+' bei Leicht.',function(){lvHost.hidden=!lvHost.hidden;if(!lvHost.hidden)lvDraw();});
@@ -2549,6 +2550,7 @@ document.addEventListener('visibilitychange',function(){if(KC)save();});window.a
 <script src="/malen.js"></script>
 <script src="/hilfe.js"></script>
 <script src="/vorschau.js"></script><script src="/elterndash.js"></script>
+<script src="/schaubild.js"></script><script src="/stimme.js"></script>
 <script src="/sync.js"></script>
 <script src="/neu.js"></script>
 <script src="/tour.js"></script>
