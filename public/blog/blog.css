@@ -1,0 +1,15 @@
+/* Blog: ergaenzt seite.css */
+.hero.bl h1{max-width:17em;margin:0 auto;font-size:clamp(28px,6.4vw,44px);overflow-wrap:break-word}.hero .von{margin:12px 0 0;color:#4d5c7a;font-size:15px}
+.art{max-width:680px;margin:0 auto;font-size:17px;line-height:1.65;overflow-wrap:break-word}
+.art h2{font-size:24px;margin:38px 0 10px}.art h3{font-size:18px;margin:24px 0 4px;line-height:1.3}.art p{margin:0 0 14px}.art ul,.art ol{margin:0 0 16px;padding-left:22px}.art li{margin:6px 0}
+.art .intro{font-size:19px;color:#33415f}
+.kurz{background:#fbf0d4;border-radius:20px;padding:16px 20px;margin:22px 0 28px}.kurz b{display:block;margin-bottom:4px}.kurz ul{margin:0}
+.merk{border-left:5px solid #d9a441;background:#fff;border-radius:0 16px 16px 0;padding:12px 18px;margin:20px 0;box-shadow:0 6px 18px rgba(11,23,48,.06)}.merk p{margin:0}
+.art table{border-collapse:collapse;width:100%;margin:6px 0 18px;font-size:16px}.art th,.art td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid #ecdfc0}.art th{background:#fbf0d4}
+.art details{background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(11,23,48,.07);margin:10px 0 18px}.art summary{cursor:pointer;padding:13px 18px;font-weight:700}.art details p,.art details ul{margin:0 18px 14px}
+.probe{background:#14264d;color:#fff;border-radius:26px;padding:26px 22px;text-align:center;margin:40px 0 28px}.probe h2{color:#f0c96a;margin:0 0 8px;font-size:23px}.probe .kl{font-size:14px;line-height:1.5;color:#cdd6ea;margin:14px 0 0}.probe .btn{box-shadow:none}
+.quell{font-size:14px;color:#4d5c7a;border-top:1px solid #ecdfc0;padding-top:14px;margin-top:30px}.quell li{margin:4px 0}
+.karten{display:grid;gap:14px}.karten a{display:block;background:#fff;border-radius:24px;padding:20px 22px;box-shadow:0 8px 26px rgba(11,23,48,.08);color:#0b1730;text-decoration:none}.karten a:hover h2,.karten a:hover h3{color:#8a620f}.karten h2,.karten h3{font-size:20px;margin:4px 0 6px;line-height:1.25;font-family:SpHead,system-ui,sans-serif}.karten p{margin:0;color:#4d5c7a}.karten small{color:#8a620f;font-weight:700}.karten .zu{display:inline-block;margin-top:10px;font-weight:700;color:#8a620f}
+.pfad{font-size:14px;margin:0 0 18px;color:#4d5c7a}
+a:focus-visible,summary:focus-visible{outline:3px solid #7fb3ff;outline-offset:3px}
+@media(min-width:620px){.karten{grid-template-columns:1fr 1fr}}
