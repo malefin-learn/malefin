@@ -49,7 +49,7 @@
 
   // 4. Kopfzeile mit Navigation
   function kopf(s, an) {
-    var t = $(s).querySelector('.topbar'); if (!t) return; var k = neu('div', '', 'k6k'), m = kn('', function () { start(); }, 'k6m'), n = neu('nav', '', 'k6n'), r = neu('div', '', 'k6r'); m.setAttribute('aria-label', 'Malefin, zur Übersicht'); m.appendChild(window.viviFace(32)); m.appendChild(neu('b', 'Malefin')); n.setAttribute('aria-label', 'Hauptmenü');
+    var t = $(s).querySelector('.topbar'); if (!t) return; var k = neu('div', '', 'k6k'), m = kn('', function () { start(); }, 'k6m'), n = neu('nav', '', 'k6n'), r = neu('div', '', 'k6r'); m.setAttribute('aria-label', 'Malefin, zur Übersicht'); var lo = new Image(136, 49); lo.src = '/logo.svg'; lo.alt = 'Malefin'; m.appendChild(lo); n.setAttribute('aria-label', 'Hauptmenü');
     [['Übersicht', start, 'k'], ['Fächer', function () { start(); zu('kfach'); }, 'f'], ['Stundenplan', function () { start(); var b = document.querySelector('#plan .calhead .kzu'); if (b && !b.hidden && b.getAttribute('aria-expanded') === 'false') b.click(); zu('plan'); }, 's']].forEach(function (x) { var b = kn(x[0], x[1]); if (x[2] === an) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
     r.appendChild(kn('Mein Profil', function () { window.tab('p'); })); r.appendChild(kn('Abmelden', function () { window.logout(); }, 'k6l')); k.appendChild(m); k.appendChild(n); k.appendChild(r); t.textContent = ''; t.appendChild(k);
   }

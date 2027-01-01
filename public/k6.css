@@ -114,3 +114,4 @@
 @media screen{.k6 #vbot:before,.k6 #vbot:after,.k6 .vbot:before,.k6 .vbot:after{display:none!important}}
 @media screen{.k6 #play.pltest{border:0!important;background:none!important;padding:0!important;border-radius:0!important}.k6 #play.pltest .pbar i{background:var(--k6n)!important}.k6 #play.pltest .plh :is(span,b,i){letter-spacing:0}}
 @media screen{.k6 #kfach #fbadges{background:#fff;overflow:hidden}.k6 #fbadges .fb{box-shadow:0 0 0 1px var(--k6l)!important}}
+@media screen{.k6 .k6m img{display:block;height:48px;width:auto}@media(max-width:760px){.k6 .k6m img{height:42px}}}
