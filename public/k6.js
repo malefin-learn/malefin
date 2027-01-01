@@ -1,5 +1,5 @@
 // Look fuer aeltere Kinder (ab Klasse 6). Nur Aussehen und Anordnung: alle Funktionen kommen unveraendert aus der App.
-// Wird bisher nur von der internen Vorschauseite geladen, nicht von der Startseite.
+// Wird von k6an.js geladen, sobald das angemeldete Kind in Klasse 6 oder hoeher ist.
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, app = $('app'); if (!app) return;
@@ -29,7 +29,7 @@
   function bild(n) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', 20); s.setAttribute('height', 20); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'k6i'); var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', IC[n]); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', 1.8); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('stroke-linecap', 'round'); s.appendChild(p); return s; }
   function text(t) {
     var v = t.nodeValue; if (!v || !EMO.test(v)) { EMO.lastIndex = 0; return; } EMO.lastIndex = 0;
-    var p = t.parentNode; if (p && p.closest && p.closest('.k6bi')) return; var w = v.replace(EMO, '').replace(/^\s+(?=\S)/, '').replace(/ {2,}/g, ' '); if (!p || /SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)) return;
+    var p = t.parentNode; if (p && p.closest && p.closest('.k6bi,.ka,.plq,.pa,.kst li,.kst details p,.demov')) return; var w = v.replace(EMO, '').replace(/^\s+(?=\S)/, '').replace(/ {2,}/g, ' '); if (!p || /SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)) return;
     if (!w.trim() && /[🔊🔈🔉]/u.test(v)) { t.nodeValue = ''; p.insertBefore(bild('ton'), t); return; }
     if (!w.trim() && /🔒/u.test(v)) { t.nodeValue = ''; p.insertBefore(bild('zu'), t); return; }
     t.nodeValue = w; if (!w.trim() && !p.textContent.trim() && !p.children.length && p.nodeName !== 'BUTTON') p.classList.add('k6leer');
@@ -50,7 +50,7 @@
   function kopf(s, an) {
     var t = $(s).querySelector('.topbar'); if (!t) return; var k = neu('div', '', 'k6k'), m = kn('', function () { start(); }, 'k6m'), n = neu('nav', '', 'k6n'), r = neu('div', '', 'k6r'); m.setAttribute('aria-label', 'Malefin, zur Übersicht'); var lo = new Image(136, 49); lo.src = '/logo.svg'; lo.alt = 'Malefin'; m.appendChild(lo); n.setAttribute('aria-label', 'Hauptmenü');
     [['Übersicht', start, 'k'], ['Fächer', function () { start(); zu('kfach'); }, 'f'], ['Stundenplan', function () { start(); var b = document.querySelector('#plan .calhead .kzu'); if (b && !b.hidden && b.getAttribute('aria-expanded') === 'false') b.click(); zu('plan'); }, 's']].forEach(function (x) { var b = kn(x[0], x[1]); if (x[2] === an) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
-    r.appendChild(kn('Mein Profil', function () { window.tab('p'); })); r.appendChild(kn('Abmelden', function () { window.logout(); }, 'k6l')); k.appendChild(m); k.appendChild(n); k.appendChild(r); t.textContent = ''; t.appendChild(k);
+    r.appendChild(kn('Mein Profil', function () { window.tab('p'); })); r.appendChild(window.PREVIEW && window.sessionStorage.getItem('mf-role') === 'eltern' ? kn('Zum Eltern-Bereich', function () { window.backParent(); }, 'k6l') : kn('Abmelden', function () { window.logout(); }, 'k6l')); k.appendChild(m); k.appendChild(n); k.appendChild(r); t.textContent = ''; t.appendChild(k);
   }
   function start() { window.stopSpeak && window.stopSpeak(); if (window.CF) window.backFach(); else window.tab('k'); }
   function zu(i) { var e = $(i); if (e) e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }

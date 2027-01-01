@@ -32,7 +32,7 @@
     return Promise.resolve(new Response(JSON.stringify(a), { status: st, headers: { 'Content-Type': 'application/json' } }));
   };
   echt('/?vorschau').then(function (r) { return r.text(); }).then(function (h) {
-    h = h.replace(/<script src="\/zaehlung\.js"><\/script>/, '').replace(/<link rel="canonical"[^>]*>/, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/<script src="\/(aktion|tour|start|startneu)\.js"><\/script>/g, '').replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive"><link rel="stylesheet" href="/k6.css"></head>').replace('</body>', '<script src="/k6.js"><\/script><script src="/k6wahl.js"><\/script></body>');
+    h = h.replace(/<script src="\/zaehlung\.js"><\/script>/, '').replace(/<link rel="canonical"[^>]*>/, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/<script src="\/(aktion|tour|start|startneu)\.js"><\/script>/g, '').replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive"></head>').replace('</body>', '<script src="/k6wahl.js"><\/script></body>');
     document.open(); document.write(h); document.close();
   }).catch(function () { document.getElementById('l').textContent = 'Die Vorschau konnte nicht geladen werden. Bitte neu laden.'; });
 })();

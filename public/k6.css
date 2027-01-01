@@ -125,3 +125,4 @@
 .k6 #fach .kst summary{border:1.5px solid var(--k6l2)!important;background:#fff!important;border-radius:10px!important;font-weight:500!important}
 .k6fb .k6sa b{font-size:20px!important}
 }
+@media screen{.k6 .pvbar{display:none!important}.k6 #play.kaan .kst{padding:0}.k6 .ka-erg h3{font-weight:600}.k6 .ka-b .btn{min-height:46px}}
