@@ -1,0 +1,16 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Malefin: Sicherung suchen</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;background:#fffdf8;color:#0b1730;max-width:620px;margin:0 auto;padding:28px 20px}h1{font-size:28px}li{margin:8px 0}button{background:#0b1730;color:#fff;border:0;border-radius:999px;padding:14px 26px;font:inherit;font-weight:700;cursor:pointer}</style></head><body>
+<h1>Sicherung auf diesem Gerät suchen</h1><p>Diese Seite liest nur, was Malefin in diesem Browser gespeichert hat. Sie verändert nichts und verschickt nichts.</p><div id="a" role="status"></div>
+<script>
+(function () {
+  var a = document.getElementById('a'), fund = {}, ul = document.createElement('ul');
+  [['L', function () { return localStorage; }], ['S', function () { return sessionStorage; }]].forEach(function (x) {
+    try { var s = x[1](); for (var i = 0; i < s.length; i++) { var k = s.key(i), v = s.getItem(k); if (!/^malefin-kids$|^mf-base$|^mf-incoming$|^vivent-/.test(k) || !v) continue; fund[x[0] + ':' + k] = v;
+      try { (JSON.parse(v).kids || []).forEach(function (c) { var n = (c.up || []).filter(function (u) { return !u.builtin; }), t = n.map(function (u) { return u.ts || ''; }).sort().pop(), li = document.createElement('li'); if (c.name === 'Mein Kind' && !n.length) return; li.textContent = c.name + ': ' + n.length + ' Lernkarten' + (t ? ', neueste vom ' + new Date(t).toLocaleDateString('de-DE') : ''); ul.appendChild(li); }); } catch (e) {} } } catch (e) {}
+  });
+  var p = document.createElement('p'); a.appendChild(p);
+  if (!ul.children.length) { p.textContent = 'Auf diesem Gerät wurde in diesem Browser keine Sicherung gefunden.'; return; }
+  p.textContent = 'Gefunden:'; a.appendChild(ul);
+  var b = document.createElement('button'); b.textContent = 'Sicherung herunterladen'; b.onclick = function () { var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(fund)], { type: 'application/json' })); l.download = 'Malefin-Sicherung.json'; document.body.appendChild(l); l.click(); l.remove(); }; a.appendChild(b);
+})();
+</script></body></html>

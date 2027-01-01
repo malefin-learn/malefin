@@ -13,13 +13,13 @@
       .then(function (r) { return r.json().then(function (j) { j.status = r.status; return j; }); });
   }
   function incoming(state) {
-    var cur = ''; try { cur = JSON.parse(localStorage.getItem('malefin-kids')).cur; } catch (e) {}
+    var cur = ''; try { cur = JSON.parse(sessionStorage.getItem('malefin-kids')).cur; } catch (e) {}
     sessionStorage.setItem('mf-incoming', state ? JSON.stringify(Object.assign({ cur: cur }, state)) : '');
   }
   function leave() {
     var c = sessionStorage.getItem('mf-code');
     if (c && c.indexOf('s-') === 0) fetch('/api/app', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c, action: 'logout', data: {} }) }).catch(function () {});
-    sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload(); }
+    sessionStorage.clear(); sessionStorage.removeItem('malefin-kids'); location.reload(); }
   window.logout = leave;
 
   // Lehrplan-Themen und Treffer vom Server (nur Lesen). Bei Fehlern kommt eine leere Antwort.
@@ -169,7 +169,7 @@
         m.textContent = 'Einen Moment ...';
         api('deleteAccount', { confirm: 'LÖSCHEN' }).then(function (j) {
           if (j.status !== 200) { m.textContent = j.error || 'Das hat nicht geklappt.'; return; }
-          sessionStorage.clear(); localStorage.removeItem('malefin-kids'); location.reload();
+          sessionStorage.clear(); sessionStorage.removeItem('malefin-kids'); location.reload();
         }).catch(function () { m.textContent = 'Keine Verbindung.'; });
       }, 'btn mute'));
       cur.appendChild(m);
@@ -476,9 +476,10 @@
     if (role === 'kind') return !$('kind').hidden && $('fokus').hidden;
     return !$('eltern').hidden && EM === 'all' && !EDIT;
   }
+  function leerKind(k) { return k.id === 'k1' && k.name === 'Mein Kind' && !(k.up || []).some(function (u) { return !u.builtin; }); }
   function sync() {
     if (busy) return; busy = true;
-    var mine = shared(localStorage.getItem('malefin-kids'));
+    var mine = shared(sessionStorage.getItem('malefin-kids'));
     var changed = mine !== undefined && mfStable(mine) !== mfStable(base);
     api('getState', { since: version }).then(function (j) {
       if (j.status === 401 || j.status === 423) return leave();
@@ -494,12 +495,16 @@
         return;
       }
       var send = function (server, v) {
+        // Der leere Platzhalter ersetzt niemals echte Kinder
+        if (server && server.kids && server.kids.some(function (k) { return !leerKind(k); }) && mine.kids.every(leerKind)) { stale = { state: server, version: v }; return; }
         var merged = server ? mfMerge(base, mine, server) : mine;
-        return api('putState', { version: v, state: merged }).then(function (p) {
+        var weg = []; try { weg = JSON.parse(sessionStorage.getItem('mf-weg') || '[]'); } catch (e) {}
+        return api('putState', { version: v, state: merged, weg: weg }).then(function (p) {
           if (p.status !== 200) return;
+          sessionStorage.removeItem('mf-weg');
           base = mine; try { sessionStorage.setItem('mf-base', JSON.stringify(mine)); } catch (e) { sessionStorage.removeItem('mf-base'); }
           version = p.version; sessionStorage.setItem('mf-version', version);
-          stale = mfStable(merged) !== mfStable(mine) ? { state: merged, version: version } : null;
+          stale = p.state ? { state: p.state, version: version } : mfStable(merged) !== mfStable(mine) ? { state: merged, version: version } : null;
         });
       };
       if (remoteNew) return send(j.state, j.version);

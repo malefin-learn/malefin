@@ -1261,7 +1261,14 @@ export default async function handler(req, res) {
       if (!Number.isInteger(version) || !state || !Array.isArray(state.kids) || !state.kids.length) return fail(400, 'Ungültiger Stand');
       const row = await load();
       if (row.state_version !== version) return fail(409, 'Bitte erneut versuchen');
-      let next; const gone = []; let freeFrom = null;
+      let next; const gone = []; let freeFrom = null, gerettet = false;
+      if (!kidId) {
+        // Kinder verschwinden nur, wenn die Eltern sie ausdruecklich entfernt haben. Fehlt eines ohne Auftrag, bleibt es erhalten
+        const leer = (k) => k.id === 'k1' && k.name === 'Mein Kind' && !(k.up || []).some((u) => !u.builtin);
+        const weg = new Set((Array.isArray(data.weg) ? data.weg : []).map(String));
+        const fehlt = (row.state?.kids || []).filter((k) => !leer(k) && !weg.has(k.id) && !state.kids.some((x) => x.id === k.id));
+        if (fehlt.length) { state.kids = [...state.kids.filter((k) => !leer(k)), ...fehlt]; gerettet = true; console.error('kinder behalten', family.id, fehlt.length); }
+      }
       if (kidId) {
         // Ein Kind darf nur sein eigenes Profil aendern
         const own = state.kids.find((k) => k.id === kidId);
@@ -1296,7 +1303,8 @@ export default async function handler(req, res) {
       if (!(await store(next, version))) return fail(409, 'Bitte erneut versuchen');
       if (freeFrom) await famStart(family.id, freeFrom).catch((e) => console.error('gratisstart', e.message));
       for (const e of gone) await billCancelSub(e);
-      return res.status(200).json({ version: version + 1 });
+      const { _pw: _p, _bill: _q, ...ganz } = next;
+      return res.status(200).json({ version: version + 1, ...(gerettet ? { state: ganz } : {}) });
     }
     if (action === 'setPassword') {
       if (role !== 'eltern') return fail(403, 'Nur für Eltern');

@@ -3,13 +3,19 @@
   var inc = sessionStorage.getItem('mf-incoming');
   if (inc !== null) {
     sessionStorage.removeItem('mf-incoming');
-    if (inc) localStorage.setItem('malefin-kids', inc); else localStorage.removeItem('malefin-kids');
+    if (inc) sessionStorage.setItem('malefin-kids', inc); else sessionStorage.removeItem('malefin-kids');
   } else if (!sessionStorage.getItem('mf-code')) {
-    localStorage.removeItem('malefin-kids');
+    sessionStorage.removeItem('malefin-kids');
+  } else if (!sessionStorage.getItem('malefin-kids')) {
+    // Kinderdaten fehlen in diesem Tab: letzten Serverstand nehmen oder neu laden lassen, nie mit dem Platzhalter weiterarbeiten
+    var b0 = sessionStorage.getItem('mf-base');
+    if (b0) sessionStorage.setItem('malefin-kids', b0); else sessionStorage.setItem('mf-version', '-1');
   }
+  // Frueher lagen die Kinderdaten fuer alle Tabs gemeinsam im Browser. Alte Reste entfernen, ausser der gesuchten Rettungskopie
+  try { var alt = localStorage.getItem('malefin-kids'); if (alt && !/k179698728846841|k1796987331292191/.test(alt)) localStorage.removeItem('malefin-kids'); } catch (e) {}
   // Letzter mit dem Server abgeglichener Stand, damit Loeschungen ein Neuladen ueberstehen
   if (inc !== null) try { sessionStorage.setItem('mf-base', inc); } catch (e) {}
-  window.MF_BASE = sessionStorage.getItem('mf-base') || localStorage.getItem('malefin-kids');
+  window.MF_BASE = sessionStorage.getItem('mf-base') || sessionStorage.getItem('malefin-kids');
   var downloads = { save: function (f) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(f.data); a.download = f.filename;

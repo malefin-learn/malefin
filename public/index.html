@@ -525,14 +525,14 @@ function normKid(k){(k.faecher||[]).forEach(addSubj);if(k.fe&&typeof k.fe==='obj
  k.H=(k.H||[]).filter(function(t){return t&&t.v===2;});k.PR=k.PR||{stufe:1};k.FD=k.FD||{n:[],z:[]};k.FD.n=k.FD.n||[];k.FD.z=k.FD.z||[];k.FD.s=k.FD.s||[];k.up=k.up||[];k.sm=(k.sm||[]).filter(function(x){return x&&x.uid;}).slice(0,200);k.pl=(k.pl||[]).filter(function(x){return x&&x.ts&&x.uid;}).slice(0,40);k.mem=(k.mem||[]).filter(function(x){return x&&x.id&&x.uid;}).slice(0,200);return k;}
 function kidById(id){return KIDS.filter(function(k){return k.id===id;})[0]||null;}
 function useKid(k){KC=k;tt=k.tt;books={};hw=k.hw;evs=k.evs;H=k.H;PR=k.PR;FD=k.FD;try{applyBes(k);}catch(e){}}
-function loadKids(){var d=null;try{d=JSON.parse(localStorage.getItem('malefin-kids')||'null');}catch(e){d=null;}
+function loadKids(){var d=null;try{d=JSON.parse(sessionStorage.getItem('malefin-kids')||'null');}catch(e){d=null;}
  if(d&&d.kids&&d.kids.length){KIDS=d.kids.map(normKid);useKid(kidById(d.cur)||KIDS[0]);return;}
  var h=[],p={stufe:1},f={n:[],z:[]};
  try{h=JSON.parse(localStorage.getItem('vivent-h')||'[]');}catch(e){h=[];}try{p=JSON.parse(localStorage.getItem('vivent-p')||'{"stufe":1}');}catch(e){p={stufe:1};}try{f=JSON.parse(localStorage.getItem('vivent-f')||'{"n":[],"z":[]}');}catch(e){f={n:[],z:[]};}
  KIDS=[normKid({id:'k1',name:'Mein Kind',klasse:3,alter:8,faecher:SUBJ.slice(0,8),tt:tt,books:books,hw:hw,evs:evs,H:h,PR:p,FD:f})];useKid(KIDS[0]);}
 var LASTSAVE=null,RDOPEN=false;
-function save(){try{syncKids();}catch(e){}try{var j=JSON.stringify({cur:KC.id,kids:KIDS.map(function(k){var c={},x;for(x in k)c[x]=k[x];c.H=k.H.slice(0,20);return c;})});localStorage.setItem('malefin-kids',j);LASTSAVE=j;return true;}catch(e){return false;}}
-function syncKids(){var j=null;try{j=localStorage.getItem('malefin-kids');}catch(e){return;}if(!j||j===LASTSAVE)return;LASTSAVE=j;var d=null;try{d=JSON.parse(j);}catch(e){return;}if(!d||!d.kids||!KIDS.length)return;var ch=false;
+function save(){try{syncKids();}catch(e){}try{var j=JSON.stringify({cur:KC.id,kids:KIDS.map(function(k){var c={},x;for(x in k)c[x]=k[x];c.H=k.H.slice(0,20);return c;})});sessionStorage.setItem('malefin-kids',j);LASTSAVE=j;return true;}catch(e){return false;}}
+function syncKids(){var j=null;try{j=sessionStorage.getItem('malefin-kids');}catch(e){return;}if(!j||j===LASTSAVE)return;LASTSAVE=j;var d=null;try{d=JSON.parse(j);}catch(e){return;}if(!d||!d.kids||!KIDS.length)return;var ch=false;
  d.kids.forEach(function(sk){var k=kidById(sk.id);if(!k){KIDS.push(normKid(sk));ch=true;return;}var inc=normKid({up:sk.up}).up;inc.slice().reverse().forEach(function(u){if(!u.builtin&&!k.up.some(function(x){return x.id===u.id;})){k.up.unshift(u);ch=true;}});});
  if(!ch)return;try{rebuildLern();var fbd=document.getElementById('fbadges');if(fbd&&fbd.offsetParent!==null)fachBadges();if(CF)fachRender();}catch(e){}}
 setInterval(function(){try{syncKids();}catch(e){}},1500);window.addEventListener('storage',function(e){if(e.key==='malefin-kids')try{syncKids();}catch(x){}});window.addEventListener('focus',function(){try{syncKids();}catch(e){}});
@@ -1890,7 +1890,7 @@ function eAll(bd){bd.appendChild(el('h2',ROLE==='l'?'Meine Lernenden':'Meine Kin
   c2.appendChild(el('p','Aktuell Stufe '+k.PR.stufe+' von 3 ('+LN[k.PR.stufe-1]+'). Aufstieg beim kurzen Test ab 31 von 32 Punkten, beim ausführlichen ab 62 von 64. Malefin wählt die passende Stufe selbst aus. Üben ist für '+k.name+' immer freiwillig.','muted'));bd.appendChild(c2);
   bd.appendChild(memCard(k));
   bd.appendChild(wochenCard(k));var v=el('div','','card');v.appendChild(el('h2','Verlauf von '+k.name));v.firstChild.style.marginTop='0';v.appendChild(verlauf([k],false));bd.appendChild(v);}
-function removeKid(k){if(KIDS.length<2)return;try{syncKids();}catch(e){}var nm=k.name,wasCur=KC===k;KIDS.splice(KIDS.indexOf(k),1);if(wasCur){useKid(KIDS[0]);setKid(KIDS[0].id);}else save();EM='all';EMSG=nm+' wurde entfernt.';lkFill();eRender();}
+function removeKid(k){if(KIDS.length<2)return;try{syncKids();}catch(e){}var nm=k.name,wasCur=KC===k;KIDS.splice(KIDS.indexOf(k),1);try{var wg=JSON.parse(sessionStorage.getItem('mf-weg')||'[]');wg.push(k.id);sessionStorage.setItem('mf-weg',JSON.stringify(wg));}catch(e){}if(wasCur){useKid(KIDS[0]);setKid(KIDS[0].id);}else save();EM='all';EMSG=nm+' wurde entfernt.';lkFill();eRender();}
 function kidForm(){var k=EDIT==='new'?null:kidById(EDIT),c=el('div','','card'),i;c.appendChild(el('h2',k?'Kind und Stundenplan bearbeiten':'Kind hinzufügen'));c.firstChild.style.marginTop='0';
  c.appendChild(el('label','Name (Vorname oder Spitzname)'));var n=document.createElement('input');n.type='text';n.maxLength=30;n.id='kn';n.value=k?k.name:'';n.autocomplete='off';c.appendChild(n);
  var kpw=null;

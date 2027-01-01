@@ -68,13 +68,23 @@
     var duo = tmp.querySelector('.eduo'); if (duo && duo.childNodes.length) { var d = klapp('set', '⚙️ Einstellungen', 'Zweites Elternteil, Abo, Kündigung, Hilfe', true); d.classList.add('edlin'); d.appendChild(duo); bd.appendChild(d); }
   };
 
+  // Vivis Augen folgen Maus und Finger
+  function augen(f) {
+    var a = f.querySelector('.eyes'); if (!a) return;
+    document.addEventListener('pointermove', function g(e) {
+      if (!f.isConnected) return document.removeEventListener('pointermove', g);
+      var r = f.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, n = Math.hypot(x, y) || 1, s = Math.min(1, n / 120);
+      a.style.transform = 'translate(' + (x / n * 3 * s).toFixed(2) + 'px,' + (y / n * 2.5 * s).toFixed(2) + 'px)';
+    }, { passive: true });
+  }
+
   // Noch kein Kind: freundlicher Start statt leerer Seite
   function leer(bd, nb) {
     var h = neu('section', '', 'edst'), l = neu('div', '', 'g'), pl = window.mfPlan && window.mfPlan(), code = pl && pl.abo ? pl.code : !pl && window.mfAktionCode ? window.mfAktionCode() : '';
     l.appendChild(neu('h1', 'Schön, dass Sie da sind!')); l.appendChild(neu('p', 'Legen Sie Ihr Kind an, dann geht es los. Ein Vorname oder Spitzname genügt.'));
     nb.className = 'btn'; nb.textContent = '+ Kind hinzufügen'; nb.addEventListener('click', function () { setTimeout(function () { if (window.EDIT === 'new') window.scrollTo(0, 0); }, 0); }); l.appendChild(nb);
     if (code) l.appendChild(neu('p', '🎁 Ihr Code ' + code + ' steht dort schon bereit: ' + (pl && pl.days || 10) + ' Tage kostenlos.', 'edgut')); h.appendChild(l);
-    var v = neu('div', '', 'edvi'); v.appendChild(neu('p', 'Ich bin Vivi. Wen darf ich kennenlernen?')); v.appendChild(window.viviFace(150, 'grin')); h.appendChild(v); bd.appendChild(h);
+    var v = neu('div', '', 'edvi'); v.appendChild(neu('p', 'Ich bin Vivi. Wen darf ich kennenlernen?')); var vf = window.viviFace(150, 'grin'); vf.classList.add('edlebt'); v.appendChild(vf); h.appendChild(v); augen(vf); bd.appendChild(h);
     var r = neu('div', '', 'edzwei'), a = neu('section'), o = neu('ol', '', 'edsch'); a.appendChild(neu('h2', 'So geht es weiter'));
     [['Kind anlegen', 'Name, Klasse und Bundesland. Den Stundenplan können Sie gleich mit eintragen.'], ['Lernkarte erstellen', 'Ein Thema, ein Foto vom Heft oder ein Stichwort genügt.'], ['Ihr Kind übt', 'Es meldet sich mit Spitzname und Passwort an, und Vivi hilft.']].forEach(function (x) { var i = neu('li'), d = neu('div'); d.appendChild(neu('b', x[0])); d.appendChild(neu('span', x[1])); i.appendChild(d); o.appendChild(i); }); a.appendChild(o); r.appendChild(a);
     var b = neu('section', '', 'edbsp'), k = neu('div', '', 'edkid'), h2 = neu('div', '', 'edkopf'); b.appendChild(neu('h2', 'Das sehen Sie bald hier'));
