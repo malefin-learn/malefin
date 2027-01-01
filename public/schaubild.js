@@ -172,6 +172,7 @@
     var l = o.formen, b = neu('div', '', 'k6fm'), e = neu('span', '', 'em'), f = neu('p', '', 'k6fo'), h = neu('p'); b.appendChild(e); b.appendChild(f); b.appendChild(h); d.appendChild(b);
     function z(i) { e.textContent = l[i].b || ''; e.hidden = !l[i].b; f.textContent = l[i].w; h.textContent = l[i].t || ''; } z(0); if (!o.mini) d.appendChild(knoepfe(l.map(function (x) { return x.n; }), 0, z)); else h.remove();
   };
+  A.karte = function (d, o) { window.mfKarte(d, o); };
   // Stationen: im Kreis oder als Kette. Antippen zeigt die Erklaerung, "Weiter" wandert.
   A.kreislauf = A.ablauf = function (d, o) {
     var S = o.st, n = S.length, kr = o.typ === 'kreislauf', i = 0, r = neu('div', '', kr ? 'k6kr' : 'k6ab'), bs = [];
@@ -216,6 +217,7 @@
     if (!a || typeof a !== 'object') return null; var t = kurz(a.typ, 14), o = { typ: t, titel: kurz(a.titel, 60) }, x, y, l;
     if (t === 'szene') { o.szene = kurz(a.szene, 20); return SZ[o.szene] ? o : null; }
     if (t === 'winkel') return o;
+    if (t === 'karte') return window.mfKartePruef ? window.mfKartePruef(a) : null;
     if (t === 'pizza') { o.n = ganz(a.n, 2, 8); o.z = ganz(a.z, 1, 8); return [2, 3, 4, 6, 8].indexOf(o.n) >= 0 && o.z && o.z <= o.n ? o : null; }
     if (t === 'bruch') { o.auf = liste(a.aufgaben, 3).map(function (q) { q = liste(q, 4).map(function (v) { return ganz(v, 1, 12); }); if (q.length < 4 || q.indexOf(null) >= 0) return null; var n = q[1] * q[3] / ggt(q[1], q[3]); return n <= 12 && q[0] / q[1] + q[2] / q[3] <= 1 ? q.concat(n) : null; }).filter(Boolean); return o.auf.length ? o : null; }
     if (t === 'malfeld' || t === 'dezimalfeld') { o.a = ganz(a.a, 1, 10); o.b = ganz(a.b, 1, 10); return o.a && o.b ? o : null; }
@@ -252,7 +254,7 @@
 
   // ---- Fertige Lernkarten und eindeutige Titel: passendes Schaubild ohne KI ----
   function st(b, w, t) { return { b: b, w: w, t: t }; }
-  var D = { M: { Mathe: 1 }, D: { Deutsch: 1 }, S: { Sachkunde: 1, Sachunterricht: 1, NaWi: 1, GeWi: 1, Biologie: 1, Physik: 1, Geografie: 1 }, E: { Englisch: 1 } };
+  var D = { M: { Mathe: 1 }, D: { Deutsch: 1 }, S: { Sachkunde: 1, Sachunterricht: 1, NaWi: 1, GeWi: 1, Biologie: 1, Physik: 1, Geografie: 1, Geographie: 1, Erdkunde: 1 }, E: { Englisch: 1 } };
   var W1 = [
     ['M', /(br[uü]ch).*(addi|subtra|plus|minus|rechn)|(addi|subtra|rechn).*br[uü]ch/i, { art: 'bruch' }], ['M', /br[uü]ch(e|rechnung| verstehen|teile)?\b|bruchteil/i, { art: 'pizza', n: 4, z: 1 }],
     ['M', /winkel/i, { art: 'winkel' }], ['M', /dezimal/i, { art: 'feld' }], ['M', /uhrzeit|\buhr\b/i, { art: 'uhr', h: 3, m: 15 }], ['M', /geld|euro und cent/i, { art: 'geld', cent: 365 }],
@@ -268,6 +270,7 @@
     ['S', /wasserkreislauf|kreislauf des wassers/i, { sz: 'wasserkreislauf' }], ['S', /stromkreis/i, { sz: 'stromkreis' }], ['S', /herz|blutkreislauf/i, { sz: 'herz' }], ['S', /touris/i, { sz: 'tourismus' }], ['S', /aggregat|eis, wasser|schmelzen|verdampfen/i, { sz: 'aggregat' }], ['S', /tag und nacht/i, { sz: 'tagnacht' }], ['S', /(pflanze|samen|blume).*(wachs|keim|entwick)|keimung/i, { sz: 'pflanze' }],
     ['S', /jahreszeit/i, { art: 'kreislauf', typ: 'kreislauf', mitte: '🌍', st: [st('🌷', 'Frühling', 'Es wird wärmer. Pflanzen wachsen und Blumen blühen.'), st('☀️', 'Sommer', 'Die Tage sind lang und warm.'), st('🍂', 'Herbst', 'Die Blätter werden bunt und fallen ab.'), st('❄️', 'Winter', 'Die Tage sind kurz. Es ist kalt und manchmal schneit es.')] }],
     ['S', /schmetterling|raupe/i, { art: 'kreislauf', typ: 'kreislauf', mitte: '🌿', st: [st('🥚', 'Ei', 'Der Schmetterling legt winzige Eier auf ein Blatt.'), st('🐛', 'Raupe', 'Die Raupe frisst viele Blätter und wird groß.'), st('🌰', 'Puppe', 'In der Puppe verwandelt sich die Raupe.'), st('🦋', 'Schmetterling', 'Der Schmetterling schlüpft und fliegt davon.')] }],
+    ['S', /bundesl[aä]nd|landeshauptst/i, { art: 'karte', karte: 'deutschland' }], ['S', /nachbarl[aä]nd|nachbarstaat/i, { art: 'karte', karte: 'nachbarn' }], ['S', /europa.*(l[aä]nder|staaten|hauptst)|(l[aä]nder|staaten|hauptst).*europa/i, { art: 'karte', karte: 'europa' }], ['S', /kontinent|erdteil|ozean/i, { art: 'karte', karte: 'welt' }], ['S', /flüsse.*deutsch|deutsch.*flüsse/i, { art: 'karte', karte: 'deutschland', fluesse: true }],
     ['E', /simple past/i, { art: 'past' }]
   ];
   function bau(a, o, titel) { var d = neu('div', '', 'k6bi k6b-' + a + (o.mini ? ' mini' : '')); A[a](d, o); if (!d.firstChild) return null; if (o.mini) d.setAttribute('aria-hidden', 'true'); return d; }
@@ -300,6 +303,7 @@
       + '{"typ":"pizza","n":2|3|4|6|8,"z":Zähler} Bruch als Teil eines Ganzen\n{"typ":"bruch","aufgaben":[[Zähler1,Nenner1,Zähler2,Nenner2]]} 1 bis 3 Additionen, Summe höchstens 1, gemeinsamer Nenner höchstens 12\n{"typ":"malfeld","a":1-10,"b":1-10} Malaufgabe als Punktefeld\n{"typ":"dezimalfeld","a":1-10,"b":1-10} zeigt a Zehntel mal b Zehntel\n{"typ":"strahl","von":0,"bis":100,"start":30,"schritt":10} Zahlenstrahl für Plus, Minus, Zahlenfolgen, Vielfache\n{"typ":"stellenwert","zahl":1-9999}\n{"typ":"uhr","h":0-23,"m":0-55}\n{"typ":"geld","cent":1-2000} Betrag mit Münzen legen\n{"typ":"rechteck","l":1-12,"b":1-7,"einheit":"cm"} Umfang und Fläche\n{"typ":"winkel"} Winkelsumme im Dreieck\n{"typ":"balken","einheit":"...","werte":[["Name",Zahl]]} 2 bis 6 Werte, nur wenn es auf der Karte um Diagramme oder den Vergleich gezählter Daten geht\n'
       + '{"typ":"silben","woerter":["Ba-na-ne"]}\n{"typ":"satz","saetze":[[["Der Hund","Subjekt"],["bellt.","Prädikat"]]]} 1 bis 3 Sätze, in Teile zerlegt und benannt (Satzglieder, Wortarten, wörtliche Rede)\n{"typ":"formen","formen":[{"n":Name auf dem Knopf,"w":Beispiel,"t":kurze Erklärung,"b":Emoji}]} 2 bis 6 Formen zum Umschalten (Zeitformen, Steigerung, Einzahl und Mehrzahl, englische Sätze)\n'
       + '{"typ":"kreislauf","mitte":Emoji,"stationen":[{"b":Emoji,"w":höchstens 3 Wörter,"t":1 bis 2 Sätze}]} 3 bis 6 Stationen, die sich wirklich wiederholen\n{"typ":"ablauf","stationen":[wie oben]} Reihenfolge mit Anfang und Ende, auch Zeitleiste\n{"typ":"vergleich","spalten":[{"b":Emoji,"w":Name,"punkte":[2 bis 4 kurze Aussagen, die nur zu dieser Seite passen]}]} genau 2 Spalten\n'
+      + '{"typ":"karte","karte":"europa|nachbarn|deutschland|welt","orte":[deutsche Namen der Länder, Bundesländer, Kontinente, Ozeane oder Flüsse aus der Lernkarte, leer für alle],"fluesse":true nur wenn es um Flüsse geht} echte Landkarte zum Antippen: Länder und Hauptstädte Europas, Nachbarländer Deutschlands, Bundesländer mit Landeshauptstädten, Kontinente und Ozeane. Nimm sie immer, wenn das Kind lernen soll, wo etwas liegt. Zeichne Landkarten nie selbst.\n'
       + '{"typ":"zeichnung","titel":"...","svg":"<svg viewBox=\'0 0 400 260\'>...</svg>","punkte":[{"x":Zahl,"y":Zahl,"w":Name,"t":1 bis 2 Sätze}]} eine echte farbige Zeichnung mit 2 bis 7 Stellen zum Antippen, oder statt "punkte" "stufen":[{"w":Name,"t":1 bis 2 Sätze}] mit 2 bis 6 Zuständen, zwischen denen das Kind wechselt (vorher und nachher, Wachsen, wärmer werden)\n'
       + 'Regeln: In Mathe und Deutsch nimm eine der festen Arten, wenn eine genau passt. In Sachkunde, NaWi, GeWi und allen anderen Fächern nimm meistens "zeichnung", denn das Kind soll die Sache sehen. Regeln für die Zeichnung: Attribute in einfachen Anführungszeichen, nur svg, g, path, circle, ellipse, rect, line, polyline, polygon, text. Kein style, class, id, Verlauf oder Link. '
       + 'WICHTIG: Tiere, Menschen, Pflanzen, Essen, Fahrzeuge und Gegenstände setzt du als großes Emoji ein, zum Beispiel <text x=\'120\' y=\'190\' font-size=\'64\' text-anchor=\'middle\'>🦔</text>. Baue sie niemals aus Kreisen und Ellipsen nach. Gibt es kein passendes Emoji, zeichne das Teil sorgfältig mit path. Wichtige Emojis sind 50 bis 90 groß, weiter entfernte 24 bis 40. Umgebung, Querschnitte, Aufbau, Wege, Pfeile, Gefäße und Messgeräte zeichnest du mit Formen. '

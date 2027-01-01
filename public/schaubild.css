@@ -36,3 +36,4 @@
 .sbgr .demob{max-width:760px!important}.sbgr .sbrahmen{margin:14px 0 0}.sbgr .plh{gap:12px;align-items:center}
 @media(max-width:520px){#app .sbklein{width:84px}.sbkb{height:56px}.sbkb .k6bi svg{max-height:56px!important}.sbgr .demob{padding:14px!important}}
 .sbkb .k6kr{width:62px}@media(max-width:520px){.sbkb .k6kr{width:46px}.sbkb .k6kr .st{width:16px;height:16px;margin:-8px 0 0 -8px;font-size:8px}}
+.mfk svg{border-radius:12px}.mfk svg [data-i],.mfk svg [data-f]{transition:fill .2s}.mfk .pu{width:36px;height:36px;margin:-18px 0 0 -18px}.sbkb .mfk{width:100%}
