@@ -42,7 +42,7 @@
   var TIT = ''; ['openLearn', 'openSum'].forEach(function (n) { var o = window[n]; if (o) window[n] = function (f, x) { TIT = x || ''; return o.apply(this, arguments); }; });
   window.scene = function (f) {
     var d = neu('div', '', 'k6sz'); d.hidden = true;
-    var ak = window.mfSbAkt(); Promise.resolve().then(function () { var k = d.parentNode, h = k && k.querySelector('h3'); if (!h || k.closest('#play') || !/Worum|Wichtigste|Beispiel/.test(h.textContent)) return; var u = ak.u, x = /^Beispiel/.test(h.textContent.trim()); if (u && u.id && !x) d.setAttribute('data-sbu', u.id); if (u && u.sbX && !u.sb) return; if (!x && u && !(u.sb && u.sb.v) && window.mfSbWarte(u, d)) return; var b = window.k6Bild(f, ak.t, { bsp: x, sb: u && u.sb }); if (b) { d.hidden = false; d.appendChild(b); } else if (!x) window.mfSbWarte(u, d); });
+    var ak = window.mfSbAkt(); Promise.resolve().then(function () { var k = d.parentNode, h = k && k.querySelector('h3'); if (!h || k.closest('#play') || !/Worum|Wichtigste|Beispiel/.test(h.textContent)) return; var u = ak.u, x = /^Beispiel/.test(h.textContent.trim()); if (u && u.id && !x) d.setAttribute('data-sbu', u.id); if (u && u.sbX && !u.sb) return; if (!x && u && !u.sb && window.mfSbWarte(u, d)) return; var b = window.k6Bild(f, ak.t, { bsp: x, sb: u && u.sb }); if (b) { d.hidden = false; d.appendChild(b); } else if (!x) window.mfSbWarte(u, d); });
     return d;
   };
 

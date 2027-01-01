@@ -306,10 +306,10 @@
   function hole(c, n) { return window.getSample().then(function (sm) { if (!sm || !sm.json) return null; return sm.json(frage(c), { modelTier: 'bild', cache: false }).then(function (a) { if (a && a.typ === 'keins') return null; var p = pruef(a); if (!p && !n) return hole(c, 1); if (p) p.v = 2; return p; }); }).catch(function () { return n ? null : hole(c, 1); }); }
   // Karte im Speicher ergaenzen. Andere Angaben der Karte bleiben unberuehrt.
   function findK(id) { var r = null; (window.KIDS || []).forEach(function (k) { (k.up || []).forEach(function (u) { if (u.id === id) r = [k, u]; }); }); return r; }
-  function speichern(id, sb) { var r = findK(id); if (!r) return false; var alt = r[1].sb; r[1].sb = sb; if (!window.save()) { if (alt) r[1].sb = alt; else delete r[1].sb; return false; } return true; }
+  function speichern(id, sb) { var r = findK(id); if (!r) return false; var alt = r[1].sb; r[1].sb = sb; delete r[1].sbW; if (!window.save()) { if (alt) r[1].sb = alt; else delete r[1].sb; return false; } return true; }
   var LAUF = {};
   window.mfSbKarte = function (k, u, neuB) {
-    if (!u || u.t === 'Vokabelliste' || !u.ai || LAUF[u.id]) return Promise.resolve(false); LAUF[u.id] = 1;
+    if (!u || u.t === 'Vokabelliste' || !u.ai || LAUF[u.id]) return Promise.resolve(false); LAUF[u.id] = 1; var r0 = findK(u.id); if (r0) { r0[1].sbW = Date.now(); window.save(); }
     return hole({ title: u.title, f: u.f, klasse: k.klasse, ai: u.ai, nicht: neuB && u.sb ? u.sb.typ : '' }).then(function (p) { delete LAUF[u.id]; var ok = !!p && speichern(u.id, p); if (ok) document.querySelectorAll('[data-sbu="' + u.id + '"]').forEach(function (d) { fuell(d, u.f, u.title, { sb: p }); }); return ok; });
   };
 
@@ -327,13 +327,13 @@
   }
   function huelle(n, fn) { var o = window[n]; if (typeof o === 'function') window[n] = function () { return fn.call(this, o, arguments); }; }
   huelle('upRefresh', function (o, a) { var r = o.apply(this, a), u = window.UP; if (u && u.st === 'ready' && u.ai) { if (u.sbA !== u.ai && !u.sbL) { u.sb = null; u.sbX = 0; los(u); } var v = document.getElementById('uvor'); if (v && !document.getElementById('sbstat')) { var s = neu('div', '', 'sbstat'); s.id = 'sbstat'; s.setAttribute('role', 'status'); v.parentNode.parentNode.insertBefore(s, v.parentNode); } status(u); } return r; });
-  huelle('upItem', function (o, a) { var it = o.apply(this, a), u = a[0]; if (u && it) { if (u.sb) it.sb = u.sb; u.itId = it.id; if (u === window.UP && u.sbX) it.sbX = 1; } return it; });
+  huelle('upItem', function (o, a) { var it = o.apply(this, a), u = a[0]; if (u && it) { if (u.sb) it.sb = u.sb; else if (u.sbL) it.sbW = Date.now(); u.itId = it.id; if (u === window.UP && u.sbX) it.sbX = 1; } return it; });
 
   // ---- Anzeige auf der Lernkarte: ersetzt nur das Bild oben auf der ersten Seite ----
   var AK = { t: '', u: null };
   ['openLearn', 'openSum'].forEach(function (n) { huelle(n, function (o, a) { AK = { t: a[1] || '', u: null }; try { var c = window.findCard(a[0], a[1]); if (c && c.uid) AK.u = window.upById(c.uid); } catch (e) {} var r = o.apply(this, a); try { selbst(AK.u); } catch (e) {} return r; }); });
   // Aeltere Karten bekommen ihr eigenes Schaubild: sofort beim Oeffnen, die uebrigen nach und nach im Hintergrund (hoechstens 4 je Besuch)
-  var VERS = {}; function fehlt(u) { return u && !u.builtin && !u.arch && (!u.sb || !u.sb.v) && !u.sbX && u.ai && u.t !== 'Vokabelliste' && !VERS[u.id] && !window.k6Bild(u.f, u.title, { mini: 1 }); }
+  var VERS = {}; function fehlt(u) { return u && !u.builtin && !u.arch && !u.sb && !u.sbX && !(u.sbW && Date.now() - u.sbW < 300000) && u.ai && u.t !== 'Vokabelliste' && !VERS[u.id] && !window.k6Bild(u.f, u.title, { mini: 1 }); }
   function hole1(k, u) { VERS[u.id] = 1; return window.mfSbKarte(k, u).then(function (ok) { if (!ok) document.querySelectorAll('[data-sbu="' + u.id + '"]').forEach(function (e) { if (e.querySelector('.sbwarte') && !(u.sb && fuell(e, u.f, u.title, { sb: u.sb }))) e.textContent = ''; }); return ok; }); }
   function selbst(u) { if (fehlt(u)) hole1(window.KC, u); }
   var NR = 0; function nachholen() { var k = window.KC, u = k && NR < 4 && (k.up || []).filter(fehlt)[0]; if (!u) return; NR++; hole1(k, u).then(function () { setTimeout(nachholen, 1500); }); }
@@ -341,13 +341,26 @@
   huelle('openAsKid', function (o, a) { var r = o.apply(this, a); setTimeout(nachholen, 3000); return r; });
   huelle('mfKartenVorschau', function (o, a) { AK = { t: a[1] && a[1].title, u: a[1] }; return o.apply(this, a); });
   window.mfSbAkt = function () { return AK; };
+  // Beim Ueben: kleines Schaubild neben der Frage, Antippen oeffnet es gross. Es ist immer das gespeicherte, hier wird nie neu gezeichnet
+  function gross(u) {
+    var o = neu('div', '', 'demov sbgr'), b = neu('div', '', 'demob'), h = neu('div', '', 'plh'), t = neu('b', u.title), g = document.activeElement, r = neu('div', '', 'sbrahmen'), bi = window.k6Bild(u.f, u.title, { sb: u.sb }); if (!bi) return;
+    function zu() { document.removeEventListener('keydown', ta, true); o.remove(); document.body.style.overflow = ''; if (g && g.isConnected) g.focus({ preventScroll: true }); } function ta(e) { if (e.key === 'Escape') { e.stopPropagation(); zu(); } }
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Schaubild: ' + u.title); t.style.flex = '1'; h.appendChild(t); var c = window.btn('Schließen', zu, 'btn mute'); h.appendChild(c); b.appendChild(h); r.appendChild(bi); b.appendChild(r); o.appendChild(b);
+    o.onclick = function (e) { if (e.target === o) zu(); }; document.addEventListener('keydown', ta, true); document.body.style.overflow = 'hidden'; document.body.appendChild(o); c.focus({ preventScroll: true });
+  }
+  huelle('plShow', function (o, a) {
+    var r = o.apply(this, a); try {
+      var P = window.PL, k = P && P.mode !== 'check' && document.querySelector('#play .kst .plqh'), u = k && window.upById(P.u.id); if (!u || u.sbX && !u.sb) return r; var m = window.k6Bild(u.f, u.title, { mini: 1, sb: u.sb }); if (!m) return r;
+      var b = neu('button', '', 'sbklein'), w = neu('span', '', 'sbkb'); b.type = 'button'; b.setAttribute('aria-label', 'Schaubild groß ansehen'); w.appendChild(m); b.appendChild(w); b.appendChild(neu('span', 'Schaubild')); b.onclick = function () { window.stopSpeak(); gross(u); }; k.insertBefore(b, k.querySelector('.sp'));
+    } catch (e) {} return r;
+  });
   function warte(d) { d.textContent = ''; d.removeAttribute('style'); d.className = 'sbrahmen'; d.hidden = false; var w = neu('div', '', 'sbwarte'); w.setAttribute('role', 'status'); w.appendChild(neu('i')); w.appendChild(neu('b', 'Dein Schaubild wird gerade gezeichnet')); w.appendChild(neu('p', 'Das dauert etwa eine halbe Minute. Du kannst schon lesen.')); d.appendChild(w); }
   window.mfSbWarte = function (u, d) { if (u && LAUF[u.id]) { warte(d); return true; } return false; };
   function fuell(d, f, t, o) { var b = window.k6Bild(f, t, o); if (!b) return false; d.textContent = ''; d.removeAttribute('style'); d.removeAttribute('aria-hidden'); d.className = 'sbrahmen'; d.hidden = false; d.appendChild(b); return true; }
   huelle('scene', function (o, a) {
     var d = o.apply(this, a), ak = AK, f = a[0]; Promise.resolve().then(function () {
       var k = d.parentNode, h = k && k.querySelector('h3'); if (!h || k.closest('#play') || !/Worum geht|Das Wichtigste/.test(h.textContent)) return; var u = ak.u; if (u && u.id) d.setAttribute('data-sbu', u.id);
-      if (u && u.sbX && !u.sb) return; if (u && LAUF[u.id] && !(u.sb && u.sb.v)) { warte(d); return; } fuell(d, f, ak.t, { sb: u && u.sb });
+      if (u && u.sbX && !u.sb) return; if (u && LAUF[u.id] && !u.sb) { warte(d); return; } fuell(d, f, ak.t, { sb: u && u.sb });
     }); return d;
   });
 })();
