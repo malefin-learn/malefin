@@ -605,15 +605,17 @@ const SYSTEM = 'Du arbeitest in einer Lern-App für Grundschulkinder. Alle Inhal
 async function ai({ prompt, images = [], tier }) {
   const content = images.map((d) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: d } }));
   content.push({ type: 'text', text: prompt });
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
+  // Schaubilder zeichnet das staerkere Modell. Klappt das nicht, uebernimmt das uebliche.
+  const frag = (model, effort) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY.trim(), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: tier === 'quick' ? 'claude-haiku-5-5' : 'claude-sonnet-5-5',
-      max_tokens: 16000, output_config: { effort: 'low' }, system: SYSTEM,
+      model, max_tokens: 16000, output_config: { effort }, system: SYSTEM,
       messages: [{ role: 'user', content }],
     }),
   });
+  let r = tier === 'bild' ? await frag('claude-opus-5-6', 'low') : await frag(tier === 'quick' ? 'claude-haiku-5-5' : 'claude-sonnet-5-5', 'low');
+  if (!r.ok && tier === 'bild') { console.error('bild', r.status, (await r.text()).slice(0, 200)); r = await frag('claude-sonnet-5-5', 'low'); }
   if (!r.ok) throw new Error(`ai ${r.status} ${(await r.text()).slice(0, 300)}`);
   const j = await r.json();
   return { text: j.content.filter((b) => b.type === 'text').map((b) => b.text).join(''), truncated: j.stop_reason === 'max_tokens' };
