@@ -18,7 +18,7 @@
     evs: [{ id: 'e1', d: tag(7), x: 'Mathe: Brüche', t: 'arbeit', f: 'Mathe', c: ['d1'] }, { id: 'e2', d: tag(12), x: 'Englisch: Simple past', t: 'test', f: 'Englisch' }],
     up: window.K6KARTEN(karte)
   };
-  K.up.forEach(function (u) { var l = window.K6ARBEIT[u.id]; if (l) u.kaE = { aufg: l, antw: l.map(function () { return ''; }), erg: [], klasse: 6, lv: 1 }; }); K.pl.unshift({ uid: 'd6', play: 'uebung', ts: tag(-3) + 'T15:20:00.000Z', f: 'NaWi', t: 'Herz und Blutkreislauf', lv: 1, res: 'sitzt' });
+  K.up.forEach(function (u) { var l = window.K6ARBEIT[u.id]; if (u.id === 'd6') u.sk = window.K6SKIZZE; if (l) u.kaE = { aufg: l, antw: l.map(function () { return ''; }), erg: [], klasse: 6, lv: 1 }; }); K.pl.unshift({ uid: 'd6', play: 'uebung', ts: tag(-3) + 'T15:20:00.000Z', f: 'NaWi', t: 'Herz und Blutkreislauf', lv: 1, res: 'sitzt' });
   var V = 1, S = { kids: [K] };
   ses.setItem('mf-code', 'vorschau'); ses.setItem('mf-role', 'kind'); ses.setItem('mf-pw', ''); ses.setItem('mf-version', '1'); ses.setItem('mf-incoming', JSON.stringify(S));
   // Alle Anfragen an den Server bleiben hier im Browser

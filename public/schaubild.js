@@ -282,6 +282,13 @@
       return q.sz ? zuSz(q.sz, o) : bau(a, kop(kop(q, { art: q.art2 }), o));
     } catch (x) { return null; }
   };
+  // Blanko-Skizze fuer die Klassenarbeit: gleiche strenge Pruefung, dazu Teile mit Punkt, Name und Aufgabe
+  window.mfSkizzePruef = function (a) { try {
+    var x = a && svgNeu(a.svg), l = []; if (!x) return null; x.querySelectorAll('text').forEach(function (t) { if (/[A-Za-zÄÖÜäöü0-9]/.test(t.textContent)) t.remove(); }); var b = x.getAttribute('viewBox').trim().split(/[ ,]+/).map(Number);
+    liste(a.teile, 7).forEach(function (q) { var w = q && kurz(q.w, 40), px = q && Number(q.x), py = q && Number(q.y); if (!w || !isFinite(px) || !isFinite(py) || px < b[0] || py < b[1] || px > b[0] + b[2] || py > b[1] + b[3] || l.some(function (o) { return o.w.toLowerCase() === w.toLowerCase(); })) return; l.push({ w: w, x: px, y: py, t: kurz(q.t, 160), auch: liste(q.auch, 5).map(function (v) { return kurz(v, 40); }).filter(Boolean) }); });
+    return l.length > 2 ? { titel: kurz(a.titel, 60), svg: new XMLSerializer().serializeToString(x), teile: l } : null;
+  } catch (e) { return null; } };
+  window.mfSvgNeu = svgNeu;
   window.mfSbPruef = function (a) { try { return pruef(a); } catch (e) { return null; } };
 
   // ---- KI: passendes Schaubild zu einer fertigen Lernkarte ----
