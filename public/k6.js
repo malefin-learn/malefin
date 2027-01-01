@@ -39,14 +39,10 @@
   new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') text(m.target); else m.addedNodes.forEach(putz); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // 3. Statt bunter Bilder: ein sachliches Schaubild, wo es hilft, sonst nichts
-  function strahl() {
-    var x = function (n) { return 30 + 60 * n; }, g = '', t = ''; for (var i = 0; i < 7; i++) { g += 'M' + x(i) + ' 16V110'; t += '<text x="' + x(i) + '" y="138"' + (i === 5 ? ' fill="#e9b949"' : '') + '>' + (i % 6 ? i + '/6' : i / 6) + '</text>'; }
-    return '<svg viewBox="0 0 420 150" role="img" aria-label="Zahlenstrahl von 0 bis 1 in Sechsteln: ein Halb und ein Drittel ergeben fünf Sechstel"><path d="' + g + '" stroke="#3a4a70"/><rect x="30" y="22" width="180" height="32" rx="4" fill="#e9b949"/><rect x="210" y="64" width="120" height="32" rx="4" fill="#fff"/><g font-size="16" font-weight="600" fill="#0b1730" text-anchor="middle"><text x="120" y="44">1/2</text><text x="270" y="86">1/3</text></g><path d="M30 110H390" stroke="#fff" stroke-width="2"/><path d="M330 103V117" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/><g font-size="15" fill="#c3cce0" text-anchor="middle">' + t + '</g></svg>';
-  }
   var TIT = ''; ['openLearn', 'openSum'].forEach(function (n) { var o = window[n]; if (o) window[n] = function (f, x) { TIT = x || ''; return o.apply(this, arguments); }; });
   window.scene = function (f) {
     var d = neu('div', '', 'k6sz'); d.hidden = true;
-    Promise.resolve().then(function () { var k = d.parentNode; if (!k || k.closest('#play') || f !== 'Mathe' || !/br[uü]ch/i.test(TIT)) return; var h = k.querySelector('h3'); if (h && /Worum|Wichtigste|Beispiel/.test(h.textContent)) { d.hidden = false; d.innerHTML = strahl(); } });
+    Promise.resolve().then(function () { var k = d.parentNode, h = k && k.querySelector('h3'); if (!h || k.closest('#play') || !/Worum|Wichtigste|Beispiel/.test(h.textContent)) return; var b = window.k6Bild(f, TIT, { bsp: /^Beispiel/.test(h.textContent.trim()) }); if (b) { d.hidden = false; d.appendChild(b); } });
     return d;
   };
 
@@ -72,7 +68,7 @@
       var s = stand(u), c = neu('section', '', 'k6f'), a = neu('div', '', 'k6ft'), o = neu('ol'); a.appendChild(neu('span', u.f + (u.seen === false ? ', neu zugewiesen' : ', als Nächstes'), 'k6neu')); a.appendChild(neu('h2', u.title));
       [['Lesen', s.g, ''], ['Üben', s.u, s.n ? s.n + ' von ' + s.von + ' Aufgaben' : s.von && !s.u ? s.von + ' Aufgaben' : ''], ['Abschlusstest', s.t, '']].forEach(function (x, i, l) { var li = neu('li', '', x[1] ? 'fertig' : l.slice(0, i).every(function (y) { return y[1]; }) ? 'dran' : ''); li.appendChild(neu('b', x[0])); li.appendChild(neu('span', x[1] ? 'Fertig' : x[2])); o.appendChild(li); }); a.appendChild(o);
       a.appendChild(kn(!s.g ? 'Jetzt lesen' : !s.u ? (s.n ? 'Weiter üben' : 'Jetzt üben') : 'Zum Abschlusstest', function () { if (!s.g) { window.goFach(u.f); window.openLearn(u.f, u.title); } else window.startPlay(u.id, s.u ? 'check' : 'ueben'); }, 'btn')); c.appendChild(a);
-      var p = neu('div', '', 'k6fb'); if (u.f === 'Mathe' && /br[uü]ch/i.test(u.title)) p.innerHTML = strahl(); else { var h = window.upCard(u, {}); p.appendChild(neu('span', 'Merksatz')); p.appendChild(neu('p', h.merk)); } c.appendChild(p); r.appendChild(c);
+      var p = neu('div', '', 'k6fb'); var gb = window.k6Bild(u.f, u.title, { mini: 1 }); if (gb) p.appendChild(gb); else { var h = window.upCard(u, {}); p.appendChild(neu('span', 'Merksatz')); p.appendChild(neu('p', h.merk)); } c.appendChild(p); r.appendChild(c);
     }
     var e = (k.evs || []).filter(function (x) { var n = window.dayDiff(x.d); return n >= 0 && n <= 30; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; })[0];
     if (e) {
@@ -84,7 +80,9 @@
   function faecher() { document.querySelectorAll('#fbadges .fb').forEach(function (b) { var m = b.querySelector('.muted'); if (m && /Zum Fach/.test(m.textContent)) { m.textContent = 'Nichts offen'; m.hidden = !!b.querySelector('.newtag'); } }); uebersicht(); }
   var WORT = { 'Meine Reise': 'Deine Lernkarten', 'Tippe auf einen Schritt. Ganz in Ruhe, du kannst überall weitermachen.': 'Wähle einen Schritt aus. Du kannst jederzeit weitermachen.', 'Ich bin Vivi. Was möchtest du heute lernen? Tippe auf ein Thema oder schreib mir dein eigenes.': 'Neues Thema lernen? Wähle eins aus oder schreib dein eigenes.' };
   function worte(w) { w.querySelectorAll('h3.sub,p.muted,.vmsg').forEach(function (e) { var t = e.textContent.trim(); if (WORT[t]) e.textContent = WORT[t]; else if (/^Wir sind im Fach /.test(t)) e.textContent = 'Neues Thema in ' + (window.CF || 'diesem Fach'); }); }
-  new MutationObserver(function () { ['kind', 'fach'].forEach(function (i) { var w = $(i); if (w) worte(w); }); }).observe(document.body, { childList: true, subtree: true }); worte(document.body);
+  // Kleines Schaubild oben auf jeder Lernkarte der Fachseite
+  function karten() { document.querySelectorAll('#fach .rcard:not([data-k6b])').forEach(function (c) { var t = c.querySelector('.rtit'); if (!t || !window.CF) return; c.setAttribute('data-k6b', '1'); var b = window.k6Bild(window.CF, t.textContent, { mini: 1 }); if (b) c.insertBefore(b, c.firstChild); }); }
+  new MutationObserver(function () { ['kind', 'fach'].forEach(function (i) { var w = $(i); if (w) worte(w); }); karten(); }).observe(document.body, { childList: true, subtree: true }); worte(document.body);
   nach('fachBadges', faecher); nach('tab', function (t) { if (t === 'k') uebersicht(); });
   // Fachseite: erst die Lernkarten, dann das neue Thema. Der Vivi-Kasten der Startseite wandert dafuer nur optisch (CSS order)
   try { window.fachBadges(); } catch (e) {} uebersicht();
