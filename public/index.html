@@ -2154,21 +2154,30 @@ function pdfBytes(title,abs,merke,sub){var cv=document.createElement('canvas').g
  var b=new Uint8Array(out.length);for(i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return b;}
 function lesePdf(u,msgEl){var l=u.lese;if(!l)return;claude.use('downloads').then(function(d){if(!d){msgEl.textContent='Speichern geht hier nicht.';return;}var nm=(l.title||u.title||'Lesetext').replace(/[^A-Za-z0-9äöüÄÖÜß _-]/g,'').trim().slice(0,40)||'Lesetext';
  return d.save({filename:'Lesetext '+nm+'.pdf',data:new Blob([pdfBytes(l.title||u.title||'Lesetext',l.abs,l.merke,(u.fach?u.fach+' · ':'')+'Klasse '+upKlasse(u.kid))],{type:'application/pdf'})}).then(function(){msgEl.textContent='PDF gespeichert.';});}).catch(function(){msgEl.textContent='Das Speichern wurde abgebrochen oder ging nicht.';});}
-function upAssign(){var u=UP,k=kidById(u.kid),q=UQ;
- if(u&&u.addTo){var t0=k&&k.up.filter(function(x){return x.id===u.addTo;})[0];if(!t0){UMSG='Die Lernkarte, die ergänzt werden soll, gibt es nicht mehr.';upRefresh();return;}
-  var ty=upGen(u);if(!ty){UMSG='Malefin hat noch keine Lerninhalte gebaut. Bitte die Vorschau abwarten.';upRefresh();return;}
-  var bk=JSON.stringify({ai:t0.ai,aufg:t0.aufg,text:t0.text,seen:t0.seen}),a0=t0.ai||(t0.ai={wo:[],merk:'',bsp:[],st:[],kurz:[]}),n0=u.ai||{};
-  function ad(d,sr){(sr||[]).forEach(function(x){if(typeof x==='string'&&d.indexOf(x)>=0)return;d.push(x);});}
-  a0.wo=a0.wo||[];a0.bsp=a0.bsp||[];a0.st=a0.st||[];a0.kurz=a0.kurz||[];ad(a0.wo,n0.wo);ad(a0.st,n0.st);ad(a0.kurz,n0.kurz);a0.bsp=a0.bsp.concat((n0.bsp||[]).filter(function(x){return !a0.bsp.some(function(y){return y&&x&&String(y.t||'').toLowerCase()===String(x.t||'').toLowerCase()&&String(y.s||'')===String(x.s||'');});}));if(n0.merk)a0.merk=((a0.merk||'')+' '+n0.merk).trim();
-  t0.aufg=(t0.aufg||[]).concat((u.aufg||[]).filter(function(x,i){return !(u.aoff&&u.aoff[i]);}));t0.text=upGen(t0);t0.seen=false;if(n0.hilfe&&n0.hilfe.length)t0.hilfe=(t0.hilfe||[]).concat(n0.hilfe);
-  if(!save()){var o=JSON.parse(bk);t0.ai=o.ai;t0.aufg=o.aufg;t0.text=o.text;t0.seen=o.seen;UMSG='Der Speicher des Browsers ist voll. Bitte altes Material entfernen.';upRefresh();return;}
-  UMSG='';UDONE={kid:k.name,fach:t0.f,title:t0.title,added:true};UADD=null;UKID=k.id;upDiscard();if(k===KC)rebuildLern();eRender();return;}
- if(!u||!k||!u.fach)return;var text=u.art==='Vokabelliste'?upText(u).slice(0,20000):upGen(u);if(!text){UMSG='Malefin hat noch keine Lerninhalte gebaut. Bitte die Vorschau abwarten.';upRefresh();return;}
- var it={id:'u'+Date.now(),seen:false,by:ROLE==='l'?'Lehrkraft':'Eltern',f:u.fach,t:u.art,title:(u.title||'Material').slice(0,60),name:'Lernkarte',size:0,ts:new Date().toISOString(),text:text};if(u.lese&&u.lese.abs&&u.lese.abs.length)it.lese=u.lese;
+function upItem(u,text){var it={id:'u'+Date.now(),seen:false,by:ROLE==='l'?'Lehrkraft':'Eltern',f:u.fach,t:u.art,title:(u.title||'Material').slice(0,60),name:'Lernkarte',size:0,ts:new Date().toISOString(),text:text};if(u.lese&&u.lese.abs&&u.lese.abs.length)it.lese=u.lese;
  if(u.ai)it.ai={wo:u.ai.wo,merk:u.ai.merk,bsp:u.ai.bsp,st:u.ai.st,kurz:u.ai.kurz};
  if(u.ai&&u.ai.hilfe&&u.ai.hilfe.length)it.hilfe=u.ai.hilfe;
  it.bild=(u.ai&&u.ai.bild)||'';
  if(u.art!=='Vokabelliste'&&u.aufg&&u.aufg.length){it.aufg=u.aufg.filter(function(x,i){return !(u.aoff&&u.aoff[i]);});it.mix={a:UMIXC.a,z:UMIXC.z,r:UMIXC.r,f:UMIXC.f,st:UMIXC.st};}
+ return it;}
+function upMerge(t0,u){var a0=t0.ai||(t0.ai={wo:[],merk:'',bsp:[],st:[],kurz:[]}),n0=u.ai||{};
+  function ad(d,sr){(sr||[]).forEach(function(x){if(typeof x==='string'&&d.indexOf(x)>=0)return;d.push(x);});}
+  a0.wo=a0.wo||[];a0.bsp=a0.bsp||[];a0.st=a0.st||[];a0.kurz=a0.kurz||[];ad(a0.wo,n0.wo);ad(a0.st,n0.st);ad(a0.kurz,n0.kurz);a0.bsp=a0.bsp.concat((n0.bsp||[]).filter(function(x){return !a0.bsp.some(function(y){return y&&x&&String(y.t||'').toLowerCase()===String(x.t||'').toLowerCase()&&String(y.s||'')===String(x.s||'');});}));if(n0.merk)a0.merk=((a0.merk||'')+' '+n0.merk).trim();
+  t0.aufg=(t0.aufg||[]).concat((u.aufg||[]).filter(function(x,i){return !(u.aoff&&u.aoff[i]);}));t0.text=upGen(t0);t0.seen=false;if(n0.hilfe&&n0.hilfe.length)t0.hilfe=(t0.hilfe||[]).concat(n0.hilfe);}
+// Vorschau vor dem Zuweisen: arbeitet nur mit Kopien, es wird nichts gespeichert
+function upVorschau(){var u=UP,k=u&&kidById(u.kid);if(!u||!k||!window.mfKartenVorschau)return;
+ if(u.addTo){var t=k.up.filter(function(x){return x.id===u.addTo;})[0];if(!t)return;t=JSON.parse(JSON.stringify(t));upMerge(t,JSON.parse(JSON.stringify(u)));mfKartenVorschau(k,t);return;}
+ var text=u.art==='Vokabelliste'?upText(u).slice(0,20000):upGen(u);if(!text){UMSG='Malefin hat noch keine Lerninhalte gebaut. Bitte einen Moment warten.';upRefresh();return;}
+ mfKartenVorschau(k,JSON.parse(JSON.stringify(upItem(u,text))));}
+function upVorBtn(){var b=btn('👁 Vorschau ansehen',upVorschau,'btn mute');b.id='uvor';return b;}
+function upAssign(){var u=UP,k=kidById(u.kid),q=UQ;
+ if(u&&u.addTo){var t0=k&&k.up.filter(function(x){return x.id===u.addTo;})[0];if(!t0){UMSG='Die Lernkarte, die ergänzt werden soll, gibt es nicht mehr.';upRefresh();return;}
+  var ty=upGen(u);if(!ty){UMSG='Malefin hat noch keine Lerninhalte gebaut. Bitte die Vorschau abwarten.';upRefresh();return;}
+  var bk=JSON.stringify({ai:t0.ai,aufg:t0.aufg,text:t0.text,seen:t0.seen});upMerge(t0,u);
+  if(!save()){var o=JSON.parse(bk);t0.ai=o.ai;t0.aufg=o.aufg;t0.text=o.text;t0.seen=o.seen;UMSG='Der Speicher des Browsers ist voll. Bitte altes Material entfernen.';upRefresh();return;}
+  UMSG='';UDONE={kid:k.name,fach:t0.f,title:t0.title,added:true};UADD=null;UKID=k.id;upDiscard();if(k===KC)rebuildLern();eRender();return;}
+ if(!u||!k||!u.fach)return;var text=u.art==='Vokabelliste'?upText(u).slice(0,20000):upGen(u);if(!text){UMSG='Malefin hat noch keine Lerninhalte gebaut. Bitte die Vorschau abwarten.';upRefresh();return;}
+ var it=upItem(u,text);
  k.up.unshift(it);if(!save()){k.up.shift();UMSG='Der Speicher des Browsers ist voll. Bitte altes Material entfernen.';upRefresh();return;}
  var sp2=u.spl;UMSG='';UDONE={kid:k.name,fach:u.fach,title:it.title};UKID=k.id;upDiscard();if(k===KC)rebuildLern();eRender();if(sp2&&sp2.parts.length){upPartStart(sp2,sp2.parts.shift(),2);return;}if(q&&q.g.length){q.n='Lernkarte 1 ist zugewiesen. Jetzt kommt Lernkarte 2 von 2 (deine zweite Dateigruppe).';upNext(q);}}
 function vokQuick(k){var d=document.createElement('details'),c=el('div','','card');d.className='vokq';var sm=document.createElement('summary');sm.textContent='📝 Schneller Vokabeltest (Fremdsprachen)';sm.style.cssText='cursor:pointer;font-weight:700;font-size:18px;padding:6px 0';d.appendChild(sm);
@@ -2312,7 +2321,7 @@ function uploadCard(){var c=el('div','','card'),u=UP;c.appendChild(el('h2',UADD?
  var r=el('div','','eacts');
 if(u.st==='ready'&&u.addTo){var nn=(u.aufg||[]).filter(function(_,i){return !(u.aoff&&u.aoff[i]);}).length,no=addT?(addT.aufg||[]).length:0;
   c.appendChild(el('p','Die Karte bleibt dieselbe. Fortschritt und Lern-Gedächtnis von '+(addK?addK.name:'dem Kind')+' bleiben erhalten, das Bisherige wird nicht neu gebaut oder überschrieben. Es kommt nur das Neue dazu.','muted'));
-  r.appendChild(btn('Zur Karte hinzufügen'+(nn?' ('+no+' + '+nn+' = '+(no+nn)+' Übungsaufgaben)':''),upAssign));}
+  r.appendChild(btn('Zur Karte hinzufügen'+(nn?' ('+no+' + '+nn+' = '+(no+nn)+' Übungsaufgaben)':''),upAssign));r.appendChild(upVorBtn());}
  else if(u.st==='ready'){
   if(!u.kid||!kidById(u.kid))u.kid=EM!=='all'&&kidById(EM)?EM:KIDS[0].id;
   c.appendChild(el('label','Titel'));var ti=document.createElement('input');ti.type='text';ti.maxLength=60;ti.value=u.title;ti.oninput=function(){u.title=ti.value;};c.appendChild(ti);
@@ -2322,7 +2331,7 @@ if(u.st==='ready'&&u.addTo){var nn=(u.aufg||[]).filter(function(_,i){return !(u.
   sk.onchange=fillF;sf.onchange=function(){u.fach=sf.value;};fillF();
   c.appendChild(el('label','Art'));var sa=document.createElement('select');sa.id='ua';['Arbeitsblatt','Themenzettel','Vokabelliste','Sonstiges'].forEach(function(x){sa.add(new Option(x,x));});sa.value=u.art;sa.onchange=function(){u.art=sa.value;upRefresh();};c.appendChild(sa);
   c.lastChild.style.marginBottom='12px';
-  r.appendChild(btn('Passt so, zuweisen',upAssign));}
+  r.appendChild(btn('Passt so, zuweisen',upAssign));r.appendChild(upVorBtn());}
  if(u.files)r.appendChild(btn('← Zurück zu den Bildunterschriften',upBackAsk,'btn mute'));else if(u.fls)r.appendChild(btn('← Zurück zur Dateiauswahl',upBackFiles,'btn mute'));r.appendChild(btn('Verwerfen',function(){upDiscard();UMSG='';upRefresh();},'btn mute'));c.appendChild(m);c.appendChild(r);return c;}
 var LIBS={};
 function loadLib(u){if(LIBS[u])return LIBS[u];LIBS[u]=new Promise(function(ok,no){var e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=function(){delete LIBS[u];no(new Error('lib'));};document.head.appendChild(e);});return LIBS[u];}
