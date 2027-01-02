@@ -71,6 +71,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7fb3ff;outline-offset:3p
 </main>
 <div class="leiste" role="region" aria-label="Malefin testen"><div><p><b>Für Eltern</b><br>immer kostenlos</p><a class="gb" href="/#registrieren">Kostenlos registrieren</a></div></div>
 <footer class="sp-foot"><a href="/ueber-uns.html">Über uns</a><a href="/blog">Blog</a><a href="/sonstiges.html">Sonstiges</a><a href="https://www.instagram.com/malefin.de/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="/impressum.html">Impressum</a><a href="/agb.html">AGB</a><a href="/widerruf.html">Widerruf</a><a href="/datenschutz.html">Datenschutz</a><a class="sp-vt" href="/kuendigen.html">Verträge hier kündigen</a><a class="sp-vt" href="/widerrufen.html">Vertrag widerrufen</a></footer>
+<script src="/vivi.js"></script>
 <script>
 (function(){
 var K='stroke="#0b1730" stroke-width="5" stroke-linejoin="round"';
@@ -87,7 +88,7 @@ var R=[
 function $(i){return document.getElementById(i)}
 function vivi(el,m){var a={open:'<circle cx="15" cy="21" r="3.3"/><circle cx="29" cy="21" r="3.3"/><circle cx="16.3" cy="19.7" r="1.15" fill="#fff"/><circle cx="30.3" cy="19.7" r="1.15" fill="#fff"/>',cheer:'<path d="M11 22Q15 16 19 22M25 22Q29 16 33 22" fill="none" stroke="#0b1730" stroke-width="2.6" stroke-linecap="round"/>'};
 var mu={open:'<path d="M15 29.5Q22 35.5 29 29.5" fill="none" stroke="#0b1730" stroke-width="2.7" stroke-linecap="round"/>',o:'<ellipse cx="22" cy="31" rx="2.3" ry="3"/>',cheer:'<path d="M13 28Q22 40 31 28Z"/><path d="M17 32Q22 36 27 32Q22 34 17 32Z" fill="#f08a8a"/>'};
-el.innerHTML='<g fill="#0b1730"><rect x="3" y="4" width="38" height="36" rx="14" fill="#fbf0d4" stroke="#b0801c" stroke-width="2.7"/>'+(a[m]||a.open)+'<circle cx="9.5" cy="29" r="3.1" fill="#f6b8b0" fill-opacity=".75"/><circle cx="34.5" cy="29" r="3.1" fill="#f6b8b0" fill-opacity=".75"/>'+mu[m]+'<path d="M4 14Q5 -2 22 -2Q39 -2 40 14Z" fill="#4d8fe0" stroke="#0b1730" stroke-width="1.4"/><rect x="2" y="10" width="40" height="6.5" rx="3.2" fill="#fff" stroke="#0b1730" stroke-width="1.4"/><circle cx="22" cy="-3" r="4" fill="#fff" stroke="#0b1730" stroke-width="1.4"/></g>'}
+var alt='<rect x="3" y="4" width="38" height="36" rx="14" fill="#fbf0d4" stroke="#b0801c" stroke-width="2.7"/>'+(a[m]||a.open)+'<circle cx="9.5" cy="29" r="3.1" fill="#f6b8b0" fill-opacity=".75"/><circle cx="34.5" cy="29" r="3.1" fill="#f6b8b0" fill-opacity=".75"/>'+mu[m]+'';el.innerHTML='<g fill="#0b1730">'+(window.viviInnen?viviInnen(30,{open:'smile',o:'think'}[m]||m,''):alt)+'<path d="M4 14Q5 -2 22 -2Q39 -2 40 14Z" fill="#4d8fe0" stroke="#0b1730" stroke-width="1.4"/><rect x="2" y="10" width="40" height="6.5" rx="3.2" fill="#fff" stroke="#0b1730" stroke-width="1.4"/><circle cx="22" cy="-3" r="4" fill="#fff" stroke="#0b1730" stroke-width="1.4"/></g>'}
 function zeile(t,c){return '<div class="zeile'+(c?' fr':'')+'">'+t.split(' ').map(function(x){return B[x]||(x==='?'?x:'<span>'+x+'</span>')}).join('')+'</div>'}
 var n,erste,fehl;
 function zeig(){var q=R[n];fehl=false;$('nr').textContent='Rätsel '+(n+1)+' von 5';$('stufe').textContent=q.st;

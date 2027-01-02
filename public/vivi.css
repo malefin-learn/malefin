@@ -1,0 +1,19 @@
+/* Bewegung der Vivis (vivi.js). Gesichter zum Lernen bewegen sich immer, im Stundenplan und in Listen bleiben sie ruhig. */
+.vv svg :is(.vb,.vg,.vp,.vw,.vn,.val,.var,.vd,.vf,.v1,.v2,.v3,.vo){transform-box:fill-box;transform-origin:50% 50%}
+.vv .vb{animation:vvblinz 4.8s infinite}@keyframes vvblinz{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+:is(#ttv,#fbadges,.bze,#vch,.kfer) .vv .vb,.m-cheer .vb{animation:none}
+.vv svg .vw{transform-origin:0 100%;animation:vvwink 2.6s ease-in-out infinite}@keyframes vvwink{0%,50%,100%{transform:none}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-12deg)}}
+.m-cheer>svg{animation:vvhuepf 1.5s ease-in-out 6;transform-origin:50% 90%}@keyframes vvhuepf{0%,60%,100%{transform:none}15%{transform:scale(1.05,.93)}35%{transform:translateY(-12%) scale(.97,1.04)}}
+.vv svg .val{transform-origin:100% 100%;animation:vvarml .75s ease-in-out infinite alternate}.vv svg .var{transform-origin:0 100%;animation:vvarmr .75s ease-in-out infinite alternate}@keyframes vvarml{to{transform:rotate(-16deg)}}@keyframes vvarmr{to{transform:rotate(16deg)}}.vv .vf{animation:vvfunk 1.5s infinite}@keyframes vvfunk{50%{opacity:.25;transform:scale(1.12)}}
+.m-think .vb{animation:none}.vv .vg{animation:vvschau 5s ease-in-out infinite}@keyframes vvschau{0%,40%,100%{transform:translate(2px,-3px)}50%,75%{transform:translate(-3px,-2px)}}.vv .vn{animation:vvbraue 5s ease-in-out infinite}@keyframes vvbraue{0%,45%,100%{transform:none}55%,70%{transform:translateY(-3px)}}.m-think>svg{animation:vvdenk 5s ease-in-out infinite;transform-origin:50% 90%}@keyframes vvdenk{50%{transform:rotate(-5deg)}}
+.vv :is(.v1,.v2,.v3){animation:vvblase 3s ease-in-out infinite}.vv .v2{animation-delay:.25s}.vv .v3{animation-delay:.5s}@keyframes vvblase{0%,100%{transform:none;opacity:1}50%{transform:translateY(-4px) scale(1.12);opacity:.75}}
+:is(#lern,#play,#quiz,.sp-hello,.sp-end,.tvv,#tvv,#hilfe) .vv:is(.m-smile,.m-happy,.m-grin,.m-null)>svg,.vv.spielt>svg{animation:vvschweb 4.4s ease-in-out infinite}@keyframes vvschweb{0%,100%{transform:translateY(2%) rotate(-2deg)}50%{transform:translateY(-5%) rotate(2deg)}}
+:is(#vbot,.bgv,#lern,#play,#tvv,.vv.spielt) .vp,:is(button,a,label,div.rs):is(:hover,:focus-visible,:active) .vv .vp{animation:vvzeig 3.2s ease-in-out infinite}@keyframes vvzeig{0%,55%,100%{transform:none}15%{transform:rotate(-5deg) translateY(-3px)}35%{transform:rotate(4deg)}}
+#fbadges .fb:is(:hover,:focus-visible,:active) .vv>svg,#vch .vc:is(:hover,:focus-visible,:active) .vv>svg,#ttv .kb:is(:hover,:focus-visible,:active) .vv>svg{animation:vvfreu .7s ease-in-out 2}@keyframes vvfreu{25%{transform:translateY(-6px) rotate(-6deg)}75%{transform:translateY(-3px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.vv>svg,.vv svg *{animation:none!important}}
+@media print{.vv>svg,.vv svg *{animation:none!important}}
+/* Platz fuer die winkende Hand neben Sprechblasen */
+.sp-hello .sp-vivi,.ak-vivi .vv,.edlebt .vv{margin-right:16px}#play .vv.v-wurm{margin-left:6px}
+/* Startseite des Kindes: alles ruhig, nur beim Darueberfahren ein kurzes Wackeln. Die Augen schauen weiter mit */
+#kind .vv svg *{animation:none}#kind .vv>svg{animation:none}
+#kind :is(.fb,.vc,.kb,.bze,#vbot,#bkopf .bgr):is(:hover,:focus-visible,:active) .vv>svg,#kind .vbot:hover .vv>svg{animation:vvfreu .7s ease-in-out 2}

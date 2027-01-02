@@ -9,6 +9,7 @@
   function p(d, f, ex) { return '<path d="' + d + '" fill="' + (f || 'none') + '"' + (ex === undefined ? S : ex) + '/>'; }
   function wrap(x) { return '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">' + x + '</svg>'; }
   function vivi(x, y, s, froh) {
+    if (window.viviInnen) return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + window.viviInnen(30, froh ? 'cheer' : 'smile', '') + '</g>';
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="3" y="4" width="38" height="36" rx="14" fill="' + C + '" stroke="#b0801c" stroke-width="2.6"/><path d="M22 4V0" stroke="#b0801c" stroke-width="2.6"/><circle cx="22" cy="1.5" r="2.3" fill="#e2b560"/>'
       + (froh ? '<path d="M11 22Q15 16 19 22M25 22Q29 16 33 22" fill="none" stroke="' + N + '" stroke-width="2.6" stroke-linecap="round"/><path d="M13 27Q22 39 31 27Z" fill="' + N + '"/>'
         : '<circle cx="15" cy="21" r="3.3" fill="' + N + '"/><circle cx="29" cy="21" r="3.3" fill="' + N + '"/><circle cx="16.3" cy="19.7" r="1.1" fill="#fff"/><circle cx="30.3" cy="19.7" r="1.1" fill="#fff"/><path d="M16 29.5Q22 34.5 28 29.5" fill="none" stroke="' + N + '" stroke-width="2.6" stroke-linecap="round"/>')

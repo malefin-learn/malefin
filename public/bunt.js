@@ -63,10 +63,10 @@
   // ---------- 3. Vivi je Fach ----------
   function kost(f, t) {
     var c = t ? window.viviCos({ f: '', title: t }) : ''; if (c) return c;
-    if (f === 'NaWi') return 'natur'; if (window.COSF[f]) return window.COSF[f] === 'garde' ? 'gardeS' : window.COSF[f];
-    return /schwimm/i.test(f) ? 'sea' : /lernb|förder|klassenrat|lernzeit/i.test(f) ? 'abschluss' : /projekt/i.test(f) ? 'space' : /franz/i.test(f) ? 'beret' : /ethik|l-e-r/i.test(f) ? 'natur' : /theater/i.test(f) ? 'zylinder' : '';
+    if (window.COSF[f]) return window.COSF[f];
+    return /schwimm/i.test(f) ? 'schwimm' : /lernb|förder|klassenrat|lernzeit/i.test(f) ? 'buero' : /projekt/i.test(f) ? 'projekt' : /franz/i.test(f) ? 'franz' : /ethik|l-e-r|soziales/i.test(f) ? 'herz' : /werk|technik/i.test(f) ? 'werken' : '';
   }
-  function vivi(z, c) { var s = window.viviFace(44, 'grin', c), v = s.querySelector('svg'); if (v) { v.setAttribute('viewBox', '-12 -18 68 68'); v.setAttribute('width', z); v.setAttribute('height', z); } s.classList.add('bvi'); s.setAttribute('aria-hidden', 'true'); return s; }
+  function vivi(z, c) { var s = window.viviFace(z, 'grin', c), v = s.querySelector('svg'); if (v) { v.setAttribute('viewBox', '-12 -18 68 68'); v.setAttribute('width', z); v.setAttribute('height', z); } s.classList.add('bvi'); s.setAttribute('aria-hidden', 'true'); return s; }
 
   // ---------- 4. Kopf ----------
   var kopf = neu('div'); kopf.id = 'bkopf'; K.insertBefore(kopf, $('kfach'));
