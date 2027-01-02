@@ -115,3 +115,7 @@ button,input,select,textarea{font-family:inherit}
 @media(prefers-reduced-motion:reduce){.mb{opacity:1;animation:none}.mbw,.lauf{animation:none}}
 
 .mfv .mfvt{margin:12px 0;font-size:23px;line-height:1.25}.mfv .demob{max-width:680px}.mfv .knav{margin-top:12px}.mfv .plh>.btn{flex:none}.mfv .btn{border-radius:999px}.mfv .btn.mute{background:#fff;border:2px solid #e2b560}
+
+/* Naechste Stufe nach geschafftem Abschlusstest */
+.stw{background:#fff3cd;border:2px solid #e9c678;border-radius:22px;padding:18px 20px;margin:16px 0;color:#0b1730;text-align:left}.stw>b{display:block;font-size:21px;line-height:1.25}.stw p{margin:6px 0 0!important;font-size:17px;line-height:1.45}.stwb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.stwb .btn{flex:1 1 auto;min-height:50px;margin:0!important}
+.stw.kl{background:none;border:0;padding:0;margin:10px 0 0}.stw.kl>b{font-size:15px}.stw.kl .stwb{gap:6px;margin-top:6px}#app .stw.kl .stwb .btn{min-height:42px;padding:6px 10px!important;font-size:15px}@media print{.stw{display:none}}

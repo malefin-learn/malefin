@@ -51,7 +51,11 @@
       var th = window.rlpFor(u.f, k.klasse, k.land).slice(0, 12), w = (k.mem || []).filter(function (e) { return e.uid === u.id && e.st === 'wackelt'; }).map(function (e) { return String(e.th).replace(/[„“"\n]/g, ''); }).slice(0, 4);
       t += 'Das Kind geht in Klasse ' + k.klasse + (k.schule && k.klasse >= 5 ? ' (' + k.schule + ')' : '') + (k.land ? ' in ' + k.land : '') + '. Wortwahl, Zahlenraum und Anspruch passen genau zu dieser Klasse, nicht zu leicht und nicht zu schwer. Leicht, mittel und schwer sind immer im Vergleich zu dieser Klasse gemeint. ' +
         (th.length ? 'Der Lehrplan nennt für diese Klasse in ' + u.f + ' unter anderem: ' + th.join('; ') + '. Das ist nur der Rahmen, das Thema gibt das Material vor. ' : '') +
-        (w.length ? 'Bei diesen Teilthemen ist das Kind noch unsicher, dazu gibt es etwas mehr Aufgaben: ' + w.join('; ') + '. ' : '') + '\n';
+        (w.length ? 'Bei diesen Teilthemen ist das Kind noch unsicher: ' + w.join('; ') + '. Etwa die Hälfte der Aufgaben übt genau das, von verschiedenen Seiten und in kleinen Schritten. ' : '') + '\n';
+      // Genau das, was in Uebung oder letztem Abschlusstest nicht geklappt hat
+      var a0 = (u.ka || [])[0], sw = a0 ? (a0.aufg || []).filter(function (x, i) { return a0.pkt && a0.pkt[i] !== null && a0.pkt[i] < x.p * 0.75; }).map(function (x) { return x.q; }) : [], wr = (k.wr || []).filter(function (e) { return e.uid === u.id; }).map(function (e) { return e.lb; });
+      sw = sw.concat(wr).filter(Boolean).map(function (x) { return String(x).replace(/\s+/g, ' ').slice(0, 160); }).slice(0, 8);
+      if (sw.length) t += 'Diese Aufgaben haben zuletzt nicht geklappt. Übe die Fähigkeit dahinter mit ganz neuen Aufgaben, wiederhole sie nicht wörtlich:\n' + sw.join('\n') + '\n';
     } catch (e) {}
     return t;
   };
@@ -99,7 +103,7 @@
   var sp = window.startPlay;
   window.startPlay = function (id, mode, opt) {
     var u = window.upById(id), self = this, a = arguments;
-    if (u && mode === 'ueben' && !window.PREVIEW && u.text && u.t !== 'Vokabelliste' && (u.aufg || []).length && !window.uebResume(u) && !window.uebDone(u) && window.lvOf(u) > 1 && window.lvCnt(u, window.lvOf(u)) < 6) {
+    if (u && mode === 'ueben' && !window.PREVIEW && u.text && u.t !== 'Vokabelliste' && (u.aufg || []).length && !window.uebResume(u) && !window.uebDone(u) && window.lvOf(u) > 1 && (window.lvCnt(u, window.lvOf(u)) < 6 || !u.builtin && window.snFresh(u, window.lvOf(u)) < 12 && (u.aufg || []).length < 200)) {
       var w = warte(u, 'Stufe ' + window.LVT[window.lvOf(u)] + ' wird vorbereitet');
       mind(window.lvBuild(u, window.lvOf(u)), 1300).catch(function () {}).then(function () { w.ende(); if (w.da()) sp.apply(self, a); });
       return;
