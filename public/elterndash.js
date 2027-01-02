@@ -182,7 +182,6 @@
       if (!ziel && e.tagName === 'DIV' && /^Übungsaufgaben: wie viele/.test(t)) { ziel = klapp('vauf', '🎯 Übungsaufgaben', 'Anzahl und Art wählen'); e.replaceWith(ziel); ziel.appendChild(e); return; }
       if (e.tagName === 'P' && /^Das ist ein Entwurf/.test(t)) { ziel = null; e.textContent = 'Das ist ein Entwurf von Malefin. Bitte prüfen Sie ihn.'; return; }
       if (e.tagName === 'LABEL' && /^Änderungswunsch/.test(t)) { ziel = klapp('vwun', '✏️ Änderung wünschen', 'zum Beispiel einfacher oder mit mehr Beispielen'); e.replaceWith(ziel); return; }
-      if (e.tagName === 'H3' && /^Lesetext/.test(t)) { ziel = klapp('vles', '📖 Text 2 go', 'ein kleines Magazin zum Thema', !!(u.lese || u.lb)); if (u.lb) ziel.open = true; e.replaceWith(ziel); return; }
       if (ziel) ziel.appendChild(e);
     });
   }

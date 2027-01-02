@@ -13,7 +13,7 @@
   // ---------- Aufgaben aus dem Schaubild ----------
   function ausBild(u) {
     var sb = u && u.sb, l = [], z = u && !(u.sbX && !u.sb) && window.mfZeichnung ? window.mfZeichnung(u.f, u.title, u.sb) : null;
-    if (z && z.punkte.length > 2) { var ns = z.punkte.map(function (p) { return p.w; }), and = function (w) { return ns.filter(function (x) { return x !== w; }); }; if (ns.filter(function (x, i) { return ns.indexOf(x) === i; }).length !== ns.length) return l;
+    if (z && (z.punkte || []).length > 2) { var ns = z.punkte.map(function (p) { return p.w; }), and = function (w) { return ns.filter(function (x) { return x !== w; }); }; if (ns.filter(function (x, i) { return ns.indexOf(x) === i; }).length !== ns.length) return l;
       if (z.fr) { window.shuf(z.fr.slice()).slice(0, z.re ? 1 : 2).forEach(function (q) { l.push({ typ: 'wahl', lv: 1, sbp: 1, q: q.q, un: q.u, ri: q.ok, a: ns[q.a], f: and(ns[q.a]) }); }); if (z.re) l.push({ typ: 'reihe', lv: 1, sbp: 1, q: z.re.q, s: z.re.s.slice() }); }
       else window.shuf(ns.slice()).slice(0, 2).forEach(function (w) { l.push({ typ: 'wahl', lv: 1, sbp: 1, q: 'Wo siehst du das? „' + w + '“', un: 'Tippe ins Bild.', a: w, f: and(w) }); }); return l; }
     if (!sb) return l; try { sb = window.mfSbPruef && sb.typ === 'zeichnung' ? window.mfSbPruef(sb) : sb; } catch (e) { return l; } if (!sb) return l;
@@ -56,7 +56,7 @@
   window.mfUebHaut = haut;
   // Das Bild fuellt die Buehne. Ein Tipp auf einen Teil ist die Antwort. Auswerten laeuft wie immer ueber die Antwortknoepfe
   function imBild(area, t, u, ka) {
-    var z = window.mfZeichnung && window.mfZeichnung(u.f, u.title, u.sb); if (!z) return; var bs = [].slice.call(area.querySelectorAll('button.ans')), aw = ka.querySelector('.awz'), bi = window.mfBuehnenBild(z, { tipp: function (i) { var b = bs.filter(function (x) { return x.textContent === z.punkte[i].w; })[0], fb = ka.querySelector('.bubble'); if (!b || b.disabled || fb && !fb.hidden) return; ka.dataset.tipp = z.punkte[i].w; b.click(); var p = aw && aw.querySelector('.btn:not(.mute)'); if (p && !p.disabled) p.click(); bi.setz(i); } }); if (!bi) return;
+    var z = window.mfZeichnung && window.mfZeichnung(u.f, u.title, u.sb); if (!z) return; var bs = [].slice.call(area.querySelectorAll('button.ans')), aw = ka.querySelector('.awz'), bi = window.mfBuehnenBild(z, { ruhig: 1, tipp: function (i) { var b = bs.filter(function (x) { return x.textContent === z.punkte[i].w; })[0], fb = ka.querySelector('.bubble'); if (!b || b.disabled || fb && !fb.hidden) return; ka.dataset.tipp = z.punkte[i].w; b.click(); var p = aw && aw.querySelector('.btn:not(.mute)'); if (p && !p.disabled) p.click(); bi.setz(i); } }); if (!bi) return;
     ka._z = z; ka.classList.add('uk-bild'); bs.forEach(function (b) { b.classList.add('ukunsicht'); b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }); if (!z.neu && z.v !== 3) ka.classList.add('uk-alt'); z.punkte.forEach(function (_, i) { var b = bi.querySelectorAll('.lzpu')[i]; if (b) b.setAttribute('aria-label', 'Stelle ' + (i + 1) + ' im Bild'); }); area.insertBefore(bi, area.firstChild);
     var fb = ka.querySelector('.bubble'); new MutationObserver(function () { if (fb.hidden) bi.setz(-1); }).observe(fb, { attributes: true, attributeFilter: ['hidden'] });
   }

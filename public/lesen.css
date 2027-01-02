@@ -123,3 +123,22 @@ body.lrs .lztl :is(h3,p){letter-spacing:.03em!important;word-spacing:.12em}body.
 .bunt #fokus #lern.lz:not(.ub) .kst{padding:76px 50px 8px 60px!important}.bunt #fokus #lern.lz:not(.ub) .knav{padding:18px 50px 40px 60px!important}.bunt #fokus #lern.lz:not(.ub):not([data-s=merk]) .kst :is(p:not(.muted),li){font-size:23px!important}.bunt #fokus #lern.lz:not(.ub) .plqh{margin-right:0}
 #lern.lz[data-s=fin]>.lzb>h2{display:none}#lern.lz[data-s=fin] .lzv{margin:0!important;right:auto!important;bottom:auto!important}#lern.lz[data-s=fin] .lzv svg{width:230px;height:230px}
 }
+@media screen{.lzum{position:absolute;inset:0;pointer-events:none}.lzum>button{pointer-events:auto}
+.lz :is(.lztn,.knav)>.lzv,.bunt #fokus .lz :is(.lztn,.knav)>.lzv{position:static!important;flex:none;align-self:flex-end;margin:-34px 2px 0 0!important;width:80px;height:84px}.lz :is(.lztn,.knav)>.lzv svg{width:84px!important;height:84px!important}.lz .lztl h3,.bunt #fokus .lz .lztl h3,.lz:not(.ub) .plqh{margin-right:0!important}.lz:not(.ub) .knav,.bunt #fokus .lz:not(.ub) .knav,.lztn{align-items:flex-end}.lz .lztl p{margin-bottom:40px}.lzbk{padding-right:0!important}.lz:not(.zb):not([data-s=fin])>.lzb{padding-bottom:30px!important}}
+@media screen and (min-width:861px){#lern.lz :is(.lztn,.knav)>.lzv{width:108px;height:112px;margin:0 6px 0 0!important}#lern.lz :is(.lztn,.knav)>.lzv svg{width:112px!important;height:112px!important}}
+
+/* Zeichnungen mit mehreren Zustaenden, Bild allein (Elternbereich, Ueben) und Magazin wie in der Skizze */
+@media screen{
+.lznur{margin:12px 0;border-radius:32px;box-shadow:0 0 0 1px #e3e6ed;background:#fff;max-width:520px}.lznur .lzk{display:none!important}.lz.lznur.zb.teile>.lzb{height:400px;border-radius:32px 32px 40px 40px}.lz.lznur .lzbi{top:56px!important}.lz.lznur .lzbi.lzpz{top:50px!important}.sbgr .lznur{margin:12px auto 0}.lznur .lztl{min-height:220px}.lztn[hidden]{display:none!important}
+.sbstat .lznur h3{font-size:28px!important}.sbstat .lznur .lztl p{font-size:18px;margin-bottom:30px}
+#t2stat{margin-top:14px}.t2ed{margin:12px 0 0}.t2ed summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:3px}.t2ed label{display:block;margin:10px 0 0;font-size:15px}.t2ed :is(input,textarea){display:block;width:100%;box-sizing:border-box;margin:4px 0 0}
+.sbneu{background:#fff3cd;border-radius:16px;padding:12px 16px;margin:10px 0;font-size:16px}
+.mzh{overflow:hidden}.mzb.rand{margin:-6px -14px 0;padding:0}.mzb.rand>svg{display:block;width:114%;height:auto;margin:0 -7% -7%;overflow:visible}.mzb.rahmen{padding:0 2px 28px}.mzb.rahmen>svg{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 0 0 5px #fff;box-sizing:border-box}.mzh>h2,.bunt #fokus .mzh>h2{line-height:1}
+.mzf.welle{padding:0 0 20px}.mzf.welle>svg{max-width:none;max-height:none;width:100%}.mzf.welle figcaption{padding:0 24px;margin:0;position:relative;background:linear-gradient(#f7a9c8,#f7a9c8) 0 0/100% 0 no-repeat}
+:is(.mzb,.mzf) [data-b]{transform-box:fill-box;transform-origin:50% 50%}:is(.mzb,.mzf) [data-b=biene]{animation:sbbie 5s ease-in-out infinite}:is(.mzb,.mzf) [data-b=fluegel]{transform-origin:50% 100%;animation:sbflu .18s ease-in-out infinite alternate}:is(.mzb,.mzf) [data-b=wind]{transform-origin:50% 100%;animation:sbwin 6s ease-in-out infinite}:is(.mzb,.mzf) [data-b=schweben]{animation:k6sc 4s ease-in-out infinite}:is(.mzb,.mzf) [data-b=wackeln]{animation:k6wk 3s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){:is(.mzb,.mzf) *{animation:none!important}}
+@media screen and (min-width:700px){.mzb.rand>svg{width:84%;margin:0 8% -5%}}
+@media screen{.lz .lzv:empty{display:none!important}.lz :is(.lztn,.knav)>.lzv,.bunt #fokus .lz :is(.lztn,.knav)>.lzv{margin-right:12px!important}}
+@media screen and (min-width:861px){#lern.lz :is(.lztn,.knav)>.lzv,.bunt #fokus #lern.lz :is(.lztn,.knav)>.lzv{margin-right:22px!important}}
+@media screen and (min-width:861px){.bunt #fokus #lern.lz :is(.lztn,.knav)>.lzv{width:92px;height:96px;margin:0 20px 0 10px!important}.bunt #fokus #lern.lz :is(.lztn,.knav)>.lzv svg{width:96px!important;height:96px!important}}
