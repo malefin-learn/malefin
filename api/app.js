@@ -634,8 +634,8 @@ async function themaPruefen(lib, liste) {
   return { treffer: Number.isInteger(n) && n > 0 && n <= liste.length ? liste[n - 1] : null, allgemein: j.allgemein === true };
 }
 async function vorratAntwort({ prompt, tier, lib, familyId, darf }) {
-  const bild = tier === 'bild', fach = lib.f, kl = lib.kl, tn = bild ? '' : themaNorm(lib.t);
-  const vorlage = sha(bild ? prompt : prompt.replace('„' + lib.t + '“', () => '§')), wo = `lernkarten_vorrat?art=eq.${bild ? 'bild' : 'karte'}&vorlage=eq.${vorlage}`;
+  const bild = tier === 'bild' || lib.genau, art = tier === 'bild' ? 'bild' : lib.genau ? 'text' : 'karte', fach = lib.f, kl = lib.kl, tn = bild ? '' : themaNorm(lib.t);
+  const vorlage = sha(bild ? prompt : prompt.replace('„' + lib.t + '“', () => '§')), wo = `lernkarten_vorrat?art=eq.${art}&vorlage=eq.${vorlage}`;
   const nimm = async (x) => { await db(`lernkarten_vorrat?id=eq.${x.id}`, 'PATCH', { genutzt: (x.genutzt || 0) + 1, zuletzt: new Date().toISOString() }).catch(() => {}); return { text: x.antwort, truncated: false, vorrat: true }; };
   let merken = true, liste = [];
   try {
@@ -650,8 +650,8 @@ async function vorratAntwort({ prompt, tier, lib, familyId, darf }) {
   let p = null; if (merken && !bild) { p = themaPruefen(lib, liste).catch((e) => { console.error('vorrat-thema', e.message); return { treffer: null, allgemein: false }; }); if (liste.length) { const t = (await p).treffer, x = t && (await db(`lernkarten_vorrat?id=eq.${t.id}&select=*`).catch(() => []))[0]; if (x) return await nimm(x); } }
   const a = await ai({ prompt, tier }); if (p && !(await p).allgemein) merken = false;
   const j = merken && !a.truncated && a.text.length < 60_000 ? alsJson(a.text) : null;
-  if (!j || (bild ? !j.typ || j.typ === 'keins' : j.fehler || !j.merk || !Array.isArray(j.aufg) || j.aufg.length < 3)) return a;
-  await db('lernkarten_vorrat', 'POST', { art: bild ? 'bild' : 'karte', fach, klasse: kl, vorlage, thema: bild ? '' : lib.t, thema_norm: tn, antwort: a.text }).catch((e) => console.error('vorrat-neu', e.message));
+  if (!j || (art === 'text' ? !Array.isArray(j.abschnitte) || j.abschnitte.length < 2 || !j.titel : bild ? !j.typ || j.typ === 'keins' : j.fehler || !j.merk || !Array.isArray(j.aufg) || j.aufg.length < 3)) return a;
+  await db('lernkarten_vorrat', 'POST', { art, fach, klasse: kl, vorlage, thema: bild ? '' : lib.t, thema_norm: tn, antwort: a.text }).catch((e) => console.error('vorrat-neu', e.message));
   return { ...a, vorrat: true };
 }
 
@@ -1374,8 +1374,8 @@ export default async function handler(req, res) {
       if (!Array.isArray(images) || images.length > 6 || !images.every((i) => typeof i === 'string')) return fail(400, 'Zu viele Bilder');
       // Bilder darf nur der Eltern-Bereich schicken
       if (images.length && role !== 'eltern') return fail(403, 'Nur für Eltern');
-      const l = data.lib && typeof data.lib === 'object' ? data.lib : null, lib = l && { f: String(l.f || '').slice(0, 30), kl: Number(l.kl), t: String(l.t || ''), frisch: l.frisch === true };
-      if (lib && !images.length && lib.f && lib.kl >= 1 && lib.kl <= 13 && (tier === 'bild' || (lib.t.length >= 3 && lib.t.length <= 80 && prompt.includes('„' + lib.t + '“')))) {
+      const l = data.lib && typeof data.lib === 'object' ? data.lib : null, lib = l && { f: String(l.f || '').slice(0, 30), kl: Number(l.kl), t: String(l.t || ''), frisch: l.frisch === true, genau: l.genau === true };
+      if (lib && !images.length && lib.f && lib.kl >= 1 && lib.kl <= 13 && (tier === 'bild' || lib.genau || (lib.t.length >= 3 && lib.t.length <= 80 && prompt.includes('„' + lib.t + '“')))) {
         const a = await vorratAntwort({ prompt, tier, lib, familyId: family.id, darf: () => aiAllow(family.id) });
         return a ? res.status(200).json(a) : fail(429, 'Für heute ist das Limit für KI-Anfragen erreicht. Morgen geht es weiter.');
       }

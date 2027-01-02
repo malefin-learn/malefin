@@ -1,7 +1,7 @@
 -- Vorrat an Lernkarten ohne Bezug zu Familie oder Kind (eingespielt am 02.01.2027)
 create table if not exists public.lernkarten_vorrat (
   id uuid primary key default gen_random_uuid(),
-  art text not null check (art in ('karte','bild')),
+  art text not null check (art in ('karte','bild','text')),
   fach text not null, klasse integer not null,
   vorlage text not null, thema text not null default '', thema_norm text not null default '',
   antwort text not null,
