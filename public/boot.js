@@ -39,13 +39,16 @@
   function sample(prompt, opts) {
     opts = opts || {};
     return Promise.all((opts.images || []).map(pack)).then(function (images) {
-      return call('ai', { prompt: prompt, images: images, tier: opts.modelTier });
+      return call('ai', { prompt: prompt, images: images, tier: opts.modelTier, lib: opts.lib });
     });
   }
   sample.json = function (prompt, opts) {
     return sample(prompt, opts).then(function (r) {
       var t = r.text, a = t.indexOf('{'), b = t.lastIndexOf('}');
-      return JSON.parse(t.slice(a, b + 1));
+      var j = JSON.parse(t.slice(a, b + 1));
+      // Aus dem gemeinsamen Vorrat: nur ein unsichtbarer Vermerk, damit auch das Schaubild von dort kommen kann
+      if (r.vorrat && j && typeof j === 'object') Object.defineProperty(j, '_v', { value: 1 });
+      return j;
     });
   };
   sample.limits = function () { return Promise.resolve({ images: { maxCount: 4 } }); };

@@ -314,7 +314,7 @@
       + 'Die Inhalte stammen aus der Lernkarte oder sind gesichertes Schulwissen. Freundliches du, Sprache passend für Klasse ' + kl + ', keine Gedankenstriche, keine Namen von Kindern. Passt gar nichts, antworte mit {"typ":"keins"}.' + (c.nicht ? ' Nimm diesmal eine andere Darstellung als "' + c.nicht + '".' : '');
   }
   window.mfSbFrage = frage;
-  function hole(c, n) { return window.getSample().then(function (sm) { if (!sm || !sm.json) return null; return sm.json(frage(c), { modelTier: 'bild', cache: false }).then(function (a) { if (a && a.typ === 'keins') return null; var p = pruef(a); if (!p && !n) return hole(c, 1); if (p) p.v = 2; return p; }); }).catch(function () { return n ? null : hole(c, 1); }); }
+  function hole(c, n) { return window.getSample().then(function (sm) { if (!sm || !sm.json) return null; return sm.json(frage(c), { modelTier: 'bild', cache: false, lib: !c.nicht && !n && window.VORR && window.VORR[window.vorrKey(c.ai)] ? { f: c.f || '', kl: parseInt(c.klasse, 10) || 0 } : undefined }).then(function (a) { if (a && a.typ === 'keins') return null; var p = pruef(a); if (!p && !n) return hole(c, 1); if (p) p.v = 2; return p; }); }).catch(function () { return n ? null : hole(c, 1); }); }
   // Karte im Speicher ergaenzen. Andere Angaben der Karte bleiben unberuehrt.
   function findK(id) { var r = null; (window.KIDS || []).forEach(function (k) { (k.up || []).forEach(function (u) { if (u.id === id) r = [k, u]; }); }); return r; }
   function speichern(id, sb) { var r = findK(id); if (!r) return false; var alt = r[1].sb; r[1].sb = sb; delete r[1].sbW; if (!window.save()) { if (alt) r[1].sb = alt; else delete r[1].sb; return false; } return true; }
