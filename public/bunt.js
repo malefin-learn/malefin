@@ -73,8 +73,13 @@
   function gruss() {
     var k = window.KC; if (!k || !an()) return; var s = k.id + '|' + k.name + '|' + k.klasse; if (kopf.dataset.s === s) return; kopf.dataset.s = s; kopf.textContent = '';
     var n = k.name && k.name !== 'Mein Kind' ? ' ' + k.name : '', t = neu('div', '', 'bgr'); t.appendChild(neu('h1', 'Hallo' + n + (klein() ? '!' : ''))); t.appendChild(neu('span', klein() ? 'Los geht’s!' : 'Klasse ' + k.klasse)); var v = vivi(klein() ? 150 : 124, klein() ? '' : 'abschluss'); v.classList.add('bgv');
-    if (klein()) { kopf.appendChild(v); kopf.appendChild(t); } else { kopf.appendChild(t); kopf.appendChild(v); }
+    kopf.appendChild(t); kopf.appendChild(v);
   }
+  // Vivi schaut dem Zeiger oder Finger hinterher
+  document.addEventListener('pointermove', function (e) {
+    if (!an() || K.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return; var a = kopf.querySelector('.eyes'); if (!a) return;
+    var r = a.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, n = Math.hypot(x, y) || 1, w = Math.min(1, n / 120); a.style.transform = 'translate(' + (x / n * 2.6 * w).toFixed(2) + 'px,' + (y / n * 2.2 * w).toFixed(2) + 'px)';
+  }, { passive: true });
   [].forEach.call(K.querySelectorAll('.topbar .btn:not(.bkp)'), function (b) {
     if (/Profil/.test(b.textContent)) { b.classList.add('bpr'); b.setAttribute('aria-label', 'Mein Profil'); b.insertAdjacentHTML('beforeend', '<svg class="bic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7"/></svg>'); }
     else if (/Abmelden/.test(b.textContent)) b.classList.add('bab');
