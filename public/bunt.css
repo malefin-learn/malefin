@@ -100,3 +100,11 @@ html:not(.bunt) #bfk{display:none!important}@media print{#bfk{display:none!impor
 .bunt #fach .rcard .chips>*{width:100%;box-sizing:border-box;text-align:left;justify-content:flex-start;margin:0;min-height:48px;border-radius:24px;padding:8px 18px;font:500 16px/1.3 Geist,system-ui,sans-serif;color:var(--n)}
 .bunt #fach .rcard .reise{max-width:none;margin:0 0 10px}.bunt #fach .rcard .rs{flex:1 1 0;min-width:0;letter-spacing:normal;word-spacing:normal;line-height:1.3}.bunt #fach .rcard .rs .muted{font-size:14px}
 }
+/* Nur am Computer: kompaktere Kacheln im Fach, vier nebeneinander. Handy und Tablet bleiben gross */
+@media screen and (min-width:861px){
+.bunt #fach .rgrid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}.bunt #fach .rgrid>.rcard{padding:12px 12px 12px;border-radius:20px}
+.bunt #fach .rtit{font-size:16px;line-height:1.25}.bunt #fach .rcard div.muted{font-size:14px}.bunt #fach .rgrid>.rcard>.rnew{margin-top:5px;font-size:13px;padding:2px 9px}.bunt #fach .rgrid>.rcard>.rwrap{margin-top:4px}
+.bunt #fach .rcard .rs{font-size:13.5px;letter-spacing:-.02em;gap:3px}.bunt #fach .rcard .rs .rv{height:30px}.bunt #fach .rcard .rs .rv svg{width:26px;height:26px}.bunt #fach .rcard .rs .rc{width:42px;height:42px}.bunt #fach .rcard .rs .rc svg{width:22px;height:22px}.bunt #fach .rcard .rs:not(:last-child):after{top:50px;left:calc(50% + 24px);right:calc(-50% + 24px);border-top-width:3px}.bunt #fach .rcard .rs .muted{font-size:13px}.bunt #fach .rcard .rlock{font-size:13px}
+.bunt #fach .rcard .reise{margin-bottom:6px}.bunt #fach .rgrid>.rcard>.chips{gap:6px}.bunt #fach .rcard .chips>*{min-height:38px;padding:4px 14px;font-size:14px;border-radius:19px}
+.bunt #fach .fwide.card{padding:18px 14px 14px}.bunt #fach .newbox{padding:10px 16px}.bunt #bfk{min-height:108px;padding:18px 12px 18px 24px}.bunt #bfk h1{font-size:30px}
+}
