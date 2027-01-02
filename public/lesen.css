@@ -71,3 +71,55 @@ body.lrs .mz :is(.mzs p,.mzl li,.mzg p,.mzm p){letter-spacing:.04em;word-spacing
 }
 @media screen and (min-width:861px){.mzh{padding:18px 24px 0}.mzs,.mzl{padding-left:48px;padding-right:48px}.mzg,.mzm{padding-left:48px;padding-right:48px}.mzg b{font-size:110px}.mzg b.lang{font-size:72px}.mzv svg{width:140px;height:140px}.mzov .mz :is(.mzs,.mzl,.mzg,.mzm){padding-left:32px;padding-right:32px}}
 @media screen{.mzg+.mzm{margin-top:0}.mz :is(h2,h3),.mzw b{font-family:Geist,system-ui,sans-serif!important;font-weight:600!important}}
+
+/* ---------- Genau wie in den Skizzen: Bild fuellt die Buehne, Teil fuer Teil ---------- */
+@media screen{
+.lz,.uk,.mz{--l1:color-mix(in srgb,var(--ld) 88%,var(--lf));--l2:color-mix(in srgb,var(--ld) 80%,var(--lf));--l3:color-mix(in srgb,var(--ld) 68%,var(--lf))}
+:is(.lz,.uk,.mz) .lzd:before{opacity:1!important;background:var(--l1)!important;width:300px;height:300px;right:-86px;top:-54px}:is(.lz,.uk,.mz) .lzd .h1{fill:var(--l2)}:is(.lz,.uk,.mz) .lzd .h2{fill:var(--l3)}:is(.lz-land,.lz-nass) .lzd svg{height:140px!important}:is(.lz-karo,.lz-zeilen) .lzd:before{display:none}
+.lz-karo .lzd,.uk.lz-karo .lzd,.mz.lz-karo .lzd{background-image:linear-gradient(var(--l1) 2px,transparent 2px),linear-gradient(90deg,var(--l1) 2px,transparent 2px);background-size:33px 33px}.lz-karo .lzd svg{display:none}
+.lz>.lzb{border-radius:32px 32px 40px 40px}.lz .lzv{bottom:-38px!important;right:30px}.lz.lz-all .lzv{right:14px}
+.lz .lzhi{display:none;color:#fff;font:400 17px/1.3 Geist,system-ui,sans-serif;margin:14px 10px 0}.lz.teile .lzhi{display:block}.lz.zb :is(.lzs,.lzq){display:none!important}.lz.zb:not([data-s=fin])>.lzb>h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.lz.zb>.lzb{padding-bottom:0!important;min-height:0!important;height:clamp(250px,37svh,320px)}.lz.zb.teile>.lzb{height:clamp(400px,62.5svh,600px)}.lz.zb[data-s=fin]>.lzb{height:auto;padding-bottom:22px!important}.lz.zb[data-s=fin] .lzbi{display:none}
+.lz:not(.teile)>.lztl{display:none}.lz.teile>div:not(.lzb):not(.lztl){display:none!important}.lz.ub>.lztl{display:none!important}
+.lzbi{position:absolute!important;left:0;right:0;bottom:0;top:70px;container-type:size;display:grid;place-items:end center}.lz.teile .lzbi{top:92px}.lzbi.alt{place-items:center;top:76px;bottom:44px}.lz.teile .lzbi.alt{top:106px;bottom:54px}
+.lzbr{position:relative;width:min(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);cursor:pointer}.lzbr>svg{display:block;width:100%;height:100%;overflow:visible}.lzbi.alt .lzbr{width:min(calc(100cqw - 32px),calc(100cqh*var(--ar)))}.lzbi.alt .lzbr>svg{overflow:hidden;border-radius:30px;box-shadow:0 0 0 5px #fff}
+.lzbi [data-p],.lzbi .teil{transition:opacity .25s}.lz-all .lzbi:not(.lzpz){place-items:center}
+button.lzpu{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;animation:lzpuls 2.2s ease-in-out infinite}button.lzpu:after{content:"";width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #fff;box-sizing:border-box}button.lzpu.an:after{border-color:#ffc928}button.lzpu:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes lzpuls{50%{box-shadow:0 0 0 9px rgba(255,255,255,.16)}}
+button.lzpu.ring{height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);background:none;min-width:44px}button.lzpu.ring:after{display:none}button.lzpu.ring.an{animation:none}button.lzpu.ring.an:before{content:"";position:absolute;inset:0;border-radius:50%;border:3px dashed #fff;box-sizing:border-box}
+.lz:not(.teile) .lzpu{animation:none}.lzbi.alt .lzpu{background:rgba(13,18,34,.34)}
+.lzbi.lzpz{top:84px!important;bottom:92px;place-items:center}.lzbi.lzpz .lzbr{cursor:default}.lz:not(.teile) .lzbi.lzpz{top:60px!important;bottom:14px}.lz:not(.teile) .lzbk{display:none}.lz.teile .lzbi.lzpz+.lzk+.lzhi{margin-top:8px}
+.lzbk{position:absolute;left:0;right:0;bottom:-80px;display:flex;align-items:center;justify-content:center;gap:22px;color:#fff}button.lzpm{all:unset;box-sizing:border-box;cursor:pointer;width:60px;height:60px;border-radius:50%;background:#fff;color:#0c1222;display:grid;place-items:center}button.lzpm:focus-visible{outline:3px solid #ffc928;outline-offset:2px}.lzfr{display:flex;flex-direction:column;align-items:center;font:600 32px/1 Geist,system-ui,sans-serif}.lzfr b{font-weight:600}.lzfr b:first-child{padding-bottom:5px}.lzfr b:last-child{border-top:4px solid #fff;padding:6px 8px 0}
+.lztl{position:relative;background:#fff;color:#0c1222;padding:26px 24px 20px;display:flex;flex-direction:column;border-radius:0 0 32px 32px;min-height:270px;box-sizing:border-box}.lz .lztl h3,.bunt #fokus .lz .lztl h3{font:600 34px/1.1 Geist,system-ui,sans-serif!important;letter-spacing:-.03em;color:#0c1222;margin:0 96px 0 0;overflow-wrap:anywhere;hyphens:auto}.lz .lztl p{font:400 21px/1.45 Geist,system-ui,sans-serif;color:#0c1222;margin:12px 0 22px;max-width:40ch}.lzge{background:#ffe38a;border-radius:6px;padding:1px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lzch{display:none;flex-wrap:wrap;gap:8px}.lzch button{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;border-radius:23px;background:#eef3f0;color:#0c1222;padding:10px 20px;font:400 18px/1.3 Geist,system-ui,sans-serif}.lzch button[aria-current]{background:#0c1222;color:#fff}
+.lztn{margin-top:auto;display:flex;gap:12px}.lztn button{all:unset;box-sizing:border-box;cursor:pointer;height:60px;border-radius:30px}.lztn .lzz{width:60px;flex:none;background:#eef3f0;color:#0c1222;display:grid;place-items:center}.lztn .lzz[hidden]{display:none}.lztn .lzg{flex:1;background:#0c1222;color:#fff;font:400 19px/1 Geist,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}.lztn .lzg:hover{background:#232b45}:is(.lztn,.lzch) button:focus-visible{outline:3px solid #3f74e0;outline-offset:2px}
+.lz:not(.ub) .kst h3,.bunt #fokus .lz:not(.ub) .kst h3,.lz-k:not(.ub) .kst h3,.bunt #fokus .lz-k:not(.ub) .kst h3{font-size:34px!important;line-height:1.1!important}.lz:not(.ub) .plqh{margin-right:96px}.lz:not(.ub) .kst :is(p,li),.lz-k:not(.ub) .kst :is(p,li){font-size:21px;line-height:1.45}.lz:not(.ub) .kst p.muted{font-size:16px}
+.lz:not(.ub) .knav .btn.lzg,.bunt #app #fach .lz:not(.ub) .knav .btn.lzg{font-weight:400}
+.lz:not([data-s=fin]) .lzt,.bunt #app #fach .lz:not([data-s=fin])>div>.btn.lzt,.lz:not([data-s=fin]) .lzu,.lz.teile .lzu{display:none!important}
+body.lrs .lztl :is(h3,p){letter-spacing:.03em!important;word-spacing:.12em}body.lrs .lztl p{line-height:1.7}
+.lzvor .lz.zb.teile>.lzb{height:440px}
+@media (max-width:860px){.lzbk{padding-right:76px}}
+/* Magazin: Bilder im neuen Stil ohne Kasten */
+.mzb .k6gr.frei svg{max-height:420px}
+}
+@media(prefers-reduced-motion:reduce){button.lzpu{animation:none}.lzbi [data-p]{transition:none}}
+/* Handy: die Lernkarte fuellt den Bildschirm */
+@media screen and (max-width:860px){
+.bunt #fokus:not([hidden]):is(:has(>#lern.lz:not([hidden])),:has(>#play.uep:not([hidden])),:has(>#play.tst:not([hidden]))){position:fixed;inset:0;z-index:60;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:auto;overscroll-behavior:contain;background:#fff;border-radius:0;box-shadow:none}
+.bunt #fokus:has(>#play.uep:not([hidden])){background:#0f1a2c}.bunt #fokus:has(>#play.tst:not([hidden])){background:#e9efe9}
+#lern.lz{min-height:100%;display:flex;flex-direction:column;margin:0!important;border-radius:0!important;padding:0!important}#lern.lz>.lzb{border-radius:0 0 40px 40px;padding-top:max(16px,env(safe-area-inset-top));flex:none}#lern.lz>.lztl{flex:1;border-radius:0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#lern.lz>div:not(.lzb):not(.lztl):not(.lzu){flex:1;display:flex;flex-direction:column}#lern.lz .kst{flex:1}#lern.lz:not(.ub) .knav{position:sticky;bottom:0;border-radius:0!important;padding-bottom:max(20px,env(safe-area-inset-bottom))!important}#lern.lz .lzu{margin:0 16px 24px;background:#f3f4f7}
+}
+@media screen and (max-height:700px) and (max-width:860px){.lz.zb.teile>.lzb{height:360px}.lz .lztl h3,.bunt #fokus .lz .lztl h3{font-size:29px!important}.lz .lztl p{font-size:19px;margin-bottom:16px}}
+/* Computer: Bild links, Erklaerung rechts */
+@media screen and (min-width:861px){
+#lern.lz{grid-template-columns:minmax(0,700fr) minmax(0,460fr);background:#fff;border-radius:32px;overflow:hidden}#lern.lz>.lzb,#lern.lz.zb>.lzb,#lern.lz.zb.teile>.lzb{border-radius:0 44px 44px 0;height:auto;min-height:clamp(540px,calc(100vh - 150px),720px)!important;padding:16px!important}#lern.lz.teile>.lztl{border-radius:0;padding:76px 50px 40px 60px;min-height:0}
+#lern.lz>div:not(.lzb):not(.lzu):not(.lztl){border-radius:0}#lern.lz:not(.teile)>.lztl{display:none!important}#lern.lz.lz .lzbi.lzpz{top:100px!important;bottom:110px}#lern.lz .kst{padding:76px 50px 8px 60px!important}#lern.lz .knav{padding:18px 50px 40px 60px!important;border-radius:0!important}#lern.lz .lzu{margin:0;border-radius:0;border-top:1px solid #e6e8ee;padding:16px 24px}
+#lern.lz .lztl h3,.bunt #fokus #lern.lz .kst h3{font-size:44px!important;line-height:1.05!important;letter-spacing:-.04em;margin:0}#lern.lz .lztl p{font-size:24px;margin:16px 0 28px}#lern.lz .lzch{display:flex}#lern.lz:not(.ub) .kst :is(p,li){font-size:22px}#lern.lz:not(.ub) .kst p.muted{font-size:16px}
+#lern.lz .lzbi:not(.alt):not(.lzpz),#lern.lz.teile .lzbi:not(.alt):not(.lzpz){top:84px}#lern.lz .lzbi.alt{top:90px;bottom:70px}#lern.lz .lzv{right:22px!important;bottom:18px!important}#lern.lz .lzv svg{width:128px;height:128px}#lern.lz-all.zb .lzbi{top:60px!important;bottom:20px}
+}
+@media screen{.lz:not(.ub):not([data-s=merk]) .kst :is(p:not(.muted),li),.bunt #fokus .lz:not(.ub):not([data-s=merk]) .kst :is(p:not(.muted),li){font-size:21px!important;line-height:1.45}.lz:not(.zb):not([data-s=fin]):not([data-s=start])>.lzb{padding-bottom:58px}}
+@media screen and (min-width:861px){
+.bunt #fokus #lern.lz:not(.ub) .kst{padding:76px 50px 8px 60px!important}.bunt #fokus #lern.lz:not(.ub) .knav{padding:18px 50px 40px 60px!important}.bunt #fokus #lern.lz:not(.ub):not([data-s=merk]) .kst :is(p:not(.muted),li){font-size:23px!important}.bunt #fokus #lern.lz:not(.ub) .plqh{margin-right:0}
+#lern.lz[data-s=fin]>.lzb>h2{display:none}#lern.lz[data-s=fin] .lzv{margin:0!important;right:auto!important;bottom:auto!important}#lern.lz[data-s=fin] .lzv svg{width:230px;height:230px}
+}

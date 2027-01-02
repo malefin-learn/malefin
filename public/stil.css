@@ -52,7 +52,7 @@ button,input,select,textarea{font-family:inherit}
 #app .topbar .brand img{height:36px!important;max-width:30vw!important}
 #app .topbar .acts{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;min-width:0}
 #app .topbar .acts .btn{padding:8px 13px!important;font-size:14px!important;min-height:38px;white-space:nowrap}
-#fach .topbar .acts .btn[onclick="backFach()"]{font-size:0!important}#fach .topbar .acts .btn[onclick="backFach()"]:after{content:'← Übersicht';font-size:14px}
+#fach .topbar .acts .btn[onclick="backFach()"]{font-size:0!important}#fach .topbar .acts .btn[onclick="backFach()"]:after{content:attr(data-k);font-size:14px}
 #app .topbar:has(.bkp[style*="inline"]),#app .topbar:has(.bkp[style*="block"]){flex-wrap:wrap!important}
 :is(#fokus,.mfv) .kst{padding:14px 14px 20px}:is(#fokus,.mfv) .kst h3{font-size:22px}:is(#fokus,.mfv) .kst :is(p,li){font-size:18px}
 :is(#fokus,.mfv) .knav .btn{min-height:52px;padding:0 20px}
