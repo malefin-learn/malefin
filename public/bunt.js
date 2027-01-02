@@ -52,7 +52,7 @@
     mal(); return w;
   }
   var tc = window.ttCard; if (typeof tc === 'function') window.ttCard = function (k, dr) { var c = tc.apply(this, arguments); try { c.appendChild(wahl(k, !!dr)); } catch (e) { console.error(e); } return c; };
-  window.mfFarbe = farbe;
+  window.mfFarbe = farbe; window.mfFarbName = name;
 
   // ---------- 2. Look ein- und ausschalten ----------
   function an() { return H.classList.contains('bunt'); }
