@@ -1276,7 +1276,7 @@ export default async function handler(req, res) {
         const own = state.kids.find((k) => k.id === kidId);
         if (!own) return fail(400, 'Ungültiger Stand');
         // Name, Klasse, Alter, Bundesland, Stundenplan und Faecher pflegen nur die Eltern
-        next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher, sp: k.sp, fe: k.fe, name: k.name, klasse: k.klasse, alter: k.alter, land: k.land } : k)) };
+        next = { ...row.state, kids: row.state.kids.map((k) => (k.id === kidId ? { ...own, tt: k.tt, faecher: k.faecher, sp: k.sp, fe: k.fe, ff: k.ff, name: k.name, klasse: k.klasse, alter: k.alter, land: k.land } : k)) };
       } else {
         const kidCap = TEST_MODE && isFreeAcct(family.owner_email) ? 0 : TEST_MODE ? Math.min(TEST_MAX_KIDS, family.max_kids || TEST_MAX_KIDS) : (!billOn() && family.max_kids) || 0;
         if (kidCap && state.kids.length > kidCap && state.kids.length > (row.state?.kids?.length || 0)) return fail(400, TEST_MODE ? `Aktuell sind bis zu ${kidCap} Kinder möglich.` : `Mit deinem Gutscheincode sind bis zu ${kidCap} Kinder möglich.`);
