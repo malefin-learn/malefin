@@ -126,3 +126,6 @@
 .k6fb .k6sa b{font-size:20px!important}
 }
 @media screen{.k6 .pvbar{display:none!important}.k6 #play.kaan .kst{padding:0}.k6 .ka-erg h3{font-weight:600}.k6 .ka-b .btn{min-height:46px}}
+/* Klassenarbeit: Schrift und Linien wie auf dem Blatt, auch im Look ab Klasse 6 */
+.k6 :is(#kind,#fach,#profil) .ka :is(textarea,input[type=text]:not(.ka-nr)){font:400 19px/34px "Bradley Hand","Segoe Print","Noteworthy",Georgia,serif;color:#1b2f6b;border:0;border-radius:0;min-height:34px}
+.k6 :is(#kind,#fach,#profil) .ka input[type=text]:not(.ka-nr){border-bottom:1.5px solid #b4bfd4}
