@@ -11,7 +11,7 @@
   var H = document.documentElement, K = $('kind'); if (!K || !$('kfach') || !$('plan')) return;
 
   // ---------- 1. Farben der Faecher ----------
-  var PAL = { rot: ['Rot', '#ff8278'], orange: ['Orange', '#ffb066'], gelb: ['Gelb', '#ffdc57'], hellgruen: ['Hellgrün', '#bde873'], gruen: ['Grün', '#6fd69a'], tuerkis: ['Türkis', '#66d8d0'], hellblau: ['Hellblau', '#9ad6ff'], blau: ['Blau', '#85aaff'], lila: ['Lila', '#c6a6ff'], rosa: ['Rosa', '#ffb0d2'], braun: ['Braun', '#d6ab7f'], grau: ['Grau', '#c6cdd9'], weiss: ['Weiß', '#ffffff'], schwarz: ['Schwarz', '#39425a'] };
+  var PAL = { ohne: ['Keine Farbe', '#e9ebf1'], rot: ['Rot', '#ff8278'], orange: ['Orange', '#ffb066'], gelb: ['Gelb', '#ffdc57'], hellgruen: ['Hellgrün', '#bde873'], gruen: ['Grün', '#6fd69a'], tuerkis: ['Türkis', '#66d8d0'], hellblau: ['Hellblau', '#9ad6ff'], blau: ['Blau', '#85aaff'], lila: ['Lila', '#c6a6ff'], rosa: ['Rosa', '#ffb0d2'], braun: ['Braun', '#d6ab7f'], grau: ['Grau', '#c6cdd9'], weiss: ['Weiß', '#ffffff'], schwarz: ['Schwarz', '#39425a'] };
   var STD = { Mathe: 'blau', Deutsch: 'rot', Sachkunde: 'gruen', Englisch: 'gelb', NaWi: 'gruen', GeWi: 'braun', Kunst: 'orange', Musik: 'lila', Sport: 'hellblau', Religion: 'hellgruen', Ethik: 'hellgruen', 'L-E-R': 'hellgruen', 'Französisch': 'rosa', WAT: 'grau', Werken: 'grau' };
   var FREI = ['tuerkis', 'rosa', 'hellgruen', 'grau', 'hellblau', 'lila', 'orange', 'braun'];
   function name(k, f) {
@@ -23,23 +23,23 @@
   function jung(k) { return !!k && parseInt(k.klasse, 10) < 6; }
   // Die vorhandene Farbtabelle der App folgt dem Kind, das gerade gezeigt wird
   var ALT = Object.assign({}, window.FC), GES = {};
-  function tabelle(k) { Object.keys(GES).forEach(function (f) { if (ALT[f]) window.FC[f] = ALT[f]; else delete window.FC[f]; }); GES = {}; if (!k) return; [].concat(k.faecher || [], Object.keys(k.ff || {})).forEach(function (f) { if (window.isPause(f) || !(jung(k) || (k.ff && k.ff[f]))) return; var n = name(k, f); window.FC[f] = n === 'weiss' ? '#c6cdd9' : PAL[n][1]; GES[f] = 1; }); }
+  function tabelle(k) { Object.keys(GES).forEach(function (f) { if (ALT[f]) window.FC[f] = ALT[f]; else delete window.FC[f]; }); GES = {}; if (!k) return; [].concat(k.faecher || [], Object.keys(k.ff || {})).forEach(function (f) { if (window.isPause(f) || !(jung(k) || (k.ff && k.ff[f]))) return; var n = name(k, f); window.FC[f] = n === 'weiss' || n === 'ohne' ? '#c6cdd9' : PAL[n][1]; GES[f] = 1; }); }
   nach('useKid', function (k) { tabelle(k); look(); });
   vor('eRender', function () { var k = typeof window.EM === 'string' && window.EM !== 'all' ? window.kidById(window.EM) : null; tabelle(k || window.KC); });
 
   // Eltern waehlen die Farben direkt unter dem Stundenplan, beim Anlegen und spaeter beim Bearbeiten
   function wahl(k, entwurf) {
     var w = neu('div', '', 'bfw'), g = neu('div', '', 'bfg'), m = neu('p', '', 'muted'); m.setAttribute('role', 'status');
-    w.appendChild(neu('h3', 'Farben der Fächer')); w.appendChild(neu('p', 'Nehmen Sie am besten die Farben der Hefter aus der Schule. Dann findet ' + (k.name || 'Ihr Kind') + ' das Fach auf einen Blick. Wenn Sie nichts auswählen, vergibt Malefin passende Farben.', 'muted'));
+    w.appendChild(neu('h3', 'Farben der Fächer')); w.appendChild(neu('p', 'Nehmen Sie am besten die Farben der Hefter aus der Schule. Dann findet ' + (k.name || 'Ihr Kind') + ' das Fach auf einen Blick. Ein Fach ohne Hefter, zum Beispiel Sport, kann auch ohne Farbe bleiben. Wenn Sie nichts auswählen, vergibt Malefin passende Farben.', 'muted'));
     w.appendChild(g); w.appendChild(m); var AUF = '';
     function mal(fokus) {
       g.textContent = '';
       (k.faecher || []).filter(function (f) { return !window.isPause(f); }).forEach(function (f) {
         var n = name(k, f), eig = !!(k.ff && PAL[k.ff[f]]), b = kn('', function () { AUF = AUF === f ? '' : f; mal(f); }, 'bfb'), p = neu('span', '', 'bfp'), t = neu('span', '', 'bft');
-        p.style.background = PAL[n][1]; t.appendChild(neu('b', f)); t.appendChild(neu('small', PAL[n][0] + (eig ? '' : ' (automatisch)'))); b.appendChild(p); b.appendChild(t); b.setAttribute('aria-expanded', AUF === f ? 'true' : 'false'); b.setAttribute('aria-label', 'Farbe für ' + f + ': ' + PAL[n][0] + '. Ändern'); b.dataset.f = f; g.appendChild(b);
+        p.style.background = PAL[n][1]; if (n === 'ohne') p.classList.add('ohne'); t.appendChild(neu('b', f)); t.appendChild(neu('small', PAL[n][0] + (eig ? '' : ' (automatisch)'))); b.appendChild(p); b.appendChild(t); b.setAttribute('aria-expanded', AUF === f ? 'true' : 'false'); b.setAttribute('aria-label', 'Farbe für ' + f + ': ' + PAL[n][0] + '. Ändern'); b.dataset.f = f; g.appendChild(b);
         if (AUF !== f) return;
         var r = neu('div', '', 'bfr'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', 'Farbe für ' + f);
-        Object.keys(PAL).forEach(function (x) { var c = kn('', function () { setz(f, x); }, 'bfc'), s = neu('span', '', 'bfp'); s.style.background = PAL[x][1]; c.appendChild(s); c.appendChild(neu('small', PAL[x][0])); c.setAttribute('aria-pressed', eig && n === x ? 'true' : 'false'); r.appendChild(c); });
+        Object.keys(PAL).forEach(function (x) { var c = kn('', function () { setz(f, x); }, 'bfc'), s = neu('span', '', 'bfp'); s.style.background = PAL[x][1]; if (x === 'ohne') s.classList.add('ohne'); c.appendChild(s); c.appendChild(neu('small', PAL[x][0])); c.setAttribute('aria-pressed', eig && n === x ? 'true' : 'false'); r.appendChild(c); });
         if (eig) r.appendChild(kn('Automatisch wählen', function () { setz(f, ''); }, 'btn mute bfa')); g.appendChild(r);
       });
       if (fokus) { var z = [].filter.call(g.querySelectorAll('.bfb'), function (b) { return b.dataset.f === fokus; })[0]; if (z) z.focus({ preventScroll: true }); }
@@ -47,7 +47,7 @@
     function setz(f, x) {
       var war = Object.assign({}, k.ff); k.ff = Object.assign({}, k.ff); if (x) k.ff[f] = x; else delete k.ff[f];
       if (!entwurf && !window.save()) { k.ff = war; m.textContent = 'Das hat nicht geklappt. Der Speicher des Browsers ist voll.'; return; }
-      m.textContent = f + ' ist jetzt ' + PAL[name(k, f)][0] + '.' + (entwurf ? ' Übernommen wird es mit „Speichern“ unten.' : ' Gespeichert.'); AUF = ''; mal(f); tabelle(k); if (!entwurf && k === window.KC) window.ttView();
+      m.textContent = (name(k, f) === 'ohne' ? f + ' hat jetzt keine Farbe.' : f + ' ist jetzt ' + PAL[name(k, f)][0] + '.') + (entwurf ? ' Übernommen wird es mit „Speichern“ unten.' : ' Gespeichert.'); AUF = ''; mal(f); tabelle(k); if (!entwurf && k === window.KC) window.ttView();
     }
     mal(); return w;
   }

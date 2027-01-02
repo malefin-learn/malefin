@@ -9,7 +9,7 @@
   function ic(d, z) { return '<svg width="' + (z || 24) + '" height="' + (z || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   var ZU = 'M6 6l12 12M18 6L6 18', TON = 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11', VOR = 'M5 12h14M13 6l6 6-6 6', ZUR = 'M19 12H5M11 6l-6 6 6 6', HAND = 'M9 11V5.500a1.500 1.500 0 0 1 3 0V11M12 10.500a1.500 1.500 0 0 1 3 0V12M15 11.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6c-2.500 0-4-1-5.200-3L4.500 14.500a1.500 1.500 0 0 1 2.500-1.600L9 15';
   // Dunkler Ton zur Fachfarbe, damit weisse Schrift gut lesbar ist
-  var DK = { rot: '#74202c', orange: '#73380f', gelb: '#574508', hellgruen: '#2f4d13', gruen: '#0f4a38', tuerkis: '#0b494d', hellblau: '#133f66', blau: '#1f3a8a', lila: '#3d2674', rosa: '#691d47', braun: '#4e311a', grau: '#2c364a', weiss: '#2c364a', schwarz: '#161c2c' };
+  var DK = { ohne: '#2c364a', rot: '#74202c', orange: '#73380f', gelb: '#574508', hellgruen: '#2f4d13', gruen: '#0f4a38', tuerkis: '#0b494d', hellblau: '#133f66', blau: '#1f3a8a', lila: '#3d2674', rosa: '#691d47', braun: '#4e311a', grau: '#2c364a', weiss: '#2c364a', schwarz: '#161c2c' };
   var HUEGEL = '<svg viewBox="0 0 390 140" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 44Q97 4 195 38T390 32V140H0Z"/><path class="h2" d="M0 88Q117 56 242 86T390 78V140H0Z"/></svg>';
   var WELLEN = '<svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q25 36 50 50T100 50T150 50T200 50T250 50T300 50T350 50T400 50V120H0Z" fill="#fff" fill-opacity=".07"/><path d="M-25 82Q0 68 25 82T75 82T125 82T175 82T225 82T275 82T325 82T375 82T425 82V120H-25Z" fill="#fff" fill-opacity=".08"/></svg>';
   function sterne() { var s = '', i; for (i = 0; i < 46; i++) s += '<circle cx="' + (i * 97 + 23) % 400 + '" cy="' + (i * 61 + 17) % 420 + '" r="' + (i % 5 ? 1.1 : 2) + '" fill="#fff" fill-opacity="' + (i % 3 ? 0.55 : 0.95) + '"/>'; return '<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + s + '</svg>'; }
@@ -116,6 +116,14 @@
   window.mfSchauBuehne = function (ziel, u, k) {
     var z = window.mfZeichnung && window.mfZeichnung(u.f, u.title, u.sb), br = !z && window.mfBruch && window.mfBruch(u.f, u.title, u.sb); if (!z && !br) return null;
     var root = neu('div'), box = neu('div'); ziel.appendChild(root); root.appendChild(box); try { buehne(root, box, { u: { f: u.f, title: u.title, sb: u.sb }, f: u.f, t: u.title, k: k, nurBild: true, nur: true }); } catch (e) { console.error('schau', e); } if (!root.classList.contains('teile')) { root.remove(); return null; } root.classList.add('lznur'); if (br) { var w = root.querySelector('.lztn'); if (w) w.hidden = true; } return root;
+  };
+
+  // Kleines Bild der Karte, zum Beispiel fuer die Kacheln im Elternbereich
+  window.mfKachel = function (u, k) {
+    var e = neu('span', '', 'enbi'), f = u.f, t = u.title || '', d = window.mfWelt(e, k, f, t), ohne = u.sbX && !u.sb, z = ohne ? null : window.mfZeichnung && window.mfZeichnung(f, t, u.sb), v = z && window.mfSvg(z.svg), b; e.setAttribute('aria-hidden', 'true'); e.appendChild(d);
+    if (v) { stufe(v, 0); v.setAttribute('class', z.neu || z.v === 3 ? 'frei' : 'voll'); if (!(z.neu || z.v === 3)) v.setAttribute('preserveAspectRatio', 'xMidYMid slice'); e.appendChild(v); return e; }
+    b = !ohne && window.mfBruch && window.mfBruch(f, t, u.sb); if (b && b.n >= 2 && b.n <= 12) { var p = pizza(b, function () {}); p.los(); var s = p.querySelector('svg'); if (s) { s.setAttribute('class', 'frei'); e.appendChild(s); return e; } }
+    var x = tb(f, t, ''); if (x) { var w = neu('span', '', 'tafel'); w.innerHTML = x; e.appendChild(w); return e; } e.appendChild(neu('span', u.bild && String(u.bild).length <= 8 ? u.bild : window.FI[f] || '📘', 'emo')); return e;
   };
 
   // ---------- Text 2 go: zu jeder Lernkarte ein kleines Magazin ----------

@@ -260,7 +260,7 @@ table.ttm{width:100%;min-width:0}.ttm tr>*:first-child{width:56px}.ttm td{paddin
 <link rel="stylesheet" href="/eltern.css">
 <link rel="stylesheet" href="/kind.css">
 <link rel="stylesheet" href="/stil.css">
-<link rel="stylesheet" href="/elterndash.css">
+<link rel="stylesheet" href="/elterndash.css"><link rel="stylesheet" href="/elternneu.css">
 <link rel="stylesheet" href="/aktion.css">
 <link rel="stylesheet" href="/bunt.css"><link rel="stylesheet" href="/lesen.css"><link rel="stylesheet" href="/uebung.css"><link rel="stylesheet" href="/vivi.css">
 <script src="/zaehlung.js"></script><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>html.k6warte #app{visibility:hidden}</style><link rel="stylesheet" href="/schaubild.css"><link rel="stylesheet" href="/klassenarbeit.css"></head>
@@ -1838,7 +1838,7 @@ function unterrichtCard(k){var c=el('div','','card'),msg=el('p','','muted'),pop=
     else if(isPause(f)){cc=el('td');var pz=el('div','','kb');pz.style.cursor='default';pz.appendChild(el('span',FI[f]||'','ic'));pz.appendChild(el('small','Pause'));cc.appendChild(pz);}
     else{cc=el('td');var on=UPOP&&UPOP.iso===iso&&UPOP.p===p,b=el('button','','kb'+(on?' on':''));b.type='button';b.appendChild(el('span',FI[f]||'','ic'));b.appendChild(el('small',KZ[f]||f.slice(0,2)));b.style.borderTop='3px solid '+(FC[f]||'var(--line)');
      var es=stOf(k,f,iso),nw=es.some(function(y){return UNEU[y.id];});b.setAttribute('aria-label',f+', '+dayN(iso)+' '+fmtS(iso)+', '+(p+1)+'. Stunde: Stichpunkte eintragen'+(nw?'. Neu von '+k.name:''));b.setAttribute('aria-expanded',on?'true':'false');
-     if(nw){b.classList.add('neu');b.appendChild(el('span','🔔','bell'));}
+     if(es.length)b.classList.add('hat');if(nw){b.classList.add('neu');b.appendChild(el('span','🔔','bell'));}
      if(es.length){var dt=el('i','','sd');dt.title='Stichpunkte vorhanden';b.appendChild(dt);}
      b.onclick=function(){if(on)UPOP=null;else UPOP={iso:iso,p:p,f:f,txt:''};draw();if(UPOP)setTimeout(function(){var z=document.getElementById('upopx');if(z)z.focus();},0);};cc.appendChild(b);}
     q.appendChild(cc);});
@@ -1930,7 +1930,7 @@ function kidForm(){var k=EDIT==='new'?null:kidById(EDIT),c=el('div','','card'),i
  function sfShow(){var kl=+kk.value,need=kl>=5&&!(kl<=6&&(bl.value==='Berlin'||bl.value==='Brandenburg'));sfl.style.display=sf.style.display=need?'':'none';}
  function lfAdd(){(LANDFACH[bl.value]||[]).forEach(function(f){addSubj(f);if(![].slice.call(ch.querySelectorAll('input')).some(function(i){return i.value===f;}))chip(f,false);});fillExtra();}
  kk.onchange=function(){sfShow();if(!k)resetChips();};bl.onchange=function(){sfShow();if(k)lfAdd();else resetChips();};sf.onchange=function(){if(!k)resetChips();};c.appendChild(sfl);c.appendChild(sf);sfShow();var EMOK={},lastVor=[];
- c.appendChild(el('label','Fächer'));var ch=el('div','','chips');ch.style.margin='6px 0 12px';function chip(f,on){var l=el('label','','chip'),x=document.createElement('input');x.type='checkbox';x.value=f;x.checked=on;l.appendChild(x);l.appendChild(el('span',(FI[f]||'')+' '+f));ch.appendChild(l);}
+ c.appendChild(el('label','Fächer'));var ch=el('div','','chips');ch.style.margin='6px 0 12px';function chip(f,on){var l=el('label','','chip'),x=document.createElement('input');x.type='checkbox';x.value=f;x.checked=on;l.appendChild(x);l.appendChild(el('span',f));ch.appendChild(l);}
  if(k)k.faecher.forEach(function(f){chip(f,true);});c.appendChild(ch);
  function resetChips(){var cur=[].slice.call(ch.querySelectorAll('input:checked')).map(function(x){return x.value;}),extra=cur.filter(function(f){return lastVor.indexOf(f)<0;}),vor=fachVor(bl.value,+kk.value,sf.style.display==='none'?'Grundschule':sf.value);vor.forEach(addSubj);lastVor=vor.slice();ch.innerHTML='';vor.concat(extra.filter(function(f){return vor.indexOf(f)<0;})).forEach(function(f){chip(f,true);});if(typeof nfs!=='undefined'&&nfs)fillExtra();ttRe();}
  var ex=el('div');
