@@ -160,6 +160,19 @@
   }
   nach('vSay', themen);
 
+  // ---------- 9. Unterseiten: Fach, Lernkarte, Ueben und Profil im selben Stil ----------
+  var F = $('fach'), fk = neu('div'), LT = F && F.querySelector('.fwide>h2'), LA = LT && LT.textContent; fk.id = 'bfk'; if (F) F.insertBefore(fk, $('vslot-f'));
+  var PF = { 'Lesen': 'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14', 'Üben': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 11.900v.2', 'Abschlusstest': 'M5 12.500l4.500 4.500L19 7.500' };
+  function strich(d, z) { return '<svg class="bst-i" width="' + z + '" height="' + z + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  function schritte() { if (!an() || !F) return; F.querySelectorAll('.rs .rc:not([data-b])').forEach(function (c) { var n = c.parentNode.lastChild, l = [].map.call(c.parentNode.children, function (e) { return e.textContent.replace('✓ ', ''); }), k = Object.keys(PF).filter(function (x) { return l.indexOf(x) >= 0; })[0]; c.dataset.b = '1'; if (!k || !n) return; var t = c.firstChild; if (t && t.nodeType === 3) { t.remove(); c.insertAdjacentHTML('afterbegin', strich(PF[k], 30)); } }); }
+  function fach() {
+    if (!F) return; if (LT) LT.textContent = an() ? 'Meine Lernkarten' : LA; if (!an() || !window.CF) return;
+    var f = window.CF, n = window.neuFor(f).length, dk = !hell(name(window.KC, f)), s = [window.KC.id, f, n, name(window.KC, f), klein()].join('|'); F.style.setProperty('--f', farbe(window.KC, f)); F.classList.toggle('bdkf', dk); schritte();
+    if (fk.dataset.s === s) return; fk.dataset.s = s; fk.textContent = ''; var t = neu('div', '', 'bfkt'); t.appendChild(neu('h1', f)); t.appendChild(neu('span', n ? (n === 1 ? 'Eine Lernkarte wartet auf dich' : n + ' Lernkarten warten auf dich') : klein() ? 'Was magst du lernen?' : 'Such dir etwas aus')); fk.appendChild(t); var v = vivi(klein() ? 156 : 140, kost(f)); v.classList.add('bgv'); fk.appendChild(v);
+  }
+  ['fachRender', 'goFach', 'openLearn', 'openSum', 'startPlay'].forEach(function (n) { nach(n, fach); }); if (F) new MutationObserver(schritte).observe(F, { childList: true, subtree: true });
+  [].forEach.call(document.querySelectorAll('#fach>.topbar .btn:not(.bkp),#profil>.topbar .btn:not(.bkp)'), function (b) { if (/Zurück|Übersicht/.test(b.textContent)) b.classList.add('bzr'); else if (/Abmelden/.test(b.textContent) && !b.classList.contains('bnur')) b.classList.add('bab'); });
+
   // ---------- Start ----------
   tabelle(window.KC); look(); try { if (window.KC) { window.WK0 = null; window.ttView(); window.cal(); if (!window.CF && window.vHome) window.vHome(); } } catch (e) { console.error(e); }
   nach('tab', function (t) { look(); if (t === 'k') { gruss(); liste(); } });
