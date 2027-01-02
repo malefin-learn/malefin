@@ -62,7 +62,7 @@
     { t: 'Lernkarte erstellen', x: 'Wählen Sie Fach und Thema, laden Sie Material hoch oder fügen Sie einen fertigen Text ein. Daraus entsteht eine Lernkarte mit Erklärung, Beispielen und Übungen.',
       enter: function () { toKid('neu'); }, find: function () { return document.querySelector('#ebody .edf .edch') || document.querySelector('#ebody .nwg') || cardOf('Lernkarte erstellen'); } },
     { t: 'Lernkarte bearbeiten', x: 'Unter „Lernkarten“ sehen Sie alle Karten Ihres Kindes. Mit „Öffnen“ ändern Sie den Text, fügen neuen Stoff hinzu, legen die Startstufe fest oder bearbeiten die Aufgaben. „Vorschau“ zeigt die Karte genau so, wie Ihr Kind sie sieht.',
-      enter: function () { toKid('mat'); }, find: function () { return btnText('Öffnen') || cardOf('Lernkarten'); } },
+      enter: function () { toKid('mat'); }, find: function () { var b = btnText('Öffnen'), d = b; while (d && (d = d.parentElement && d.parentElement.closest('details:not([open])'))) d.open = true; return b || cardOf('Lernkarten'); } },
     { t: 'Klassenarbeit eintragen', x: 'Tragen Sie hier Fach, Datum und Thema einer Klassenarbeit oder eines Tests ein.',
       enter: function () { toKid('term'); }, find: function () { return cardOf('Termine von'); } },
     { t: 'Was dann passiert', x: 'Ihr Kind sieht den Termin auf der Startseite und kann gleich dazu üben. Es bleibt freiwillig, ohne Druck.',
